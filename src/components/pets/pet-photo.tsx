@@ -1,8 +1,14 @@
+'use client';
+
 import { PawPrint } from 'lucide-react';
 import Image from 'next/image';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Fills its positioned parent. Without a photo it shows a neutral icon, never another animal. */
+/**
+ * Fills its positioned parent. Without a photo, or when it cannot be loaded, it shows a neutral icon,
+ * never another animal.
+ */
 export function PetPhoto({
   src,
   alt,
@@ -14,7 +20,9 @@ export function PetPhoto({
   className?: string;
   priority?: boolean;
 }) {
-  if (!src) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (!src || src === failedSrc) {
     return (
       <div
         // Without text it is decoration, and must not be announced as an unnamed image.
@@ -27,6 +35,11 @@ export function PetPhoto({
   }
   return (
     <Image
+      // The photo may have failed before React was ready to hear about it.
+      ref={(image) => {
+        if (image?.complete && image.naturalWidth === 0) setFailedSrc(src);
+      }}
+      onError={() => setFailedSrc(src)}
       src={src}
       alt={alt}
       fill
