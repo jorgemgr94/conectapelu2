@@ -26,7 +26,7 @@ export default async function EditPetPage({
         title={t('editTitle', { name: pet.name })}
         back={{ href: `/org/${slug}/pets/${pet.id}`, label: t('backToPet') }}
       />
-      <div className="rounded-2xl border border-neutral-200/50 bg-white p-6">
+      <div className="rounded-xl border bg-white p-6">
         <PetForm slug={slug} pet={pet} cities={cities} />
       </div>
     </div>

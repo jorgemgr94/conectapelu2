@@ -72,7 +72,7 @@ export default async function OrgRequestsPage({
           title={t(search || status ? 'emptyFilter' : 'empty')}
         />
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-2xl border border-neutral-200/50 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {requests.map((request) => (
             <li key={request.id} className="flex items-center gap-4 p-4">
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">

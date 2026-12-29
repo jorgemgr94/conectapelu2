@@ -20,7 +20,7 @@ import type { ActionResult } from '@/lib/action-result';
 import { type OrganizationRole, organizationRoles } from '@/lib/organization-roles';
 
 const selectClass =
-  'h-9 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-highlight disabled:opacity-50';
+  'h-9 rounded-md border border-input bg-white px-2 text-sm text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-highlight disabled:opacity-50';
 
 const failureKeys = {
   account_not_found: 'accountNotFound',
@@ -69,7 +69,7 @@ export function AddMemberForm({ slug }: { slug: string }) {
         event.preventDefault();
         submit(new FormData(event.currentTarget));
       }}
-      className="rounded-2xl border border-slate-200/50 bg-white p-4"
+      className="rounded-xl border bg-white p-4"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1 space-y-1.5">
@@ -109,7 +109,7 @@ export function AddMemberForm({ slug }: { slug: string }) {
           {error}
         </p>
       ) : (
-        <p id="member-help" className="mt-2 text-sm text-slate-500">
+        <p id="member-help" className="mt-2 text-sm text-neutral-500">
           {t('addHelp')}
         </p>
       )}
@@ -163,7 +163,7 @@ export function MemberControls({
         disabled={pending}
         aria-label={t('removeName', { name: member.name })}
         onClick={() => setConfirming(true)}
-        className="text-slate-500 hover:bg-error-light hover:text-error"
+        className="text-neutral-500 hover:bg-[var(--error-100)] hover:text-error"
       >
         <Trash2 />
       </Button>

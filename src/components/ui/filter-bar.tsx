@@ -23,7 +23,7 @@ export function FilterBar({
   const t = useTranslations('Common');
 
   return (
-    <form className="flex flex-col gap-3 rounded-2xl border border-neutral-200/50 bg-white p-4 sm:flex-row sm:flex-wrap">
+    <form className="flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:flex-wrap">
       <div className="relative min-w-52 flex-1">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
         <input
@@ -32,7 +32,7 @@ export function FilterBar({
           defaultValue={search}
           aria-label={searchLabel}
           placeholder={searchLabel}
-          className="h-10 w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-4 text-sm text-neutral-900 placeholder:text-neutral-500 focus:border-primary-highlight focus:outline-none focus:ring-4 focus:ring-primary-highlight/10"
+          className="h-10 w-full rounded-lg border border-input bg-white pl-10 pr-4 text-sm text-neutral-900 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-primary-highlight"
         />
       </div>
       {selects.map((select) => (
@@ -41,7 +41,7 @@ export function FilterBar({
           name={select.name}
           defaultValue={select.value ?? ''}
           aria-label={select.label}
-          className="h-10 rounded-xl border border-neutral-200 bg-white px-3 text-sm text-neutral-900"
+          className="h-10 rounded-lg border border-input bg-white px-3 text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-primary-highlight"
         >
           {select.options.map(({ value, label, count }) => (
             <option key={value} value={value}>

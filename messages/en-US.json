@@ -225,7 +225,6 @@
     "sortNewest": "Newest first",
     "sortOldest": "Oldest first",
     "sortName": "Name",
-    "apply": "Apply",
     "members": "Members",
     "pets": "Pets",
     "createdAt": "Created",
@@ -241,7 +240,8 @@
     "suspendName": "Suspend {name}?",
     "suspendHelp": "Its team will lose access and its pets will no longer be public. Nothing is deleted, and you can reactivate it later.",
     "statusChanged": "Status updated",
-    "backToDetail": "Back to the organization"
+    "backToDetail": "Back to the organization",
+    "status": "Status"
   },
   "Users": {
     "title": "Users",
@@ -264,9 +264,7 @@
     "newSubtitle": "Add a new user to the platform",
     "userRole": "User",
     "total": "Total: {count}",
-    "filter": "Filter",
     "inactiveSingle": "Inactive",
-    "verified": "Verified",
     "allRoles": "All roles",
     "administratorRole": "Administrator",
     "editName": "Edit {name}",
@@ -317,8 +315,6 @@
     "none": "Your organization does not have members yet",
     "member": "Member",
     "role": "Role",
-    "joined": "Date joined",
-    "actions": "Actions",
     "owner": "Owner",
     "admin": "Administrator",
     "memberRole": "Member",

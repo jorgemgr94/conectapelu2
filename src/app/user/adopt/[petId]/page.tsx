@@ -34,7 +34,7 @@ export default async function AdoptPage({ params }: { params: Promise<{ petId: s
           </Button>
         </EmptyState>
       ) : (
-        <div className="rounded-2xl border border-neutral-200/50 bg-white p-5 sm:p-6">
+        <div className="rounded-xl border bg-white p-5 sm:p-6">
           <p className="mb-6 text-sm text-neutral-600">
             {t('intro', { organization: pet.organizationName })}
           </p>

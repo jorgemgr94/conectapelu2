@@ -24,8 +24,7 @@ export function StatCard({
       </span>
     </>
   );
-  const className =
-    'flex items-center gap-4 rounded-2xl border border-neutral-200/50 bg-white p-5 shadow-sm';
+  const className = 'flex items-center gap-4 rounded-xl border bg-white p-5 shadow-sm';
 
   if (!href) return <div className={className}>{content}</div>;
   return (

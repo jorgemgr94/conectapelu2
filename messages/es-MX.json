@@ -53,7 +53,7 @@
   },
   "Navigation": {
     "navigation": "Navegación",
-    "dashboard": "Dashboard",
+    "dashboard": "Panel",
     "organizations": "Organizaciones",
     "users": "Usuarios",
     "pets": "Peludos",
@@ -225,7 +225,6 @@
     "sortNewest": "Más recientes",
     "sortOldest": "Más antiguas",
     "sortName": "Nombre",
-    "apply": "Aplicar",
     "members": "Miembros",
     "pets": "Peludos",
     "createdAt": "Creada",
@@ -241,7 +240,8 @@
     "suspendName": "¿Suspender {name}?",
     "suspendHelp": "Su equipo perderá el acceso y sus peludos dejarán de verse en público. No se borra nada y puedes reactivarla después.",
     "statusChanged": "Estado actualizado",
-    "backToDetail": "Volver a la organización"
+    "backToDetail": "Volver a la organización",
+    "status": "Estado"
   },
   "Users": {
     "title": "Usuarios",
@@ -264,9 +264,7 @@
     "newSubtitle": "Agrega un nuevo usuario a la plataforma",
     "userRole": "Usuario",
     "total": "Total: {count}",
-    "filter": "Filtrar",
     "inactiveSingle": "Inactivo",
-    "verified": "Verificado",
     "allRoles": "Todos los roles",
     "administratorRole": "Administrador",
     "editName": "Editar a {name}",
@@ -317,8 +315,6 @@
     "none": "Tu organización aún no tiene miembros",
     "member": "Miembro",
     "role": "Rol",
-    "joined": "Fecha de ingreso",
-    "actions": "Acciones",
     "owner": "Propietario",
     "admin": "Administrador",
     "memberRole": "Miembro",

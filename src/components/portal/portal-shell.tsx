@@ -2,16 +2,16 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { LocaleSwitcher } from '@/components/ui/locale-switcher';
 import { Logo } from '@/components/ui/logo';
 import type { User } from '@/db/schema';
-import { cn, getUserDisplayName, getUserInitials } from '@/lib/utils';
+import { cn, getUserDisplayName } from '@/lib/utils';
 
 export interface PortalLink {
   name: string;
@@ -40,10 +40,10 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
   const displayName = getUserDisplayName(user);
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100">
+    <div className="min-h-screen bg-background">
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden flex-col bg-gradient-dark-page transition-[width] duration-300 lg:flex',
+          'fixed inset-y-0 left-0 z-40 warm-plum hidden flex-col border-r bg-card text-foreground transition-[width] duration-300 lg:flex',
           collapsed ? 'w-20' : 'w-[280px]',
         )}
       >
@@ -51,7 +51,7 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
         <Button
           variant="ghost"
           size="icon"
-          className="absolute -right-3 top-24 h-6 w-6 rounded-full border border-primary-dark bg-dark-card text-neutral-300 shadow-lg hover:bg-primary-brand hover:text-white"
+          className="absolute -right-3 top-24 h-6 w-6 rounded-full border bg-surface-raised text-foreground hover:bg-primary hover:text-primary-foreground"
           onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? t('expandSidebar') : t('collapseSidebar')}
         >
@@ -65,7 +65,7 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
           collapsed ? 'lg:pl-20' : 'lg:pl-[280px]',
         )}
       >
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-neutral-200/50 bg-white/80 px-4 backdrop-blur-xl lg:h-20 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-white px-4 lg:px-8">
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t('openMenu')}>
@@ -76,7 +76,7 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
               <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 lg:hidden" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col bg-gradient-dark-page lg:hidden"
+                className="fixed inset-y-0 left-0 z-50 flex warm-plum w-[280px] max-w-[85vw] flex-col bg-card text-foreground lg:hidden"
               >
                 <Dialog.Title className="sr-only">{t('navigation')}</Dialog.Title>
                 <Navigation
@@ -89,7 +89,7 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute right-2 top-5 text-neutral-300 hover:bg-white/10 hover:text-white"
+                    className="absolute right-2 top-3.5 text-muted-foreground"
                     aria-label={t('closeMenu')}
                   >
                     <X className="h-5 w-5" />
@@ -114,13 +114,7 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
             </Link>
           </Button>
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-brand text-sm font-bold text-white">
-              {user.avatar ? (
-                <Image src={user.avatar} alt="" fill className="object-cover" unoptimized />
-              ) : (
-                <span aria-hidden="true">{getUserInitials(user)}</span>
-              )}
-            </div>
+            <Avatar user={user} className="h-10 w-10 text-sm" />
             <p className="hidden max-w-48 truncate text-sm font-semibold text-neutral-900 md:block">
               {displayName}
             </p>
@@ -145,13 +139,13 @@ function Navigation({
   const t = useTranslations('Navigation');
   const pathname = usePathname();
   const itemClass = cn(
-    'flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors [&_svg]:h-5 [&_svg]:w-5 [&_svg]:shrink-0',
+    'flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring [&_svg]:h-5 [&_svg]:w-5 [&_svg]:shrink-0',
     collapsed && 'justify-center px-3',
   );
 
   return (
     <>
-      <div className="flex h-20 shrink-0 items-center border-b border-white/5 px-5">
+      <div className="flex h-16 shrink-0 items-center border-b px-5">
         <Logo size="md" showText={!collapsed} tagline={title} href={home} />
       </div>
 
@@ -169,8 +163,8 @@ function Navigation({
               className={cn(
                 itemClass,
                 active
-                  ? 'bg-primary-brand/30 text-white [&_svg]:text-primary-highlight'
-                  : 'text-neutral-300 hover:bg-white/5 hover:text-white',
+                  ? 'bg-surface-raised font-semibold text-foreground [&_svg]:text-brand-subtle'
+                  : 'text-muted-foreground hover:bg-surface-raised hover:text-foreground',
               )}
             >
               {item.icon}
@@ -180,11 +174,14 @@ function Navigation({
         })}
       </nav>
 
-      <form action="/auth/signout" method="post" className="border-t border-white/5 p-4">
+      <form action="/auth/signout" method="post" className="border-t p-4">
         <button
           type="submit"
           title={collapsed ? t('signOut') : undefined}
-          className={cn(itemClass, 'text-neutral-300 hover:bg-white/5 hover:text-white')}
+          className={cn(
+            itemClass,
+            'text-muted-foreground hover:bg-surface-raised hover:text-foreground',
+          )}
         >
           <LogOut />
           <span className={cn(collapsed && 'sr-only')}>{t('signOut')}</span>

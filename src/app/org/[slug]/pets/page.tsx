@@ -50,7 +50,7 @@ export default async function OrgPetsPage({
           <p className="text-sm text-neutral-600">{t('subtitle')}</p>
         </div>
         {hasRole(role, 'reviewer') && (
-          <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
+          <Button asChild>
             <Link href={`/org/${slug}/pets/new`}>
               <Plus /> {t('add')}
             </Link>
@@ -80,7 +80,7 @@ export default async function OrgPetsPage({
       />
 
       {pets.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-neutral-200 py-16 text-center">
+        <div className="flex flex-col items-center rounded-xl border-2 border-dashed py-16 text-center">
           <PawPrint className="h-10 w-10 text-neutral-400" />
           <h2 className="mt-4 text-lg font-semibold text-neutral-900">{t('empty')}</h2>
           <p className="mt-1 text-sm text-neutral-600">
@@ -90,10 +90,7 @@ export default async function OrgPetsPage({
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {pets.map((pet) => (
-            <li
-              key={pet.id}
-              className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200/50 bg-white"
-            >
+            <li key={pet.id} className="min-w-0 overflow-hidden rounded-xl border bg-white">
               <div className="relative aspect-[4/3]">
                 <PetPhoto src={pet.image} alt={pet.name} />
               </div>
