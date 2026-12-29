@@ -92,7 +92,7 @@ export default async function OrgPetsPage({
           {pets.map((pet) => (
             <li
               key={pet.id}
-              className="overflow-hidden rounded-2xl border border-neutral-200/50 bg-white"
+              className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200/50 bg-white"
             >
               <div className="relative aspect-[4/3]">
                 <PetPhoto src={pet.image} alt={pet.name} />

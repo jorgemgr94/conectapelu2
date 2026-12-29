@@ -128,3 +128,7 @@ export async function countPublicPetsBySpecies() {
   for (const row of rows) counts[row.species] = row.count;
   return counts;
 }
+
+export async function countPublicOrganizations(): Promise<number> {
+  return db.$count(organizationsTable, eq(organizationsTable.status, 'active'));
+}

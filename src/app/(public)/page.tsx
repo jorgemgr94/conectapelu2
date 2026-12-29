@@ -6,11 +6,19 @@ import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
 import { Button } from '@/components/ui/button';
 import { petLabels } from '@/lib/pet-labels';
-import { countPublicPets, listFeaturedPets } from '@/server/queries/public-pets';
+import {
+  countPublicOrganizations,
+  countPublicPetsBySpecies,
+  listFeaturedPets,
+} from '@/server/queries/public-pets';
 
 export default async function HomePage() {
   const [common, t] = await Promise.all([getTranslations('Common'), getTranslations('Home')]);
-  const [featuredPets, totalCount] = await Promise.all([listFeaturedPets(6), countPublicPets()]);
+  const [featuredPets, counts, organizations] = await Promise.all([
+    listFeaturedPets(6),
+    countPublicPetsBySpecies(),
+    countPublicOrganizations(),
+  ]);
   const labels = petLabels(common);
 
   return (
@@ -62,12 +70,6 @@ export default async function HomePage() {
                       className="transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-dark-base/80 via-transparent to-transparent" />
-                    <button
-                      type="button"
-                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-all hover:bg-error hover:text-white"
-                    >
-                      <Heart className="h-4 w-4" />
-                    </button>
                     <div className="absolute bottom-2 left-2 right-2">
                       <p className="font-semibold text-white">{pet.name}</p>
                       <p className="text-xs text-neutral-300">
@@ -119,11 +121,9 @@ export default async function HomePage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-neutral-500 lg:gap-8">
-                <span>{t('availablePets', { count: totalCount })}</span>
+                <span>{t('availablePets', { count: counts.dog + counts.cat })}</span>
                 <span className="hidden sm:inline">•</span>
-                <span>{t('organizations', { count: 24 })}</span>
-                <span className="hidden sm:inline">•</span>
-                <span>{t('happyAdoptions', { count: 892 })}</span>
+                <span>{t('organizations', { count: organizations })}</span>
               </div>
             </div>
           </div>
@@ -145,18 +145,13 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-primary-brand/10 p-5 text-center">
                 <span className="text-3xl mb-2 block">🐱</span>
-                <p className="text-xl font-bold text-white">234</p>
+                <p className="text-xl font-bold text-white">{counts.cat}</p>
                 <p className="text-sm text-neutral-400">{t('cats')}</p>
               </div>
               <div className="rounded-2xl bg-primary-brand/10 p-5 text-center">
                 <span className="text-3xl mb-2 block">🐶</span>
-                <p className="text-xl font-bold text-white">312</p>
+                <p className="text-xl font-bold text-white">{counts.dog}</p>
                 <p className="text-sm text-neutral-400">{t('dogs')}</p>
-              </div>
-              <div className="col-span-2 rounded-2xl bg-primary-brand/10 p-5 text-center">
-                <span className="text-3xl mb-2 block">💜</span>
-                <p className="text-xl font-bold text-white">892</p>
-                <p className="text-sm text-neutral-400">{t('loveStories')}</p>
               </div>
             </div>
           </div>
@@ -233,11 +228,10 @@ export default async function HomePage() {
                       className="h-12 px-8 bg-white text-primary-brand font-semibold hover:bg-white/90 shadow-xl"
                     >
                       <Link href="/login">
-                        {t('registerOrganization')}
+                        {t('organizationSignIn')}
                         <ArrowRight className="ml-2 h-5 w-5" />
                       </Link>
                     </Button>
-                    <span className="text-sm text-white/60">{t('freeAndQuick')}</span>
                   </div>
                 </div>
               </div>

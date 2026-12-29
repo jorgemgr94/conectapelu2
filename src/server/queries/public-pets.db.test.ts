@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { citiesTable, type Pet } from '@/db/schema';
 import { createOrganization, createPet } from '@/test/factories';
 import {
+  countPublicOrganizations,
   countPublicPets,
   countPublicPetsBySpecies,
   getPublicPet,
@@ -41,6 +42,7 @@ it('shows only active pets of active organizations in every public query', async
   expect((await listPublicPets()).data.map((pet) => pet.id)).toEqual([visible.id]);
   expect((await listFeaturedPets(20)).map((pet) => pet.id)).toEqual([visible.id]);
   expect(await countPublicPets()).toBe(1);
+  expect(await countPublicOrganizations()).toBe(1);
   expect(await countPublicPetsBySpecies()).toEqual({ dog: 1, cat: 0 });
   expect(await listPublicCities()).toEqual([{ id: 'city', name: 'Mérida', count: 1 }]);
   expect(await getPublicPet(visible.id)).toMatchObject({ id: visible.id });
