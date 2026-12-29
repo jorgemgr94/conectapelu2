@@ -9,7 +9,7 @@ import { idSchema } from '@/lib/schemas/fields';
 import { createUserSchema, updateUserSchema } from '@/lib/schemas/user';
 import { requireAppAdmin } from '@/server/access';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
-import { createAuthAccount } from '@/server/auth-admin';
+import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
 
 export async function createUser(input: unknown): Promise<ActionResult<{ id: string }>> {
   return runAction(async () => {
@@ -19,10 +19,17 @@ export async function createUser(input: unknown): Promise<ActionResult<{ id: str
     const existing = await db.$count(usersTable, eq(usersTable.email, profile.email));
     if (existing > 0) throw new ActionError('conflict', { email: 'taken' });
 
-    const id = await createAuthAccount(profile.email, password);
+    const account = await provisionAuthAccount(profile.email, password);
     try {
-      await db.insert(usersTable).values({ id, ...profile });
+      await db.insert(usersTable).values({ id: account.id, ...profile });
     } catch (error) {
+      // Undo only what this request created. If that also fails, repeating the operation adopts
+      // the account, and `pnpm auth:check` reports it meanwhile.
+      if (account.created) {
+        await deleteAuthAccount(account.id).catch(() =>
+          console.error('Sign-in account left without a profile', account.id),
+        );
+      }
       if (isUniqueViolation(error, 'users_email_unique')) {
         throw new ActionError('conflict', { email: 'taken' });
       }
@@ -30,7 +37,7 @@ export async function createUser(input: unknown): Promise<ActionResult<{ id: str
     }
 
     revalidatePath('/admin/users');
-    return { id };
+    return { id: account.id };
   });
 }
 
