@@ -84,7 +84,7 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
         : 'border-transparent text-muted-foreground hover:text-foreground',
     );
   const fieldClass =
-    'h-11 w-full rounded-lg border bg-background text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring';
+    'h-11 w-full rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring';
 
   return (
     <div className="warm-plum min-h-screen bg-background text-foreground">

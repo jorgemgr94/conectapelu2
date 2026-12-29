@@ -14,6 +14,7 @@ import { Form } from '@/components/ui/form';
 import { issueCode } from '@/lib/action-result';
 import { signUpSchema } from '@/lib/schemas/user';
 import { createClient } from '@/lib/supabase/client';
+import { AuthMessage } from './auth-shell';
 
 export function SignUpForm({ returnTo }: { returnTo: string }) {
   const t = useTranslations('SignUp');
@@ -58,7 +59,7 @@ export function SignUpForm({ returnTo }: { returnTo: string }) {
   const loginLink = (
     <Link
       href={returnTo === '/user' ? '/login' : `/login?redirect=${encodeURIComponent(returnTo)}`}
-      className="font-medium text-primary-brand hover:text-primary-dark"
+      className="font-medium text-brand-subtle hover:underline"
     >
       {t('signIn')}
     </Link>
@@ -67,9 +68,7 @@ export function SignUpForm({ returnTo }: { returnTo: string }) {
   if (sent) {
     return (
       <div className="space-y-5">
-        <output className="block rounded-xl border border-success/20 bg-success-light p-4 text-sm text-success-dark">
-          {t('confirmEmail')}
-        </output>
+        <AuthMessage kind="success">{t('confirmEmail')}</AuthMessage>
         <p className="text-sm">{loginLink}</p>
       </div>
     );
@@ -78,14 +77,7 @@ export function SignUpForm({ returnTo }: { returnTo: string }) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        {error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-error/20 bg-error-light p-4 text-sm text-error"
-          >
-            {error}
-          </div>
-        )}
+        {error && <AuthMessage kind="error">{error}</AuthMessage>}
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
             control={form.control}
@@ -118,7 +110,7 @@ export function SignUpForm({ returnTo }: { returnTo: string }) {
         <Button type="submit" className="h-11 w-full" disabled={form.formState.isSubmitting}>
           {t(form.formState.isSubmitting ? 'submitting' : 'submit')}
         </Button>
-        <p className="text-center text-sm text-neutral-600">
+        <p className="text-center text-sm text-muted-foreground">
           {t('haveAccount')} {loginLink}
         </p>
       </form>

@@ -1,15 +1,13 @@
 'use client';
 
-import { Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LocaleSwitcher } from '@/components/ui/locale-switcher';
-import { Logo } from '@/components/ui/logo';
 import { createClient } from '@/lib/supabase/client';
+import { AuthMessage, AuthShell } from './auth-shell';
 
 export function ResetPasswordForm() {
   const t = useTranslations('PasswordReset');
@@ -54,72 +52,43 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-linear-to-br from-neutral-50 via-white to-primary-light/20 p-6">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="rounded-2xl bg-dark-base px-3 py-2">
-            <Logo size="md" />
-          </div>
-          <LocaleSwitcher />
+    <AuthShell title={t('updateTitle')} description={t('updateDescription')}>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {error && <AuthMessage kind="error">{error}</AuthMessage>}
+        <div className="space-y-2">
+          <Label htmlFor="password">{t('newPassword')}</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            aria-describedby="password-help"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            minLength={8}
+            className="h-11"
+            required
+          />
+          <p id="password-help" className="text-sm text-muted-foreground">
+            {t('passwordHelp')}
+          </p>
         </div>
-
-        <div className="rounded-3xl border border-neutral-200/70 bg-white p-8 shadow-xl shadow-primary-brand/5">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-light text-primary-brand">
-            <Lock className="h-7 w-7" aria-hidden="true" />
-          </div>
-
-          <h1 className="text-3xl font-bold text-neutral-900">{t('updateTitle')}</h1>
-          <p className="mt-2 text-neutral-600">{t('updateDescription')}</p>
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-error/20 bg-error-light p-4 text-sm text-error"
-              >
-                {error}
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="password">{t('newPassword')}</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
-                className="h-12"
-                required
-              />
-              <p className="text-xs text-neutral-500">{t('passwordHelp')}</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirmation">{t('confirmPassword')}</Label>
-              <Input
-                id="confirmation"
-                type="password"
-                autoComplete="new-password"
-                value={confirmation}
-                onChange={(event) => setConfirmation(event.target.value)}
-                minLength={8}
-                className="h-12"
-                required
-              />
-            </div>
-
-            <Button
-              type="submit"
-              className="h-12 w-full bg-gradient-brand text-white hover:opacity-90"
-              disabled={submitting}
-            >
-              {submitting ? t('updating') : t('updatePassword')}
-            </Button>
-          </form>
+        <div className="space-y-2">
+          <Label htmlFor="confirmation">{t('confirmPassword')}</Label>
+          <Input
+            id="confirmation"
+            type="password"
+            autoComplete="new-password"
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            minLength={8}
+            className="h-11"
+            required
+          />
         </div>
-      </div>
-    </main>
+        <Button type="submit" className="h-11 w-full" disabled={submitting}>
+          {t(submitting ? 'updating' : 'updatePassword')}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }
