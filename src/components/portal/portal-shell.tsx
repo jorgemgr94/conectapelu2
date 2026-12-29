@@ -1,7 +1,7 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -12,6 +12,7 @@ import { LocaleSwitcher } from '@/components/ui/locale-switcher';
 import { Logo } from '@/components/ui/logo';
 import type { User } from '@/db/schema';
 import { cn, getUserDisplayName } from '@/lib/utils';
+import { NotificationBell } from './notification-bell';
 
 export interface PortalLink {
   name: string;
@@ -103,16 +104,7 @@ export function PortalShell({ children, user, title, home, navigation, unread }:
             {title}
           </p>
           <LocaleSwitcher />
-          <Button variant="ghost" size="icon" className="relative" asChild>
-            <Link href="/user/notifications" aria-label={t('notifications', { count: unread })}>
-              <Bell className="h-5 w-5" />
-              {unread > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-brand px-1 text-xs font-bold text-white">
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-            </Link>
-          </Button>
+          <NotificationBell unread={unread} />
           <div className="flex items-center gap-3">
             <Avatar user={user} className="h-10 w-10 text-sm" />
             <p className="hidden max-w-48 truncate text-sm font-semibold text-neutral-900 md:block">
