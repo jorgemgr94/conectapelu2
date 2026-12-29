@@ -4,6 +4,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { organizationMembersTable, organizationsTable } from '@/db/schema';
 import { getSession } from '@/server/access';
+import { logError } from '@/server/log';
 
 /** Chooses the first page after the login from the person's role and memberships. */
 export async function getLoginRedirectPath(): Promise<string> {
@@ -31,9 +32,9 @@ export async function getLoginRedirectPath(): Promise<string> {
       .limit(1);
 
     return organization ? `/org/${organization.slug}/dashboard` : '/user';
-  } catch {
+  } catch (error) {
     // Never guess a private destination. The public home works for everyone.
-    console.error('Could not resolve the page after login');
+    logError('login_destination_failed', error);
     return '/';
   }
 }
