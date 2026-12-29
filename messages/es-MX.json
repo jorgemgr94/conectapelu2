@@ -533,5 +533,41 @@
     "confirmTitle": "¿Retiras tu solicitud para {name}?",
     "confirmDescription": "La organización dejará de considerarla. Puedes enviar otra mientras siga en adopción.",
     "items": "solicitudes"
+  },
+  "OrgRequests": {
+    "title": "Solicitudes de adopción",
+    "subtitle": "Revisa quién quiere adoptar y acuerda la entrega.",
+    "status": "Estado",
+    "allStatuses": "Todos los estados",
+    "empty": "Aún no hay solicitudes",
+    "emptyFilter": "No encontramos solicitudes con esos filtros",
+    "from": "{person} · {pet}",
+    "items": "solicitudes",
+    "back": "Volver a solicitudes",
+    "wantsToAdopt": "Quiere adoptar a {pet}",
+    "email": "Correo electrónico",
+    "home": "Vivienda",
+    "otherPets": "Otras mascotas",
+    "yes": "Sí",
+    "no": "No",
+    "sentOn": "Fecha de envío",
+    "saved": "Solicitud actualizada",
+    "actions": {
+      "in_review": "Empezar revisión",
+      "approved": "Aprobar",
+      "rejected": "No aprobar",
+      "completed": "Completar adopción"
+    },
+    "confirm": {
+      "approved": "¿Apruebas a {person} para adoptar a {pet}?",
+      "rejected": "¿Cierras la solicitud de {person} para {pet}?",
+      "completed": "¿{person} ya adoptó a {pet}?"
+    },
+    "consequence": {
+      "approved": "El peludo quedará reservado y dejará de verse en público.",
+      "rejected": "No podrás reabrirla. Si el peludo estaba reservado para esta persona, volverá a estar en adopción.",
+      "completed": "El peludo quedará como adoptado y se cerrarán las demás solicitudes."
+    },
+    "searchLabel": "Buscar por persona o peludo"
   }
 }

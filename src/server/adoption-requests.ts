@@ -1,11 +1,12 @@
 import 'server-only';
 
-import { eq, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, type SQL } from 'drizzle-orm';
 import { type AdoptionRequest, adoptionRequestsTable } from '@/db/schema';
-import type { AdoptionRequestStatus } from '@/lib/adoption-requests';
+import { type AdoptionRequestStatus, openRequestStatuses } from '@/lib/adoption-requests';
+import type { PetStatus } from '@/lib/pets';
 import { ActionError } from './action';
 import { recordAudit, type Transaction } from './audit';
-import { lockPet } from './pet-status';
+import { lockPet } from './pet-lock';
 
 /**
  * Locks a request and its pet. The pet always goes first, so two operations on the same pet wait for
@@ -46,4 +47,39 @@ export async function moveRequest(
     organizationId: request.organizationId,
     change: { from: request.status, to },
   });
+}
+
+/** What happens to an open request when its pet moves. Undefined leaves it as it is. */
+function settledStatus(
+  request: AdoptionRequestStatus,
+  pet: PetStatus | 'archived',
+): AdoptionRequestStatus | undefined {
+  if (pet === 'adopted') return request === 'approved' ? 'completed' : 'rejected';
+  if (pet === 'deceased' || pet === 'archived') return 'rejected';
+  // The reservation ended without an adoption, so the approval no longer holds.
+  if (pet !== 'reserved' && request === 'approved') return 'in_review';
+}
+
+/**
+ * Closes or reopens the requests of a pet that moved, so nobody waits for a pet that is gone.
+ * `movePet` calls it, and so does archiving. The pet must be locked.
+ */
+export async function settleRequests(
+  tx: Transaction,
+  { actorId, petId, to }: { actorId: string; petId: string; to: PetStatus | 'archived' },
+): Promise<void> {
+  const requests = await tx
+    .select()
+    .from(adoptionRequestsTable)
+    .where(
+      and(
+        eq(adoptionRequestsTable.petId, petId),
+        inArray(adoptionRequestsTable.status, openRequestStatuses),
+      ),
+    )
+    .for('update');
+  for (const request of requests) {
+    const next = settledStatus(request.status, to);
+    if (next) await moveRequest(tx, { actorId, request, to: next });
+  }
 }

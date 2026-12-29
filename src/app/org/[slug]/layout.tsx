@@ -1,6 +1,7 @@
-import { ArrowLeftRight, LayoutDashboard, PawPrint, Users } from 'lucide-react';
+import { ArrowLeftRight, ClipboardList, LayoutDashboard, PawPrint, Users } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { PortalShell } from '@/components/portal/portal-shell';
+import { hasRole } from '@/lib/organization-roles';
 import { requireOrganizationPage } from '@/server/organization-access';
 
 interface OrgLayoutProps {
@@ -10,7 +11,7 @@ interface OrgLayoutProps {
 
 export default async function OrgLayout({ children, params }: OrgLayoutProps) {
   const { slug } = await params;
-  const { actor, organization } = await requireOrganizationPage(slug);
+  const { actor, organization, role } = await requireOrganizationPage(slug);
   const t = await getTranslations('Navigation');
   const base = `/org/${organization.slug}`;
 
@@ -22,6 +23,9 @@ export default async function OrgLayout({ children, params }: OrgLayoutProps) {
       navigation={[
         { name: t('dashboard'), href: `${base}/dashboard`, icon: <LayoutDashboard /> },
         { name: t('pets'), href: `${base}/pets`, icon: <PawPrint /> },
+        ...(hasRole(role, 'reviewer')
+          ? [{ name: t('requests'), href: `${base}/requests`, icon: <ClipboardList /> }]
+          : []),
         { name: t('members'), href: `${base}/members`, icon: <Users /> },
         ...(actor.role === 'app_admin'
           ? [{ name: t('goToAdminPortal'), href: '/admin/dashboard', icon: <ArrowLeftRight /> }]

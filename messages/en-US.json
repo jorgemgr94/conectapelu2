@@ -533,5 +533,41 @@
     "confirmTitle": "Withdraw your request for {name}?",
     "confirmDescription": "The organization will stop considering it. You can send another while the pet is up for adoption.",
     "items": "requests"
+  },
+  "OrgRequests": {
+    "title": "Adoption requests",
+    "subtitle": "Review who wants to adopt and arrange the handover.",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "empty": "There are no requests yet",
+    "emptyFilter": "No requests match those filters",
+    "from": "{person} · {pet}",
+    "items": "requests",
+    "back": "Back to requests",
+    "wantsToAdopt": "Wants to adopt {pet}",
+    "email": "Email",
+    "home": "Home",
+    "otherPets": "Other pets",
+    "yes": "Yes",
+    "no": "No",
+    "sentOn": "Sent on",
+    "saved": "Request updated",
+    "actions": {
+      "in_review": "Start review",
+      "approved": "Approve",
+      "rejected": "Do not approve",
+      "completed": "Complete adoption"
+    },
+    "confirm": {
+      "approved": "Approve {person} to adopt {pet}?",
+      "rejected": "Close the request from {person} for {pet}?",
+      "completed": "Has {person} adopted {pet}?"
+    },
+    "consequence": {
+      "approved": "The pet will be reserved and will leave the public catalog.",
+      "rejected": "You will not be able to reopen it. If the pet was reserved for this person, it goes back up for adoption.",
+      "completed": "The pet will be marked as adopted and the other requests will be closed."
+    },
+    "searchLabel": "Search by person or pet"
   }
 }
