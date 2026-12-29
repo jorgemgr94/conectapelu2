@@ -68,7 +68,8 @@
     "collapseSidebar": "Collapse sidebar",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "requests": "Requests"
   },
   "Public": {
     "signIn": "Sign in",
@@ -165,7 +166,8 @@
     "adopt": "I want to adopt",
     "similarDogs": "Other dogs you may like",
     "similarCats": "Other cats you may like",
-    "viewAll": "View all →"
+    "viewAll": "View all →",
+    "viewRequest": "View your request"
   },
   "AdminDashboard": {
     "activeUsers": "Active users",
@@ -378,7 +380,8 @@
     "image_type": "Use a JPG, PNG, WebP, or GIF image.",
     "own_account": "You cannot deactivate your own account or remove your administrator role.",
     "status_not_allowed": "This change is no longer possible. Reload the page to see the current status.",
-    "reserved_pet": "This pet is reserved. Change its status before archiving it."
+    "reserved_pet": "This pet is reserved. Change its status before archiving it.",
+    "already_requested": "You already have an open request for this pet."
   },
   "ActionErrors": {
     "unauthenticated": "Your session ended. Sign in again.",
@@ -482,5 +485,53 @@
     "empty": "You have no favorites yet",
     "explore": "Explore pets",
     "items": "favorites"
+  },
+  "RequestStatus": {
+    "submitted": "Submitted",
+    "in_review": "In review",
+    "approved": "Approved",
+    "rejected": "Not approved",
+    "withdrawn": "Withdrawn",
+    "completed": "Adoption completed",
+    "help": {
+      "submitted": "The organization has not reviewed it yet.",
+      "in_review": "The organization is reviewing it.",
+      "approved": "The pet is reserved for you. The organization will contact you to arrange the handover.",
+      "rejected": "The organization did not continue with this request.",
+      "withdrawn": "You withdrew this request.",
+      "completed": "Congratulations on your new family!"
+    }
+  },
+  "AdoptionRequest": {
+    "title": "Adopt {name}",
+    "backToPet": "Back to the pet",
+    "intro": "{organization} will read your answers and see your name, email and phone to contact you.",
+    "phone": "Phone",
+    "phoneHelp": "With area code. Only the organization will see it.",
+    "home": "Where do you live?",
+    "homes": {
+      "house": "House",
+      "apartment": "Apartment",
+      "other": "Other"
+    },
+    "hasOtherPets": "I have other pets",
+    "message": "Why do you want to adopt {name}?",
+    "messageHelp": "Tell them who will be home and what its day will be like. At least 20 characters.",
+    "submit": "Send request",
+    "sending": "Sending...",
+    "sent": "Request sent",
+    "alreadyRequested": "You already have an open request for this pet",
+    "viewRequests": "View my requests"
+  },
+  "OwnRequests": {
+    "title": "Your adoption requests",
+    "subtitle": "Follow the progress of each one.",
+    "empty": "You have not sent any requests yet",
+    "explore": "Explore pets",
+    "withdraw": "Withdraw",
+    "withdrawn": "Request withdrawn",
+    "confirmTitle": "Withdraw your request for {name}?",
+    "confirmDescription": "The organization will stop considering it. You can send another while the pet is up for adoption.",
+    "items": "requests"
   }
 }

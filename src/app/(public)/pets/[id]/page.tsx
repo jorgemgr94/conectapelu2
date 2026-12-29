@@ -5,8 +5,10 @@ import { getTranslations } from 'next-intl/server';
 import { FavoriteButton } from '@/components/pets/favorite-button';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
+import { Button } from '@/components/ui/button';
 import { petLabels } from '@/lib/pet-labels';
 import { getSession } from '@/server/access';
+import { hasOpenRequest } from '@/server/queries/adoption-requests';
 import { isFavorite } from '@/server/queries/favorites';
 import { getPublicPet, listFeaturedPets } from '@/server/queries/public-pets';
 
@@ -19,10 +21,11 @@ export default async function PetDetailPage({ params }: { params: Promise<{ id: 
     notFound();
   }
 
-  const [similarPets, session, favorite] = await Promise.all([
+  const [similarPets, session, favorite, requested] = await Promise.all([
     listFeaturedPets(3, { species: pet.species, excludeId: pet.id }),
     getSession(),
     isFavorite(pet.id),
+    hasOpenRequest(pet.id),
   ]);
   const labels = petLabels(common);
 
@@ -89,6 +92,11 @@ export default async function PetDetailPage({ params }: { params: Promise<{ id: 
               </div>
 
               <div className="flex flex-wrap gap-3">
+                <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
+                  <Link href={requested ? '/user/requests' : `/user/adopt/${pet.id}`}>
+                    {t(requested ? 'viewRequest' : 'adopt')}
+                  </Link>
+                </Button>
                 <FavoriteButton
                   petId={pet.id}
                   saved={favorite}

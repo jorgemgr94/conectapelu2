@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { FavoriteButton } from '@/components/pets/favorite-button';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Pagination } from '@/components/ui/pagination';
 import { petLabels } from '@/lib/pet-labels';
 import { pageParam } from '@/lib/search-params';
@@ -32,13 +33,11 @@ export default async function FavoritesPage({
       </div>
 
       {pets.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-neutral-200 px-4 py-16 text-center">
-          <Heart className="h-10 w-10 text-neutral-400" />
-          <h2 className="mt-4 text-lg font-semibold text-neutral-900">{t('empty')}</h2>
-          <Button asChild className="mt-4">
+        <EmptyState icon={<Heart />} title={t('empty')}>
+          <Button asChild>
             <Link href="/pets">{t('explore')}</Link>
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {pets.map((pet) => (
