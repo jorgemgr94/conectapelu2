@@ -1,6 +1,6 @@
 import { pgEnum, pgTable, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 import { citiesTable } from './cities';
-import { timestamps } from './common';
+import { timestamps, version } from './common';
 import { organizationsTable } from './organizations';
 import { usersTable } from './users';
 
@@ -41,10 +41,12 @@ export const petsTable = pgTable('pets', {
   status: petStatusEnum('status').default('submitted').notNull(),
   origin: petOriginEnum('origin').default('rescue').notNull(),
   image: text('image'),
+  archivedAt: timestamp('archived_at', { withTimezone: true, mode: 'string' }),
 
   // Auditing
   createdBy: text('created_by').references(() => usersTable.id),
   updatedBy: text('updated_by').references(() => usersTable.id),
+  ...version,
   ...timestamps,
 }).enableRLS();
 

@@ -1,6 +1,6 @@
 import { pgEnum, pgTable, text, varchar } from 'drizzle-orm/pg-core';
 
-import { timestamps } from './common';
+import { timestamps, version } from './common';
 import { usersTable } from './users';
 
 export const organizationStatusEnum = pgEnum('organization_status', [
@@ -22,6 +22,7 @@ export const organizationsTable = pgTable('organizations', {
   updatedBy: text('updated_by')
     .notNull()
     .references(() => usersTable.id),
+  ...version,
   ...timestamps,
 }).enableRLS();
 

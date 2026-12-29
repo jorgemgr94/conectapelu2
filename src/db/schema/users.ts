@@ -1,6 +1,6 @@
 import { boolean, pgEnum, pgTable, text, varchar } from 'drizzle-orm/pg-core';
 import { citiesTable } from './cities';
-import { timestamps } from './common';
+import { timestamps, version } from './common';
 
 export const userRoleEnum = pgEnum('user_role', ['app_admin', 'user', 'organization_admin']);
 export const userStatusEnum = pgEnum('user_status', ['active', 'inactive']);
@@ -17,6 +17,7 @@ export const usersTable = pgTable('users', {
   role: userRoleEnum('role').default('user').notNull(),
   status: userStatusEnum('status').default('active').notNull(),
   emailVerified: boolean('email_verified').default(false).notNull(),
+  ...version,
   ...timestamps,
 }).enableRLS();
 
