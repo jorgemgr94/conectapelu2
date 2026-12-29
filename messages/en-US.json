@@ -67,7 +67,8 @@
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "favorites": "Favorites"
   },
   "Public": {
     "signIn": "Sign in",
@@ -472,5 +473,14 @@
     "accountExists": "An account with that email already exists. Sign in.",
     "confirmEmail": "Check your email and open the link to confirm your account. If you already had one, sign in.",
     "error": "We could not create your account. Try again in a few minutes."
+  },
+  "Favorites": {
+    "save": "Save to favorites",
+    "remove": "Remove from favorites",
+    "title": "Your favorites",
+    "subtitle": "Pets you saved that are still up for adoption.",
+    "empty": "You have no favorites yet",
+    "explore": "Explore pets",
+    "items": "favorites"
   }
 }

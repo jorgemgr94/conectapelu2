@@ -67,7 +67,8 @@
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Contraer barra lateral",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "favorites": "Favoritos"
   },
   "Public": {
     "signIn": "Iniciar sesión",
@@ -472,5 +473,14 @@
     "accountExists": "Ya existe una cuenta con ese correo. Inicia sesión.",
     "confirmEmail": "Revisa tu correo y abre el enlace para confirmar tu cuenta. Si ya tenías una, inicia sesión.",
     "error": "No pudimos crear tu cuenta. Intenta de nuevo en unos minutos."
+  },
+  "Favorites": {
+    "save": "Guardar en favoritos",
+    "remove": "Quitar de favoritos",
+    "title": "Tus favoritos",
+    "subtitle": "Peludos que guardaste y siguen en adopción.",
+    "empty": "Aún no tienes favoritos",
+    "explore": "Explorar peludos",
+    "items": "favoritos"
   }
 }

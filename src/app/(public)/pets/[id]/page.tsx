@@ -2,9 +2,12 @@ import { ArrowLeft, Calendar, Cat, Dog, MapPin, PawPrint, Ruler, User } from 'lu
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { FavoriteButton } from '@/components/pets/favorite-button';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
 import { petLabels } from '@/lib/pet-labels';
+import { getSession } from '@/server/access';
+import { isFavorite } from '@/server/queries/favorites';
 import { getPublicPet, listFeaturedPets } from '@/server/queries/public-pets';
 
 export default async function PetDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,7 +19,11 @@ export default async function PetDetailPage({ params }: { params: Promise<{ id: 
     notFound();
   }
 
-  const similarPets = await listFeaturedPets(3, { species: pet.species, excludeId: pet.id });
+  const [similarPets, session, favorite] = await Promise.all([
+    listFeaturedPets(3, { species: pet.species, excludeId: pet.id }),
+    getSession(),
+    isFavorite(pet.id),
+  ]);
   const labels = petLabels(common);
 
   const infoCards = [
@@ -79,6 +86,14 @@ export default async function PetDetailPage({ params }: { params: Promise<{ id: 
                     <p className="font-medium text-white">{pet.organizationName}</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <FavoriteButton
+                  petId={pet.id}
+                  saved={favorite}
+                  signedIn={session.state === 'active'}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
