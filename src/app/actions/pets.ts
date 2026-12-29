@@ -8,6 +8,7 @@ import type { ActionResult } from '@/lib/action-result';
 import { idSchema, versionSchema } from '@/lib/schemas/fields';
 import { petSchema } from '@/lib/schemas/pet';
 import { ActionError, parseInput, runAction } from '@/server/action';
+import { parseImage, replaceImage } from '@/server/images';
 import { requireOrganizationRole } from '@/server/organization-access';
 
 async function requireCity(cityId: string | null) {
@@ -81,6 +82,40 @@ export async function updatePet(
     revalidatePath(`/org/${organization.slug}`, 'layout');
     revalidatePath(`/pets/${id}`);
     revalidatePath('/pets');
+    return undefined;
+  });
+}
+
+export async function updatePetImage(
+  slug: unknown,
+  petId: unknown,
+  form: unknown,
+): Promise<ActionResult> {
+  return runAction(async () => {
+    const { actor, organization } = await requireOrganizationRole(
+      parseInput(idSchema, slug),
+      'reviewer',
+    );
+    const id = parseInput(idSchema, petId);
+    const image = await parseImage(form);
+
+    const isTarget = and(eq(petsTable.id, id), eq(petsTable.organizationId, organization.id));
+    const pet = await db.query.petsTable.findFirst({ where: isTarget });
+    if (!pet) throw new ActionError('not_found');
+
+    await replaceImage({
+      bucket: 'pet-images',
+      ownerId: pet.id,
+      image,
+      previousUrl: pet.image,
+      save: async (url) => {
+        await db
+          .update(petsTable)
+          .set({ image: url, updatedBy: actor.id, updatedAt: new Date().toISOString() })
+          .where(isTarget);
+      },
+    });
+    revalidatePath('/', 'layout');
     return undefined;
   });
 }
