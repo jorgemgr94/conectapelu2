@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, pgEnum, pgTable, text, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
+import { boolean, index, pgEnum, pgTable, text, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
 import { timestamps } from './common';
 import { organizationsTable } from './organizations';
 import { petsTable } from './pets';
@@ -41,6 +41,9 @@ export const adoptionRequestsTable = pgTable(
     ...timestamps,
   },
   (table) => [
+    index('adoption_requests_organization_idx').on(table.organizationId, table.createdAt, table.id),
+    index('adoption_requests_user_idx').on(table.userId, table.createdAt, table.id),
+    index('adoption_requests_pet_idx').on(table.petId),
     // These hold even if two requests or two approvals arrive at the same time.
     uniqueIndex('adoption_requests_one_open')
       .on(table.userId, table.petId)

@@ -17,6 +17,12 @@ Organizations are the reference for every list, form and status change. Copy the
 - Filter by organization in SQL, never after loading the rows.
 - Use `paginate` for lists, and `oneOf`, `textParam` and `pageParam` for address parameters.
 
+## Indexes
+
+Add one only for a query that exists. Compare `explain (analyze, buffers)` before and after, with
+enough rows for a full scan to hurt. PostgreSQL does not index foreign keys by itself, and an index on
+two columns serves a filter on the first one only.
+
 ## Changes
 
 Every exported action is a public entry point. Inside `runAction`, in this order:
