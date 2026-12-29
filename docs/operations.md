@@ -35,6 +35,10 @@ Every exported action is a public entry point. Inside `runAction`, in this order
 Throw `ActionError` for expected failures. Anything else reaches the browser as `unexpected`, without
 details. Archive or change a status instead of deleting.
 
+Give every form handled with `onSubmit` a `method="post"`. If it is sent before the page is
+interactive, the browser submits it alone, and its default method writes the fields in the address.
+A test checks it.
+
 ## Errors
 
 Actions return codes, not sentences. `useActionError` shows the message for the result, and

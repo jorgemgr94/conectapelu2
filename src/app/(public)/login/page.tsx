@@ -68,7 +68,7 @@ function LoginForm() {
 
   return (
     <AuthShell title={t('welcome')} description={t('subtitle')}>
-      <form onSubmit={handleLogin} className="space-y-5">
+      <form method="post" onSubmit={handleLogin} className="space-y-5">
         {passwordReset === 'success' && (
           <AuthMessage kind="success">{t('passwordResetSuccess')}</AuthMessage>
         )}
