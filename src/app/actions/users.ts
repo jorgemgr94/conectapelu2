@@ -12,6 +12,7 @@ import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/
 import { recordAudit } from '@/server/audit';
 import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
 import { parseImage, replaceImage } from '@/server/images';
+import { logError } from '@/server/log';
 
 export async function createUser(input: unknown): Promise<ActionResult<{ id: string }>> {
   return runAction(async () => {
@@ -37,8 +38,8 @@ export async function createUser(input: unknown): Promise<ActionResult<{ id: str
       // Undo only what this request created. If that also fails, repeating the operation adopts
       // the account, and `pnpm auth:check` reports it meanwhile.
       if (account.created) {
-        await deleteAuthAccount(account.id).catch(() =>
-          console.error('Sign-in account left without a profile', account.id),
+        await deleteAuthAccount(account.id).catch((cleanupError) =>
+          logError('account_without_profile', cleanupError, { accountId: account.id }),
         );
       }
       if (isUniqueViolation(error, 'users_email_unique')) {

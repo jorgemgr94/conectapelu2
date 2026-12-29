@@ -446,5 +446,15 @@
     "archiveHelp": "It will leave the public pages and your lists. You can restore it later.",
     "deceasedHelp": "It will no longer be public. Only a platform administrator can correct this.",
     "adoptedHelp": "It will no longer be up for adoption."
+  },
+  "ErrorPages": {
+    "notFoundTitle": "We could not find this page",
+    "notFoundDescription": "The link may have changed, or you may not have access.",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "We could not load this page. Try again.",
+    "errorDescriptionWithCode": "We could not load this page. Try again. If it keeps happening, share the code {code}.",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "pets": "See pets"
   }
 }

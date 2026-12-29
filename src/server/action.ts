@@ -8,6 +8,7 @@ import {
   type FieldErrors,
   issueCode,
 } from '@/lib/action-result';
+import { logError } from './log';
 
 /** An expected failure. Throw it from an action or from the rules an action calls. */
 export class ActionError extends Error {
@@ -47,7 +48,7 @@ export async function runAction<T>(handler: () => Promise<T>): Promise<ActionRes
     if (error instanceof ActionError) {
       return { ok: false, code: error.code, fieldErrors: error.fieldErrors };
     }
-    console.error('Action failed', error instanceof Error ? error.name : 'UnknownError');
+    logError('action_failed', error);
     return { ok: false, code: 'unexpected' };
   }
 }

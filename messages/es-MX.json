@@ -446,5 +446,15 @@
     "archiveHelp": "Dejará de verse en público y en tus listas. Puedes restaurarlo después.",
     "deceasedHelp": "Dejará de verse en público. Solo un administrador de la plataforma puede corregirlo.",
     "adoptedHelp": "Dejará de estar en adopción."
+  },
+  "ErrorPages": {
+    "notFoundTitle": "No encontramos esta página",
+    "notFoundDescription": "Puede que el enlace haya cambiado o que no tengas acceso.",
+    "errorTitle": "Algo salió mal",
+    "errorDescription": "No pudimos cargar esta página. Inténtalo de nuevo.",
+    "errorDescriptionWithCode": "No pudimos cargar esta página. Inténtalo de nuevo. Si sigue igual, comparte el código {code}.",
+    "retry": "Reintentar",
+    "home": "Ir al inicio",
+    "pets": "Ver peludos"
   }
 }
