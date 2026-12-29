@@ -139,7 +139,8 @@
     "petManagement": "Gestión de peludos",
     "collaborativeTeam": "Equipo colaborativo",
     "adoptionTracking": "Seguimiento de adopciones",
-    "organizationSignIn": "Entrar con mi equipo"
+    "organizationSignIn": "Entrar con mi equipo",
+    "browse": "Explorar por tipo"
   },
   "Pets": {
     "searchPlaceholder": "Buscar por raza, nombre o ubicación...",

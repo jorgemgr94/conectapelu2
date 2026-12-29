@@ -14,18 +14,18 @@ export async function PublicHeader() {
   const signedIn = session.state === 'active';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-dark-base/80 backdrop-blur-xl">
+    <header className="warm-plum sticky top-0 z-50 border-b bg-background text-foreground">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo size="md" className="[&>div]:hidden sm:[&>div]:flex" />
         <div className="flex items-center gap-3 sm:gap-6">
           <LocaleSwitcher />
           <Link
             href="/pets"
-            className="text-sm font-medium text-neutral-400 transition-colors hover:text-white"
+            className="rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {navigation('adopt')}
           </Link>
-          <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
+          <Button asChild>
             <Link href={signedIn ? '/user' : '/login'}>
               {signedIn ? navigation('myAccount') : t('signIn')}
             </Link>

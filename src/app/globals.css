@@ -83,6 +83,47 @@
   --color-primary-highlight: var(--primary-highlight-500);
   --color-secondary-highlight: var(--secondary-highlight-500);
   --color-tertiary-highlight: var(--tertiary-highlight-500);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-active: var(--brand-active);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+}
+
+/* Warm Plum tokens. See docs/design-direction.md. */
+:root {
+  --brand: #7c3aed;
+  --brand-hover: #8b5cf6;
+  --brand-subtle: #a78bfa;
+  --brand-active: #6d28d9;
+  --page: #140f18;
+  --surface: #1d1722;
+  --surface-raised: #251d2b;
+  --border-warm: #33283a;
+  --text-warm: #f7f0e8;
+  --text-warm-muted: #b8aca5;
+}
+
+/* Dark public surfaces. Shared components take these colors through the usual theme variables. */
+.warm-plum {
+  color-scheme: dark;
+  --background: var(--page);
+  --foreground: var(--text-warm);
+  --card: var(--surface);
+  --card-foreground: var(--text-warm);
+  --primary: var(--brand);
+  --primary-foreground: white;
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--text-warm);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--text-warm-muted);
+  --accent: var(--surface-raised);
+  --accent-foreground: var(--text-warm);
+  --border: var(--border-warm);
+  --input: var(--border-warm);
+  --ring: var(--brand-subtle);
+  --primary-highlight-500: var(--brand-subtle);
 }
 
 :root {
@@ -160,6 +201,16 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
