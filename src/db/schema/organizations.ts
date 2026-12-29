@@ -24,3 +24,5 @@ export const organizationsTable = pgTable('organizations', {
     .references(() => usersTable.id),
   ...timestamps,
 }).enableRLS();
+
+export type Organization = typeof organizationsTable.$inferSelect;

@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
-import type { Organization } from '@/app/actions/organizations';
 import { createOrganization, updateOrganization } from '@/app/actions/organizations';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +18,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import type { Organization } from '@/db/schema';
 import { issueCode } from '@/lib/action-result';
 import { organizationSchema } from '@/lib/schemas/organization';
 
@@ -43,20 +43,17 @@ export function OrganizationForm({ organization }: { organization?: Organization
 
   async function onSubmit(data: FormOutput) {
     try {
-      if (isEditing) {
-        await updateOrganization(organization.id, data);
-        toast.success(t('updated'));
-      } else {
-        const result = await createOrganization(data);
-        if (!result.ok) {
-          for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
-            form.setError(field as keyof FormInput, { message });
-          }
-          toast.error(t('saveError'));
-          return;
+      const result = isEditing
+        ? await updateOrganization(organization.id, data)
+        : await createOrganization(data);
+      if (!result.ok) {
+        for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
+          form.setError(field as keyof FormInput, { message });
         }
-        toast.success(t('created'));
+        toast.error(t('saveError'));
+        return;
       }
+      toast.success(t(isEditing ? 'updated' : 'created'));
       router.push('/admin/organizations');
     } catch {
       toast.error(t('saveError'));

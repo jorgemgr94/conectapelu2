@@ -12,3 +12,6 @@ export const organizationSchema = z.strictObject({
   description: optionalText(5000),
   logo: optionalHttpsUrl,
 });
+
+/** `pending` is only the initial state; administrators choose between the other two. */
+export const organizationStatusSchema = z.enum(['active', 'suspended']);

@@ -1,9 +1,9 @@
 import { Building2, Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { Organization } from '@/app/actions/organizations';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
+import type { Organization } from '@/db/schema';
 import type { PaginatedResult } from '@/lib/types';
 
 interface OrganizationsGridProps {
