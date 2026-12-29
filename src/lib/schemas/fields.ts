@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const idSchema = z.string().min(1).max(100);
+
 /** Optional text from a form: trims it and stores an empty value as null. */
 export const optionalText = (max: number) =>
   z

@@ -2,10 +2,21 @@ import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { db } from '@/db';
 import { organizationsTable } from '@/db/schema';
-import { createUser } from '@/test/factories';
+import {
+  countOrganizationsByStatus,
+  getOrganization,
+  listOrganizations,
+} from '@/server/queries/organizations';
+import {
+  addMember,
+  createOrganization as createTestOrganization,
+  createUser,
+} from '@/test/factories';
 import { signInAs } from '@/test/session';
-import { createOrganization } from './organizations';
+import { createOrganization, setOrganizationStatus, updateOrganization } from './organizations';
 
+const find = (id: string) =>
+  db.query.organizationsTable.findFirst({ where: eq(organizationsTable.id, id) });
 const input = { name: 'Huellas', slug: 'huellas', description: '', logo: '' };
 const count = () => db.$count(organizationsTable);
 
@@ -55,5 +66,85 @@ describe('createOrganization', () => {
       where: eq(organizationsTable.slug, input.slug),
     });
     expect(saved).toMatchObject({ createdBy: admin.id, status: 'pending', description: null });
+  });
+});
+
+describe('access', () => {
+  it('refuses reads and changes to everyone except the platform administrator', async () => {
+    const organization = await createTestOrganization();
+    const { user: orgAdmin } = await addMember(organization, 'org_admin');
+
+    for (const [user, code] of [
+      [null, 'unauthenticated'],
+      [orgAdmin, 'forbidden'],
+    ] as const) {
+      if (user) signInAs(user);
+      expect(await updateOrganization(organization.id, input)).toEqual({ ok: false, code });
+      expect(await setOrganizationStatus(organization.id, 'suspended')).toEqual({
+        ok: false,
+        code,
+      });
+      await expect(listOrganizations()).rejects.toMatchObject({ code });
+      await expect(countOrganizationsByStatus()).rejects.toMatchObject({ code });
+      await expect(getOrganization(organization.id)).rejects.toMatchObject({ code });
+    }
+    expect(await find(organization.id)).toEqual(organization);
+  });
+});
+
+describe('as a platform administrator', () => {
+  it('edits the organization and reports a slug in use', async () => {
+    const admin = await createUser({ role: 'app_admin' });
+    signInAs(admin);
+    const taken = await createTestOrganization();
+    const organization = await createTestOrganization({ status: 'suspended' });
+
+    expect(
+      await updateOrganization(organization.id, { ...input, slug: `edit-${organization.id}` }),
+    ).toMatchObject({ ok: true });
+    expect(await find(organization.id)).toMatchObject({
+      name: 'Huellas',
+      status: 'suspended',
+      updatedBy: admin.id,
+    });
+    expect(await updateOrganization(organization.id, { ...input, slug: taken.slug })).toMatchObject(
+      { code: 'conflict', fieldErrors: { slug: 'taken' } },
+    );
+    expect(await updateOrganization('missing', { ...input, slug: 'missing' })).toMatchObject({
+      code: 'not_found',
+    });
+  });
+
+  it('suspends and reactivates without deleting', async () => {
+    signInAs(await createUser({ role: 'app_admin' }));
+    const { id } = await createTestOrganization();
+
+    await setOrganizationStatus(id, 'suspended');
+    expect(await find(id)).toMatchObject({ status: 'suspended' });
+    await setOrganizationStatus(id, 'active');
+    expect(await find(id)).toMatchObject({ status: 'active' });
+    expect(await setOrganizationStatus(id, 'pending')).toMatchObject({ code: 'invalid' });
+    expect(await setOrganizationStatus('missing', 'active')).toMatchObject({ code: 'not_found' });
+  });
+
+  it('filters and counts in the database', async () => {
+    signInAs(await createUser({ role: 'app_admin' }));
+    const name = crypto.randomUUID();
+    await createTestOrganization({ name });
+    await createTestOrganization({ name, status: 'suspended' });
+
+    const page = await listOrganizations({ limit: 1, filters: { search: name } });
+    expect(page.data).toHaveLength(1);
+    expect(page.pagination.total).toBe(2);
+    expect(
+      (await listOrganizations({ filters: { search: name, status: 'suspended' } })).pagination
+        .total,
+    ).toBe(1);
+    expect(await countOrganizationsByStatus({ search: name })).toEqual({
+      all: 2,
+      pending: 0,
+      active: 1,
+      suspended: 1,
+    });
   });
 });

@@ -2,11 +2,11 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { getOrganization } from '@/app/actions/organizations';
 import { OrganizationForm } from '@/components/organizations/organization-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { requireAdminPage } from '@/server/page-access';
+import { getOrganization } from '@/server/queries/organizations';
 
 export default async function EditOrganizationPage({
   params,

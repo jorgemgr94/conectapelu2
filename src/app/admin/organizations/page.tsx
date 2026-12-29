@@ -1,11 +1,11 @@
 import { Building2, Filter, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import type { Organization } from '@/app/actions/organizations';
-import { getOrganizations } from '@/app/actions/organizations';
 import { OrganizationsGrid } from '@/components/admin';
 import { Button } from '@/components/ui/button';
+import { oneOf, pageParam, textParam } from '@/lib/search-params';
 import { requireAdminPage } from '@/server/page-access';
+import { countOrganizationsByStatus, listOrganizations } from '@/server/queries/organizations';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -16,36 +16,18 @@ export default async function OrganizationsPage({
 }) {
   await requireAdminPage();
   const t = await getTranslations('Organizations');
-  const { search, status, page } = await searchParams;
-  const currentPage = Math.max(1, Number(page) || 1);
+  const params = await searchParams;
+  const search = textParam(params.search);
+  const status = oneOf(params.status, ['active', 'pending', 'suspended']);
 
-  // Build filters from search params
-  const filters = {
-    search: search || undefined,
-    status: (status as Organization['status']) || undefined,
-  };
-
-  // Fetch organizations with server-side filtering
-  const result = await getOrganizations({
-    page: currentPage,
-    limit: ITEMS_PER_PAGE,
-    filters,
-  });
-
-  // Fetch counts for each status (without pagination, just counts)
-  const [allCount, activeCount, pendingCount, suspendedCount] = await Promise.all([
-    getOrganizations({ page: 1, limit: 1, filters: { search } }),
-    getOrganizations({ page: 1, limit: 1, filters: { search, status: 'active' } }),
-    getOrganizations({ page: 1, limit: 1, filters: { search, status: 'pending' } }),
-    getOrganizations({ page: 1, limit: 1, filters: { search, status: 'suspended' } }),
+  const [result, statusCounts] = await Promise.all([
+    listOrganizations({
+      page: pageParam(params.page),
+      limit: ITEMS_PER_PAGE,
+      filters: { search, status },
+    }),
+    countOrganizationsByStatus({ search }),
   ]);
-
-  const statusCounts = {
-    all: allCount.pagination.total,
-    active: activeCount.pagination.total,
-    pending: pendingCount.pagination.total,
-    suspended: suspendedCount.pagination.total,
-  };
 
   return (
     <div className="space-y-6">

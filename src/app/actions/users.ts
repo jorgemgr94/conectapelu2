@@ -2,10 +2,10 @@
 
 import { eq, or } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
 import { db } from '@/db';
 import { usersTable } from '@/db/schema';
 import type { ActionResult } from '@/lib/action-result';
+import { idSchema } from '@/lib/schemas/fields';
 import { createUserSchema, updateUserSchema } from '@/lib/schemas/user';
 import { requireAppAdmin } from '@/server/access';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
@@ -37,7 +37,7 @@ export async function createUser(input: unknown): Promise<ActionResult<{ id: str
 export async function updateUser(id: unknown, input: unknown): Promise<ActionResult> {
   return runAction(async () => {
     const actor = await requireAppAdmin();
-    const userId = parseInput(z.string().min(1), id);
+    const userId = parseInput(idSchema, id);
     const data = parseInput(updateUserSchema, input);
 
     if (userId === actor.id) {
