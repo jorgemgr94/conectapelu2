@@ -13,6 +13,7 @@ import {
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
+import { requireAdminPage } from '@/server/page-access';
 
 const recentOrganizations = [
   { id: 1, name: 'Patitas Felices', status: 'active', members: 12, pets: 45 },
@@ -30,6 +31,7 @@ const activityFeed = [
 ];
 
 export default async function AdminDashboardPage() {
+  await requireAdminPage();
   const [t, format] = await Promise.all([getTranslations('AdminDashboard'), getFormatter()]);
   const stats = [
     {

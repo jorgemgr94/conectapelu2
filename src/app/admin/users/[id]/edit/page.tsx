@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { getUser } from '@/app/actions/users';
 import { UserForm } from '@/components/admin/user-form';
+import { requireAdminPage } from '@/server/page-access';
 
 export default async function EditUserPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const t = await getTranslations('Users');
   const { id } = await params;
   const user = await getUser(id);

@@ -5,6 +5,7 @@ import type { Organization } from '@/app/actions/organizations';
 import { getOrganizations } from '@/app/actions/organizations';
 import { OrganizationsGrid } from '@/components/admin';
 import { Button } from '@/components/ui/button';
+import { requireAdminPage } from '@/server/page-access';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -13,6 +14,7 @@ export default async function OrganizationsPage({
 }: {
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
+  await requireAdminPage();
   const t = await getTranslations('Organizations');
   const { search, status, page } = await searchParams;
   const currentPage = Math.max(1, Number(page) || 1);

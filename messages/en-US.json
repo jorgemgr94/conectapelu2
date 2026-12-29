@@ -117,7 +117,10 @@
     "privacyPolicy": "Privacy policy",
     "genericError": "An error occurred. Please try again.",
     "invalidCredentials": "The sign-in details are incorrect.",
-    "passwordResetSuccess": "Your password was updated. You can now sign in."
+    "passwordResetSuccess": "Your password was updated. You can now sign in.",
+    "accessNotAuthorized": "Your account does not have access to that page.",
+    "accessUserNotFound": "Your account is not ready yet. Contact the ConectaPelu2 team.",
+    "accessInactive": "Your account is deactivated. Contact the ConectaPelu2 team."
   },
   "PasswordReset": {
     "requestTitle": "Reset your password",
@@ -432,7 +435,6 @@
   },
   "UserDashboard": {
     "greeting": "Hi, {name}! 👋",
-    "userFallback": "User",
     "welcome": "Welcome to your dashboard. Here you can see your pets, sponsorships, and more.",
     "explore": "Explore pets",
     "adoptedPets": "Adopted pets",
