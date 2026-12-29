@@ -3,13 +3,9 @@ import 'server-only';
 import { and, count, desc, eq, ilike, ne, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { type User, usersTable } from '@/db/schema';
-import {
-  buildPaginationMeta,
-  normalizePagination,
-  type PaginatedResult,
-  type QueryOptions,
-} from '@/lib/types';
+import type { PaginatedResult, QueryOptions } from '@/lib/types';
 import { requireAppAdmin } from '../access';
+import { paginate } from '../paginate';
 import { containsPattern } from '../search';
 
 export interface UserFilters {
@@ -39,20 +35,19 @@ export async function listUsers(
   options?: QueryOptions<UserFilters>,
 ): Promise<PaginatedResult<User>> {
   await requireAppAdmin();
-  const pagination = normalizePagination(options);
   const where = whereUsers(options?.filters ?? {});
-
-  const [total, data] = await Promise.all([
-    db.$count(usersTable, where),
-    db
-      .select()
-      .from(usersTable)
-      .where(where)
-      .orderBy(desc(usersTable.createdAt), desc(usersTable.id))
-      .limit(pagination.limit)
-      .offset((pagination.page - 1) * pagination.limit),
-  ]);
-  return { data, pagination: buildPaginationMeta(total, pagination) };
+  return paginate(
+    options,
+    () => db.$count(usersTable, where),
+    ({ limit, offset }) =>
+      db
+        .select()
+        .from(usersTable)
+        .where(where)
+        .orderBy(desc(usersTable.createdAt), desc(usersTable.id))
+        .limit(limit)
+        .offset(offset),
+  );
 }
 
 /** Counts every matching person, not only the visible page. */

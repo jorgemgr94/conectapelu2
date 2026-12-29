@@ -1,8 +1,9 @@
-import { Building2, Filter, Plus, Search } from 'lucide-react';
+import { Building2, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { OrganizationsGrid } from '@/components/admin';
 import { Button } from '@/components/ui/button';
+import { organizationSorts } from '@/lib/organization-sort';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';
 import { requireAdminPage } from '@/server/page-access';
 import { countOrganizationsByStatus, listOrganizations } from '@/server/queries/organizations';
@@ -12,19 +13,20 @@ const ITEMS_PER_PAGE = 12;
 export default async function OrganizationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ search?: string; status?: string; sort?: string; page?: string }>;
 }) {
   await requireAdminPage();
   const t = await getTranslations('Organizations');
   const params = await searchParams;
   const search = textParam(params.search);
   const status = oneOf(params.status, ['active', 'pending', 'suspended']);
+  const sort = oneOf(params.sort, organizationSorts) ?? 'newest';
 
   const [result, statusCounts] = await Promise.all([
     listOrganizations({
       page: pageParam(params.page),
       limit: ITEMS_PER_PAGE,
-      filters: { search, status },
+      filters: { search, status, sort },
     }),
     countOrganizationsByStatus({ search }),
   ]);
@@ -55,22 +57,36 @@ export default async function OrganizationsPage({
       </div>
 
       <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200/50 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 items-center gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <form>
-              {status && <input type="hidden" name="status" value={status} />}
+        <div className="flex flex-1 flex-col gap-3 xl:flex-row xl:items-center">
+          <form className="flex w-full gap-2 xl:max-w-lg">
+            {status && <input type="hidden" name="status" value={status} />}
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
               <input
                 type="search"
                 name="search"
                 defaultValue={search}
+                aria-label={t('searchPlaceholder')}
                 placeholder={t('searchPlaceholder')}
-                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/50 pl-10 pr-4 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all focus:border-primary-highlight focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-highlight/10"
+                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/50 pl-10 pr-4 text-sm text-neutral-900 placeholder:text-neutral-500 focus:border-primary-highlight focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-highlight/10"
               />
-            </form>
-          </div>
+            </div>
+            <select
+              name="sort"
+              defaultValue={sort}
+              aria-label={t('sort')}
+              className="h-10 rounded-xl border border-neutral-200 bg-white px-3 text-sm text-neutral-900"
+            >
+              <option value="newest">{t('sortNewest')}</option>
+              <option value="oldest">{t('sortOldest')}</option>
+              <option value="name">{t('sortName')}</option>
+            </select>
+            <Button type="submit" variant="outline" className="h-10">
+              {t('apply')}
+            </Button>
+          </form>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="flex flex-wrap items-center gap-2">
             {[
               { value: '', label: t('all'), count: statusCounts.all },
               { value: 'active', label: t('activePlural'), count: statusCounts.active },
@@ -81,6 +97,7 @@ export default async function OrganizationsPage({
               const params = new URLSearchParams();
               if (search) params.set('search', search);
               if (option.value) params.set('status', option.value);
+              if (sort !== 'newest') params.set('sort', sort);
               const queryString = params.toString();
               const href = `/admin/organizations${queryString ? `?${queryString}` : ''}`;
 
@@ -109,11 +126,6 @@ export default async function OrganizationsPage({
             })}
           </div>
         </div>
-
-        <Button variant="outline" className="gap-2 lg:hidden">
-          <Filter className="h-4 w-4" />
-          {t('filter')}
-        </Button>
       </div>
 
       <OrganizationsGrid data={result} hasFilters={!!(search || status)} />

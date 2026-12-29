@@ -1,21 +1,43 @@
 import 'server-only';
 
-import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, ilike, isNull, or } from 'drizzle-orm';
 import { db } from '@/db';
-import { type Organization, organizationsTable } from '@/db/schema';
 import {
-  buildPaginationMeta,
-  normalizePagination,
-  type PaginatedResult,
-  type QueryOptions,
-} from '@/lib/types';
+  type Organization,
+  organizationMembersTable,
+  organizationsTable,
+  petsTable,
+} from '@/db/schema';
+import type { OrganizationSort } from '@/lib/organization-sort';
+import type { PaginatedResult, QueryOptions } from '@/lib/types';
 import { requireAppAdmin } from '../access';
+import { paginate } from '../paginate';
 import { containsPattern } from '../search';
 
 export interface OrganizationFilters {
   search?: string;
   status?: Organization['status'];
+  sort?: OrganizationSort;
 }
+
+const orderBy = {
+  newest: desc(organizationsTable.createdAt),
+  oldest: asc(organizationsTable.createdAt),
+  name: asc(organizationsTable.name),
+};
+
+const totals = {
+  members: db.$count(
+    organizationMembersTable,
+    eq(organizationMembersTable.organizationId, organizationsTable.id),
+  ),
+  pets: db.$count(
+    petsTable,
+    and(eq(petsTable.organizationId, organizationsTable.id), isNull(petsTable.archivedAt)),
+  ),
+};
+
+export type OrganizationWithTotals = Organization & { members: number; pets: number };
 
 function whereOrganizations({ search, status }: OrganizationFilters) {
   const pattern = search && containsPattern(search);
@@ -33,22 +55,21 @@ function whereOrganizations({ search, status }: OrganizationFilters) {
 
 export async function listOrganizations(
   options?: QueryOptions<OrganizationFilters>,
-): Promise<PaginatedResult<Organization>> {
+): Promise<PaginatedResult<OrganizationWithTotals>> {
   await requireAppAdmin();
-  const pagination = normalizePagination(options);
   const where = whereOrganizations(options?.filters ?? {});
-
-  const [total, data] = await Promise.all([
-    db.$count(organizationsTable, where),
-    db
-      .select()
-      .from(organizationsTable)
-      .where(where)
-      .orderBy(desc(organizationsTable.createdAt), desc(organizationsTable.id))
-      .limit(pagination.limit)
-      .offset((pagination.page - 1) * pagination.limit),
-  ]);
-  return { data, pagination: buildPaginationMeta(total, pagination) };
+  return paginate(
+    options,
+    () => db.$count(organizationsTable, where),
+    ({ limit, offset }) =>
+      db
+        .select({ ...getTableColumns(organizationsTable), ...totals })
+        .from(organizationsTable)
+        .where(where)
+        .orderBy(orderBy[options?.filters?.sort ?? 'newest'], desc(organizationsTable.id))
+        .limit(limit)
+        .offset(offset),
+  );
 }
 
 export async function countOrganizationsByStatus(
@@ -69,10 +90,11 @@ export async function countOrganizationsByStatus(
   return counts;
 }
 
-export async function getOrganization(id: string): Promise<Organization | null> {
+export async function getOrganization(id: string): Promise<OrganizationWithTotals | null> {
   await requireAppAdmin();
-  const organization = await db.query.organizationsTable.findFirst({
-    where: eq(organizationsTable.id, id),
-  });
+  const [organization] = await db
+    .select({ ...getTableColumns(organizationsTable), ...totals })
+    .from(organizationsTable)
+    .where(eq(organizationsTable.id, id));
   return organization ?? null;
 }

@@ -1,13 +1,14 @@
-import { Building2, Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, Eye, PawPrint, Pencil, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
+import { OrganizationStatusBadge } from '@/components/organizations/status-badge';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
-import type { Organization } from '@/db/schema';
 import type { PaginatedResult } from '@/lib/types';
+import type { OrganizationWithTotals } from '@/server/queries/organizations';
 
 interface OrganizationsGridProps {
-  data: PaginatedResult<Organization>;
+  data: PaginatedResult<OrganizationWithTotals>;
   /** Whether any filters are currently applied (for empty state message) */
   hasFilters?: boolean;
 }
@@ -49,21 +50,7 @@ export function OrganizationsGrid({ data, hasFilters = false }: OrganizationsGri
             style={{ animationDelay: `${index * 50}ms` }}
           >
             <div className="absolute right-4 top-4">
-              <span
-                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
-                  org.status === 'active'
-                    ? 'bg-success-light text-success'
-                    : org.status === 'pending'
-                      ? 'bg-warning-light text-warning'
-                      : 'bg-error-light text-error'
-                }`}
-              >
-                {org.status === 'active'
-                  ? t('active')
-                  : org.status === 'pending'
-                    ? t('pending')
-                    : t('suspended')}
-              </span>
+              <OrganizationStatusBadge status={org.status} />
             </div>
 
             <div className="flex items-start gap-4 pt-2">
@@ -71,13 +58,37 @@ export function OrganizationsGrid({ data, hasFilters = false }: OrganizationsGri
                 <span className="text-xl font-bold text-primary-brand">{org.name.charAt(0)}</span>
               </div>
               <div className="flex-1 overflow-hidden">
-                <h3 className="truncate font-semibold text-neutral-900">{org.name}</h3>
+                <h3 className="truncate font-semibold text-neutral-900">
+                  <Link
+                    href={`/admin/organizations/${org.id}`}
+                    className="hover:text-primary-brand hover:underline"
+                  >
+                    {org.name}
+                  </Link>
+                </h3>
                 <code className="text-xs text-neutral-500">{org.slug}</code>
                 {org.description && (
                   <p className="mt-2 line-clamp-2 text-sm text-neutral-500">{org.description}</p>
                 )}
               </div>
             </div>
+
+            <dl className="mt-4 flex gap-4 text-sm text-neutral-600">
+              <div className="flex items-center gap-1.5">
+                <dt>
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">{t('members')}</span>
+                </dt>
+                <dd>{org.members}</dd>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <dt>
+                  <PawPrint className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">{t('pets')}</span>
+                </dt>
+                <dd>{org.pets}</dd>
+              </div>
+            </dl>
 
             <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-4">
               <span className="text-xs text-neutral-400">
@@ -96,7 +107,10 @@ export function OrganizationsGrid({ data, hasFilters = false }: OrganizationsGri
                   className="h-8 w-8 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
                   asChild
                 >
-                  <Link href={`/org/${org.slug}/dashboard`}>
+                  <Link
+                    href={`/org/${org.slug}/dashboard`}
+                    aria-label={t('openPortal', { name: org.name })}
+                  >
                     <Eye className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -106,16 +120,12 @@ export function OrganizationsGrid({ data, hasFilters = false }: OrganizationsGri
                   className="h-8 w-8 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
                   asChild
                 >
-                  <Link href={`/admin/organizations/${org.id}/edit`}>
+                  <Link
+                    href={`/admin/organizations/${org.id}/edit`}
+                    aria-label={t('editName', { name: org.name })}
+                  >
                     <Pencil className="h-4 w-4" />
                   </Link>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-neutral-400 hover:bg-error-light hover:text-error"
-                >
-                  <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
             </div>

@@ -63,7 +63,8 @@
       "year": "{count, plural, one {# year} other {# years}}",
       "unknownBreed": "Mixed or unknown breed",
       "unknownCity": "Location to be confirmed"
-    }
+    },
+    "pagination": "Pages"
   },
   "Navigation": {
     "navigation": "Navigation",
@@ -270,7 +271,6 @@
     "activePlural": "Active",
     "pendingPlural": "Pending",
     "suspendedPlural": "Suspended",
-    "filter": "Filter",
     "active": "Active",
     "pending": "Pending",
     "suspended": "Suspended",
@@ -281,7 +281,21 @@
     "logoUrl": "Logo URL",
     "logoUrlPlaceholder": "https://example.com/logo.png",
     "saving": "Saving...",
-    "saveError": "The organization could not be saved"
+    "saveError": "The organization could not be saved",
+    "sort": "Sort by",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "sortName": "Name",
+    "apply": "Apply",
+    "members": "Members",
+    "pets": "Pets",
+    "createdAt": "Created",
+    "updatedAt": "Last edited",
+    "backToList": "Back to organizations",
+    "noDescription": "No description",
+    "portal": "Open portal",
+    "openPortal": "Open the {name} portal",
+    "editName": "Edit {name}"
   },
   "Users": {
     "title": "Users",
