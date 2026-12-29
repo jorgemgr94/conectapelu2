@@ -70,7 +70,8 @@
     "closeMenu": "Cerrar menú",
     "favorites": "Favoritos",
     "requests": "Solicitudes",
-    "sponsorships": "Apadrinamientos"
+    "sponsorships": "Apadrinamientos",
+    "notifications": "Avisos sin leer: {count}"
   },
   "Public": {
     "signIn": "Iniciar sesión",
@@ -306,7 +307,8 @@
     "adoptions": "Adopciones",
     "hoursAgo": "hace {count, plural, one {# hora} other {# horas}}",
     "reserved": "Reservados",
-    "noPets": "Aún no hay peludos registrados."
+    "noPets": "Aún no hay peludos registrados.",
+    "newRequests": "Solicitudes nuevas"
   },
   "OrgMembers": {
     "title": "Miembros",
@@ -363,7 +365,10 @@
     "greeting": "¡Hola, {name}! 👋",
     "welcome": "Encuentra a tu próximo mejor amigo.",
     "explore": "Explorar peludos",
-    "noPets": "Aún no tienes mascotas"
+    "noPets": "Aún no tienes mascotas",
+    "openRequests": "Solicitudes abiertas",
+    "favorites": "Favoritos",
+    "sponsorships": "Apadrinamientos activos"
   },
   "Email": {
     "label": "Correo electrónico",
@@ -605,5 +610,22 @@
     "orgSummary": "{count, plural, one {# compromiso activo} other {# compromisos activos}} por {amount} al mes.",
     "orgNoCharge": "Son compromisos, no pagos. ConectaPelu2 no cobra ni transfiere dinero: acuerda el aporte con cada persona.",
     "orgEmpty": "Aún no hay apadrinamientos"
+  },
+  "Notifications": {
+    "title": "Avisos",
+    "unread": "{count, plural, =0 {Estás al día.} one {# aviso sin leer.} other {# avisos sin leer.}}",
+    "markRead": "Marcar como leídos",
+    "marked": "Avisos marcados como leídos",
+    "empty": "Aún no tienes avisos",
+    "new": "Sin leer",
+    "items": "avisos",
+    "messages": {
+      "submitted": "Nueva solicitud para adoptar a {pet}",
+      "in_review": "La organización está revisando tu solicitud para {pet}",
+      "approved": "Aprobaron tu solicitud para adoptar a {pet}",
+      "rejected": "Tu solicitud para {pet} no continuó",
+      "withdrawn": "Retiraron una solicitud para {pet}",
+      "completed": "¡Adoptaste a {pet}!"
+    }
   }
 }

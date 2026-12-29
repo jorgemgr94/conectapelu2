@@ -6,6 +6,7 @@ import { type AdoptionRequestStatus, openRequestStatuses } from '@/lib/adoption-
 import type { PetStatus } from '@/lib/pets';
 import { ActionError } from './action';
 import { recordAudit, type Transaction } from './audit';
+import { notifyRequestChange } from './notifications';
 import { lockPet } from './pet-lock';
 
 /**
@@ -47,6 +48,7 @@ export async function moveRequest(
     organizationId: request.organizationId,
     change: { from: request.status, to },
   });
+  await notifyRequestChange(tx, { actorId, request: { ...request, status: to } });
 }
 
 /** What happens to an open request when its pet moves. Undefined leaves it as it is. */

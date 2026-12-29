@@ -1,24 +1,28 @@
-import { CalendarCheck, Heart, PawPrint, Users } from 'lucide-react';
+import { CalendarCheck, ClipboardList, Heart, PawPrint, Users } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
 import { StatCard } from '@/components/ui/stat-card';
+import { hasRole } from '@/lib/organization-roles';
 import { petLabels } from '@/lib/pet-labels';
 import { requireOrganizationPage } from '@/server/organization-access';
+import { countOrganizationRequests } from '@/server/queries/adoption-requests';
 import { countOrganizationMembers } from '@/server/queries/members';
 import { countOrganizationPets, listOrganizationPets } from '@/server/queries/organization-pets';
 
 export default async function OrgDashboardPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { organization } = await requireOrganizationPage(slug);
-  const [common, t, pets, members, recent] = await Promise.all([
+  const { organization, role } = await requireOrganizationPage(slug);
+  const [common, t, pets, members, recent, requests] = await Promise.all([
     getTranslations('Common'),
     getTranslations('OrgDashboard'),
     countOrganizationPets(slug),
     countOrganizationMembers(slug),
     listOrganizationPets(slug, { limit: 6 }),
+    // Members do not work with requests, because they hold contact data.
+    hasRole(role, 'reviewer') ? countOrganizationRequests(slug) : null,
   ]);
   const labels = petLabels(common);
   const petsUrl = `/org/${organization.slug}/pets`;
@@ -30,8 +34,16 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         <StatCard label={t('totalPets')} value={pets.all} icon={<PawPrint />} href={petsUrl} />
+        {requests && (
+          <StatCard
+            label={t('newRequests')}
+            value={requests.byStatus.submitted ?? 0}
+            icon={<ClipboardList />}
+            href={`/org/${organization.slug}/requests?status=submitted`}
+          />
+        )}
         <StatCard
           label={t('available')}
           value={pets.byStatus.active ?? 0}

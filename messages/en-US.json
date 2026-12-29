@@ -70,7 +70,8 @@
     "closeMenu": "Close menu",
     "favorites": "Favorites",
     "requests": "Requests",
-    "sponsorships": "Sponsorships"
+    "sponsorships": "Sponsorships",
+    "notifications": "Unread notices: {count}"
   },
   "Public": {
     "signIn": "Sign in",
@@ -306,7 +307,8 @@
     "adoptions": "Adoptions",
     "hoursAgo": "{count, plural, one {# hour} other {# hours}} ago",
     "reserved": "Reserved",
-    "noPets": "No pets registered yet."
+    "noPets": "No pets registered yet.",
+    "newRequests": "New requests"
   },
   "OrgMembers": {
     "title": "Members",
@@ -363,7 +365,10 @@
     "greeting": "Hi, {name}! 👋",
     "welcome": "Find your next best friend.",
     "explore": "Explore pets",
-    "noPets": "You do not have any pets yet"
+    "noPets": "You do not have any pets yet",
+    "openRequests": "Open requests",
+    "favorites": "Favorites",
+    "sponsorships": "Active sponsorships"
   },
   "Email": {
     "label": "Email",
@@ -605,5 +610,22 @@
     "orgSummary": "{count, plural, one {# active pledge} other {# active pledges}} for {amount} per month.",
     "orgNoCharge": "These are pledges, not payments. ConectaPelu2 does not charge or transfer money: arrange the contribution with each person.",
     "orgEmpty": "There are no sponsorships yet"
+  },
+  "Notifications": {
+    "title": "Notices",
+    "unread": "{count, plural, =0 {You are up to date.} one {# unread notice.} other {# unread notices.}}",
+    "markRead": "Mark as read",
+    "marked": "Notices marked as read",
+    "empty": "You have no notices yet",
+    "new": "Unread",
+    "items": "notices",
+    "messages": {
+      "submitted": "New request to adopt {pet}",
+      "in_review": "The organization is reviewing your request for {pet}",
+      "approved": "Your request to adopt {pet} was approved",
+      "rejected": "Your request for {pet} did not continue",
+      "withdrawn": "A request for {pet} was withdrawn",
+      "completed": "You adopted {pet}!"
+    }
   }
 }
