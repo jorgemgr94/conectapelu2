@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Building2, Heart, Lock, Mail, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Lock, Mail, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -103,30 +103,6 @@ function LoginForm() {
                 <span className="text-secondary-highlight">{t('heroHighlight')}</span>
               </h1>
               <p className="text-lg text-neutral-400 mb-8">{t('heroDescription')}</p>
-
-              <div className="grid grid-cols-3 gap-6">
-                <div className="text-center">
-                  <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-primary-brand/20 mb-3">
-                    <Building2 className="h-6 w-6 text-primary-highlight" />
-                  </div>
-                  <p className="text-2xl font-bold text-white">24+</p>
-                  <p className="text-sm text-neutral-500">{t('organizations')}</p>
-                </div>
-                <div className="text-center">
-                  <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-error/20 mb-3">
-                    <Heart className="h-6 w-6 text-error" />
-                  </div>
-                  <p className="text-2xl font-bold text-white">892</p>
-                  <p className="text-sm text-neutral-500">{t('adoptions')}</p>
-                </div>
-                <div className="text-center">
-                  <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-xl bg-tertiary-highlight/20 mb-3">
-                    <Users className="h-6 w-6 text-tertiary-highlight" />
-                  </div>
-                  <p className="text-2xl font-bold text-white">2.8k</p>
-                  <p className="text-sm text-neutral-500">{t('families')}</p>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -240,33 +216,6 @@ function LoginForm() {
               )}
             </Button>
           </form>
-
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-neutral-200" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="bg-white px-4 text-neutral-500">{t('newHere')}</span>
-            </div>
-          </div>
-
-          <Link
-            href="/signup"
-            className="flex h-12 w-full items-center justify-center rounded-xl border-2 border-neutral-200 bg-white text-sm font-medium text-neutral-700 transition-all hover:border-primary-highlight/50 hover:bg-primary-light/20 hover:text-primary-brand"
-          >
-            {t('createAccount')}
-          </Link>
-
-          <p className="mt-8 text-center text-xs text-neutral-500">
-            {t('agreementPrefix')}{' '}
-            <Link href="/terms" className="underline hover:text-neutral-700 transition-colors">
-              {t('termsOfService')}
-            </Link>{' '}
-            {t('and')}{' '}
-            <Link href="/privacy" className="underline hover:text-neutral-700 transition-colors">
-              {t('privacyPolicy')}
-            </Link>
-          </p>
         </div>
       </div>
     </div>

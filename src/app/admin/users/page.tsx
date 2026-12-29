@@ -88,7 +88,10 @@ export default async function UsersPage({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {users.map((user) => (
-            <li key={user.id} className="rounded-2xl border border-neutral-200/50 bg-white p-5">
+            <li
+              key={user.id}
+              className="min-w-0 rounded-2xl border border-neutral-200/50 bg-white p-5"
+            >
               <div className="flex items-start gap-4">
                 <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-brand text-lg font-bold text-white">
                   {user.avatar ? (
