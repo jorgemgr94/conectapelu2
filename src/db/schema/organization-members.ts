@@ -34,7 +34,7 @@ export const organizationMembersTable = pgTable(
     // Prevent duplicate memberships (same user + same org)
     unique('unique_user_organization').on(table.userId, table.organizationId),
   ],
-);
+).enableRLS();
 
 export const selectOrganizationMemberSchema = createSelectSchema(organizationMembersTable);
 export const insertOrganizationMemberSchema = createInsertSchema(organizationMembersTable);

@@ -20,7 +20,7 @@ export const usersTable = pgTable('users', {
   status: userStatusEnum('status').default('active').notNull(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   ...timestamps,
-});
+}).enableRLS();
 
 export const selectUserSchema = createSelectSchema(usersTable);
 export const insertUserSchema = createInsertSchema(usersTable, {
