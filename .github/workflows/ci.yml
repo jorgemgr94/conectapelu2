@@ -60,6 +60,14 @@ jobs:
       - name: Validate migration history
         run: pnpm db:check
 
+      - name: Require a migration for every schema change
+        run: |
+          pnpm db:generate
+          if [ -n "$(git status --porcelain src/db/migrations)" ]; then
+            echo "::error::The Drizzle schema changed without a migration. Run pnpm db:generate and commit the result."
+            exit 1
+          fi
+
       - name: Apply migrations to clean PostgreSQL
         run: pnpm db:migrate
 
