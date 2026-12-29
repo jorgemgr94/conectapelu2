@@ -139,7 +139,8 @@
     "petManagement": "Pet management",
     "collaborativeTeam": "Collaborative team",
     "adoptionTracking": "Adoption tracking",
-    "organizationSignIn": "Sign in with my team"
+    "organizationSignIn": "Sign in with my team",
+    "browse": "Browse by type"
   },
   "Pets": {
     "searchPlaceholder": "Search by breed, name, or location...",

@@ -17,8 +17,8 @@ export function PetPhoto({
   if (!src) {
     return (
       <div
-        role="img"
-        aria-label={alt}
+        // Without text it is decoration, and must not be announced as an unnamed image.
+        {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
         className="flex h-full w-full items-center justify-center bg-neutral-500/10 text-neutral-400"
       >
         <PawPrint className="h-1/4 w-1/4" />

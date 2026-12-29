@@ -1,11 +1,9 @@
-import { ArrowRight, Building2, Cat, Dog, Heart, PawPrint, Users } from 'lucide-react';
-import Image from 'next/image';
+import { ArrowRight, Cat, ClipboardList, Dog, PawPrint, Users } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
+import { PetCard } from '@/components/public/pet-card';
 import { Button } from '@/components/ui/button';
-import { petLabels } from '@/lib/pet-labels';
 import {
   countPublicOrganizations,
   countPublicPetsBySpecies,
@@ -13,233 +11,108 @@ import {
 } from '@/server/queries/public-pets';
 
 export default async function HomePage() {
-  const [common, t] = await Promise.all([getTranslations('Common'), getTranslations('Home')]);
-  const [featuredPets, counts, organizations] = await Promise.all([
+  const [t, featuredPets, counts, organizations] = await Promise.all([
+    getTranslations('Home'),
     listFeaturedPets(6),
     countPublicPetsBySpecies(),
     countPublicOrganizations(),
   ]);
-  const labels = petLabels(common);
+
+  const filters = [
+    { href: '/pets?type=dog', icon: Dog, label: t('dogs') },
+    { href: '/pets?type=cat', icon: Cat, label: t('cats') },
+    { href: '/pets?size=small', icon: PawPrint, label: t('small') },
+    { href: '/pets?size=medium', icon: PawPrint, label: t('medium') },
+  ];
+  const benefits = [
+    { icon: PawPrint, label: t('petManagement') },
+    { icon: Users, label: t('collaborativeTeam') },
+    { icon: ClipboardList, label: t('adoptionTracking') },
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-dark-page">
+    <div className="warm-plum min-h-screen bg-background text-foreground">
       <PublicHeader />
+      <main>
+        <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:pb-20 lg:pt-16">
+          <h1 className="mx-auto max-w-2xl text-balance text-center text-3xl font-bold leading-tight sm:text-4xl lg:text-[2.75rem]">
+            {t('heroTitle')} <span className="text-brand-subtle">{t('heroHighlight')}</span>
+          </h1>
 
-      <section className="relative overflow-hidden pt-16 pb-16 lg:pt-24 lg:pb-20">
-        <div className="absolute inset-0">
-          <div className="absolute left-1/4 top-0 h-[600px] w-[600px] rounded-full bg-primary-brand/20 blur-3xl" />
-          <div className="absolute right-1/4 bottom-1/3 h-[500px] w-[500px] rounded-full bg-primary-highlight/15 blur-3xl" />
-        </div>
+          <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+            {featuredPets.map((pet, index) => (
+              <li key={pet.id} className="min-w-0">
+                <PetCard pet={pet} priority={index < 2} />
+              </li>
+            ))}
+          </ul>
 
-        <div className="relative z-10">
-          <div className="mx-auto max-w-4xl px-6 text-center">
-            <h1 className="text-4xl font-bold leading-tight text-white lg:text-6xl">
-              {t('heroTitle')}{' '}
-              <span className="relative">
-                <span className="text-primary-highlight">{t('heroHighlight')}</span>
-                <svg
-                  className="absolute -bottom-2 left-0 w-full text-primary-highlight/40"
-                  height="8"
-                  viewBox="0 0 200 8"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M1 5.5C47.6667 2.16667 141.4 -2.2 199 5.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-            </h1>
-          </div>
-
-          <div className="mx-auto mt-10 max-w-7xl px-6">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-              {featuredPets.map((pet) => (
-                <Link
-                  key={pet.id}
-                  href={`/pets/${pet.id}`}
-                  className="group overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] transition-all hover:border-primary-highlight/30 hover:bg-white/[0.05]"
-                >
-                  <div className="relative aspect-square overflow-hidden">
-                    <PetPhoto
-                      src={pet.image}
-                      alt={pet.name}
-                      className="transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-dark-base/80 via-transparent to-transparent" />
-                    <div className="absolute bottom-2 left-2 right-2">
-                      <p className="font-semibold text-white">{pet.name}</p>
-                      <p className="text-xs text-neutral-300">
-                        {labels.breed(pet.breed)} · {labels.age(pet.birthDate)}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
+          <div className="mt-10 flex flex-col items-center gap-6">
+            <nav aria-label={t('browse')} className="flex flex-wrap justify-center gap-x-2 gap-y-1">
+              {filters.map(({ href, icon: Icon, label }) => (
+                <Button key={href} asChild variant="ghost" className="text-muted-foreground">
+                  <Link href={href}>
+                    <Icon aria-hidden="true" /> {label}
+                  </Link>
+                </Button>
               ))}
-            </div>
-
-            <div className="mt-10 flex flex-col items-center gap-6">
-              <div className="flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/pets?type=dog"
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-all hover:border-primary-highlight/50 hover:bg-primary-highlight/10 hover:text-white"
-                >
-                  <Dog className="h-4 w-4" />
-                  {t('dogs')}
-                </Link>
-                <Link
-                  href="/pets?type=cat"
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-all hover:border-primary-highlight/50 hover:bg-primary-highlight/10 hover:text-white"
-                >
-                  <Cat className="h-4 w-4" />
-                  {t('cats')}
-                </Link>
-                <Link
-                  href="/pets?size=small"
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-all hover:border-primary-highlight/50 hover:bg-primary-highlight/10 hover:text-white"
-                >
-                  <PawPrint className="h-4 w-4" />
-                  {t('small')}
-                </Link>
-                <Link
-                  href="/pets?size=medium"
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-all hover:border-primary-highlight/50 hover:bg-primary-highlight/10 hover:text-white"
-                >
-                  <PawPrint className="h-4 w-4" />
-                  {t('medium')}
-                </Link>
-                <Link
-                  href="/pets"
-                  className="flex items-center gap-2 rounded-full border border-primary-highlight/30 bg-primary-highlight/10 px-5 py-2.5 text-sm font-medium text-primary-highlight transition-all hover:bg-primary-highlight/20 hover:text-white"
-                >
-                  {t('viewAll')}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-neutral-500 lg:gap-8">
-                <span>{t('availablePets', { count: counts.dog + counts.cat })}</span>
-                <span className="hidden sm:inline">•</span>
-                <span>{t('organizations', { count: organizations })}</span>
-              </div>
-            </div>
+            </nav>
+            <Button asChild size="lg">
+              <Link href="/pets">
+                {t('viewAll')} <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              {t('availablePets', { count: counts.dog + counts.cat })} ·{' '}
+              {t('organizations', { count: organizations })}
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="py-16 lg:py-20">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="grid lg:grid-cols-2 gap-10 items-center">
+        <section className="border-t bg-card py-16 lg:py-20">
+          <div className="mx-auto grid max-w-5xl gap-10 px-4 sm:px-6 lg:grid-cols-[3fr_2fr] lg:items-center">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-primary-brand/20 px-4 py-2 text-sm font-medium text-primary-highlight mb-4">
-                <Heart className="h-4 w-4" />
-                {t('mission')}
-              </span>
-              <h2 className="text-3xl font-bold text-white lg:text-4xl mb-4">{t('why')}</h2>
-              <p className="text-neutral-400 mb-4">{t('missionDescription')}</p>
-              <p className="text-neutral-400">{t('missionDescriptionTwo')}</p>
+              <p className="text-sm font-medium text-brand-subtle">{t('mission')}</p>
+              <h2 className="mt-2 text-balance text-2xl font-bold lg:text-3xl">{t('why')}</h2>
+              <p className="mt-4 text-muted-foreground">{t('missionDescription')}</p>
+              <p className="mt-4 text-muted-foreground">{t('missionDescriptionTwo')}</p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-primary-brand/10 p-5 text-center">
-                <span className="text-3xl mb-2 block">🐱</span>
-                <p className="text-xl font-bold text-white">{counts.cat}</p>
-                <p className="text-sm text-neutral-400">{t('cats')}</p>
-              </div>
-              <div className="rounded-2xl bg-primary-brand/10 p-5 text-center">
-                <span className="text-3xl mb-2 block">🐶</span>
-                <p className="text-xl font-bold text-white">{counts.dog}</p>
-                <p className="text-sm text-neutral-400">{t('dogs')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 lg:py-24">
-        <div className="mx-auto max-w-5xl px-6">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-brand p-10 lg:p-16">
-            <div className="absolute inset-0 opacity-10">
-              <div
-                className="h-full w-full"
-                style={{
-                  backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
-                  backgroundSize: '24px 24px',
-                }}
-              />
-            </div>
-
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-            <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-
-            <div className="relative z-10">
-              <div className="flex flex-col items-center text-center lg:flex-row lg:items-start lg:text-left lg:gap-12">
-                <div className="mb-6 lg:mb-0">
-                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm shadow-xl">
-                    <Image
-                      src="/logo.png"
-                      alt="ConectaPelu2"
-                      width={48}
-                      height={48}
-                      className="rounded-xl"
-                    />
-                  </div>
+            <dl className="grid grid-cols-2 divide-x rounded-xl border">
+              {[
+                { icon: Cat, label: t('cats'), count: counts.cat },
+                { icon: Dog, label: t('dogs'), count: counts.dog },
+              ].map(({ icon: Icon, label, count }) => (
+                <div key={label} className="flex flex-col-reverse items-center gap-1 p-6">
+                  <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+                  </dt>
+                  <dd className="text-3xl font-bold">{count}</dd>
                 </div>
-
-                <div className="flex-1">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-sm font-medium text-white/90 mb-4">
-                    <Building2 className="h-4 w-4" />
-                    {t('forOrganizations')}
-                  </span>
-                  <h2 className="text-3xl font-bold text-white lg:text-4xl">
-                    {t('organizationTitle')}
-                  </h2>
-                  <p className="mx-auto mt-4 max-w-2xl text-lg text-white/80 lg:mx-0">
-                    {t('organizationDescription')}
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap justify-center gap-4 lg:justify-start">
-                    <div className="flex items-center gap-2 text-sm text-white/80">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                        <PawPrint className="h-3 w-3" />
-                      </div>
-                      {t('petManagement')}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-white/80">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                        <Users className="h-3 w-3" />
-                      </div>
-                      {t('collaborativeTeam')}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-white/80">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
-                        <Heart className="h-3 w-3" />
-                      </div>
-                      {t('adoptionTracking')}
-                    </div>
-                  </div>
-
-                  <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
-                    <Button
-                      asChild
-                      size="lg"
-                      className="h-12 px-8 bg-white text-primary-brand font-semibold hover:bg-white/90 shadow-xl"
-                    >
-                      <Link href="/login">
-                        {t('organizationSignIn')}
-                        <ArrowRight className="ml-2 h-5 w-5" />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
+        </section>
 
+        <section className="border-t py-16 lg:py-20">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <p className="text-sm font-medium text-brand-subtle">{t('forOrganizations')}</p>
+            <h2 className="mt-2 max-w-2xl text-balance text-2xl font-bold lg:text-3xl">
+              {t('organizationTitle')}
+            </h2>
+            <p className="mt-4 max-w-2xl text-muted-foreground">{t('organizationDescription')}</p>
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+              {benefits.map(({ icon: Icon, label }) => (
+                <li key={label} className="flex items-center gap-2">
+                  <Icon className="h-4 w-4 text-brand-subtle" aria-hidden="true" /> {label}
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="outline" size="lg" className="mt-8">
+              <Link href="/login">{t('organizationSignIn')}</Link>
+            </Button>
+          </div>
+        </section>
+      </main>
       <PublicFooter />
     </div>
   );

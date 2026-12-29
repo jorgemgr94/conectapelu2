@@ -35,7 +35,7 @@ export function Logo({ size = 'md', showText = true, tagline, href = '/', classN
             Conecta<span className="text-primary-highlight">Pelu2</span>
           </span>
           {tagline && (
-            <span className="text-[10px] uppercase tracking-wider text-neutral-400">{tagline}</span>
+            <span className="text-[10px] uppercase tracking-wider text-neutral-300">{tagline}</span>
           )}
         </div>
       )}
