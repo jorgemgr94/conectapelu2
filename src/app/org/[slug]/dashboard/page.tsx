@@ -11,12 +11,12 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { getOrganizationBySlug } from '@/app/actions/organization-members';
 import { Button } from '@/components/ui/button';
+import { requireOrganizationPage } from '@/server/organization-access';
 
 export default async function OrgDashboardPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const organization = await getOrganizationBySlug(slug);
+  const { organization } = await requireOrganizationPage(slug);
   const [common, t, format] = await Promise.all([
     getTranslations('Common'),
     getTranslations('OrgDashboard'),
@@ -115,9 +115,7 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
               <PawPrint className="h-5 w-5 text-tertiary-highlight" />
               <span className="text-sm font-medium text-tertiary-highlight">{t('portal')}</span>
             </div>
-            <h1 className="mb-2 text-3xl font-bold text-white">
-              {organization?.name || t('organizationFallback')}
-            </h1>
+            <h1 className="mb-2 text-3xl font-bold text-white">{organization.name}</h1>
             <p className="text-neutral-400">{t('subtitle')}</p>
           </div>
           <div className="hidden items-center gap-3 lg:flex">

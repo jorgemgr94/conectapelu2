@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 const pages = [
   ...globSync('src/app/admin/**/page.tsx').map((file) => [file, 'await requireAdminPage(']),
   ...globSync('src/app/user/**/page.tsx').map((file) => [file, 'await requirePageActor(']),
+  ...globSync('src/app/org/**/page.tsx').map((file) => [file, 'await requireOrganizationPage(']),
 ];
 
 it('finds the private pages', () => {

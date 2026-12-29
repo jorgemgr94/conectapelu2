@@ -60,7 +60,7 @@ export function OrgSidebarProvider({
   );
 }
 
-export function OrgSidebar() {
+export function OrgSidebar({ showAdminLink }: { showAdminLink: boolean }) {
   const common = useTranslations('Common');
   const t = useTranslations('Navigation');
   const pathname = usePathname();
@@ -144,19 +144,21 @@ export function OrgSidebar() {
         })}
       </nav>
 
-      <div className="border-t border-white/5 p-4">
-        <Link
-          href="/admin/dashboard"
-          className={cn(
-            'flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-neutral-500 transition-all hover:bg-white/5 hover:text-neutral-300',
-            collapsed && 'justify-center px-3',
-          )}
-          title={collapsed ? t('adminPortal') : undefined}
-        >
-          <PawPrint className="h-4 w-4 shrink-0" />
-          {!collapsed && <span>{t('goToAdminPortal')}</span>}
-        </Link>
-      </div>
+      {showAdminLink && (
+        <div className="border-t border-white/5 p-4">
+          <Link
+            href="/admin/dashboard"
+            className={cn(
+              'flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-neutral-500 transition-all hover:bg-white/5 hover:text-neutral-300',
+              collapsed && 'justify-center px-3',
+            )}
+            title={collapsed ? t('adminPortal') : undefined}
+          >
+            <PawPrint className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>{t('goToAdminPortal')}</span>}
+          </Link>
+        </div>
+      )}
 
       <div className="border-t border-white/5 p-4">
         <form action="/auth/signout" method="post">

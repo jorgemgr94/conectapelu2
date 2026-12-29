@@ -10,14 +10,14 @@ function OrgContent({
   organizationName,
 }: {
   children: React.ReactNode;
-  user: User | null;
+  user: User;
   organizationName: string;
 }) {
   const { collapsed } = useOrgSidebar();
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100">
-      <OrgSidebar />
+      <OrgSidebar showAdminLink={user.role === 'app_admin'} />
       <div
         className="transition-all duration-300"
         style={{ paddingLeft: collapsed ? '80px' : '280px' }}
@@ -36,7 +36,7 @@ export function OrgShell({
   organizationName,
 }: {
   children: React.ReactNode;
-  user: User | null;
+  user: User;
   organizationSlug: string;
   organizationName: string;
 }) {
