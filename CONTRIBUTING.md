@@ -95,10 +95,18 @@ The repository squash-merges pull requests, so the PR title must also follow thi
 
 ## Tests and quality checks
 
-Unit and integration tests use Vitest and follow the Arrange, Act, Assert pattern. Place
-`*.test.ts` files next to their source. End-to-end tests will use Playwright under `tests/e2e/`.
-The starting coverage threshold is 60% for code exercised by the test suite and should increase
-as reference CRUDs are covered.
+Tests use Vitest and follow the Arrange, Act, Assert pattern. Place them next to their source:
+
+- `*.test.ts` covers pure logic and needs no services.
+- `*.db.test.ts` runs against the local PostgreSQL server in `DATABASE_URL`. Every file gets its own
+  migrated database, dropped at the end, so files run in parallel and development data is untouched.
+  The suite refuses to use a server that is not local.
+
+Use the factories in `src/test/factories.ts` and choose the signed-in person with `signInAs` from
+`src/test/session.ts`. Test permissions and failures before the successful path.
+
+Coverage measures every server entry point and rule, including files without tests. Raise the
+thresholds in `vitest.config.ts` as coverage grows and never lower them to make a change pass.
 
 Run before opening a pull request:
 

@@ -14,6 +14,7 @@
 - `src/db/`: Drizzle schema, migrations, seeds, and database utilities.
 - `src/env/`: validated client and server environment variables.
 - `src/lib/supabase/`: Supabase browser and server clients.
+- `src/test/`: database, session, and data helpers for tests.
 - `docs/`: durable, shared documentation only.
 - `.github/`: CI, issue forms, ownership, and pull request conventions.
 
