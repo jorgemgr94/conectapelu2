@@ -50,3 +50,18 @@ of `messages/`.
 Run against PostgreSQL with `signInAs` and the factories in `src/test/`. Cover, at least: no session,
 insufficient role, another organization's record, invalid and unknown fields, and two simultaneous
 edits. Check that refused operations change nothing.
+
+## Measured and not adopted
+
+These alternatives were built or tested on 2026-12-29 and left out. Measure again when the reason
+stops being true.
+
+| Alternative | Result | Decision |
+| --- | --- | --- |
+| `useActionState` for the organization form | 211 KB of scripts instead of 255 KB, and it works without JavaScript. Every mistake needs a request to be noticed; today the browser reports it at once. | Keep React Hook Form with the shared schema. Consider the alternative for a short public form. |
+| Cache for the public catalog | With 20 ms per database round trip, the first byte arrives in 17 ms instead of 127 ms. On the demo, the catalog takes only about 30 ms longer than a page without queries. A cached pet could still be offered after it is adopted or hidden. | Do not cache. Reconsider when that difference exceeds 100 ms. |
+| Progressive loading of the catalog | The first text arrives earlier, 36 ms instead of 164 ms, but the main content appears later: 360 ms instead of 164 ms. | Render the complete page. |
+| Supabase Realtime for one organization | An organization administrator receives no events: tables are not published and the public key cannot read them. | Leave it out. It would need read policies on private tables, and the bell already updates on each page and when the tab is visible again. |
+
+Page times are medians of 15 local loads of a production build at phone size, without photos. Demo
+times are medians of 8 requests.
