@@ -64,7 +64,8 @@
       "unknownBreed": "Mixed or unknown breed",
       "unknownCity": "Location to be confirmed"
     },
-    "pagination": "Pages"
+    "pagination": "Pages",
+    "applyFilters": "Apply"
   },
   "Navigation": {
     "navigation": "Navigation",
@@ -307,9 +308,8 @@
     "searchPlaceholder": "Search users by name or email...",
     "all": "All",
     "administrators": "Administrators",
-    "organizationAdmins": "Organization admins",
     "users": "Users",
-    "allStatuses": "All",
+    "allStatuses": "All statuses",
     "active": "Active",
     "inactive": "Inactive",
     "empty": "No users found",
@@ -318,14 +318,16 @@
     "role": "Role",
     "status": "Status",
     "createdAt": "Date created",
-    "actions": "Actions",
-    "editTitle": "Edit user",
     "newSubtitle": "Add a new user to the platform",
     "userRole": "User",
     "total": "Total: {count}",
     "filter": "Filter",
     "inactiveSingle": "Inactive",
-    "verified": "Verified"
+    "verified": "Verified",
+    "allRoles": "All roles",
+    "administratorRole": "Administrator",
+    "editName": "Edit {name}",
+    "items": "users"
   },
   "UserForm": {
     "avatar": "Profile picture",

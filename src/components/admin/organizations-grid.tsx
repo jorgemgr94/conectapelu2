@@ -133,16 +133,7 @@ export function OrganizationsGrid({ data, hasFilters = false }: OrganizationsGri
         ))}
       </div>
 
-      <Pagination
-        currentPage={pagination.page}
-        totalPages={pagination.totalPages}
-        hasNext={pagination.hasNext}
-        hasPrev={pagination.hasPrev}
-        baseUrl="/admin/organizations"
-        total={pagination.total}
-        limit={pagination.limit}
-        itemLabel={t('items')}
-      />
+      <Pagination pagination={pagination} itemLabel={t('items')} />
     </div>
   );
 }

@@ -64,7 +64,8 @@
       "unknownBreed": "Mestizo o sin definir",
       "unknownCity": "Ubicación por confirmar"
     },
-    "pagination": "Páginas"
+    "pagination": "Páginas",
+    "applyFilters": "Aplicar"
   },
   "Navigation": {
     "navigation": "Navegación",
@@ -307,9 +308,8 @@
     "searchPlaceholder": "Buscar usuarios por nombre o email...",
     "all": "Todos",
     "administrators": "Administradores",
-    "organizationAdmins": "Admins de organización",
     "users": "Usuarios",
-    "allStatuses": "Todos",
+    "allStatuses": "Todos los estados",
     "active": "Activos",
     "inactive": "Inactivos",
     "empty": "No se encontraron usuarios",
@@ -318,14 +318,16 @@
     "role": "Rol",
     "status": "Estado",
     "createdAt": "Fecha de registro",
-    "actions": "Acciones",
-    "editTitle": "Editar usuario",
     "newSubtitle": "Agrega un nuevo usuario a la plataforma",
     "userRole": "Usuario",
     "total": "Total: {count}",
     "filter": "Filtrar",
     "inactiveSingle": "Inactivo",
-    "verified": "Verificado"
+    "verified": "Verificado",
+    "allRoles": "Todos los roles",
+    "administratorRole": "Administrador",
+    "editName": "Editar a {name}",
+    "items": "usuarios"
   },
   "UserForm": {
     "avatar": "Foto de perfil",

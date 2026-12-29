@@ -2,42 +2,28 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import type { PaginationMeta } from '@/lib/types';
 import { Button } from './button';
 
-interface PaginationProps {
-  currentPage: number;
-  totalPages: number;
-  hasNext: boolean;
-  hasPrev: boolean;
-  baseUrl: string;
-  /** Total number of items (for "Showing X to Y of Z" text) */
-  total?: number;
-  /** Items per page (for "Showing X to Y of Z" text) */
-  limit?: number;
-  /** Label for items (e.g., "organizaciones", "usuarios") */
-  itemLabel?: string;
-}
-
+/** Page links that keep the other address parameters. Shows nothing for a single page. */
 export function Pagination({
-  currentPage,
-  totalPages,
-  hasNext,
-  hasPrev,
-  baseUrl,
-  total,
-  limit,
+  pagination: { page: currentPage, totalPages, hasNext, hasPrev, total, limit },
   itemLabel,
-}: PaginationProps) {
+}: {
+  pagination: PaginationMeta;
+  itemLabel?: string;
+}) {
+  const pathname = usePathname();
   const t = useTranslations('Common');
   const searchParams = useSearchParams();
 
   const createPageUrl = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', page.toString());
-    return `${baseUrl}?${params.toString()}`;
+    return `${pathname}?${params.toString()}`;
   };
 
   if (totalPages <= 1) return null;
@@ -117,7 +103,7 @@ export function Pagination({
         </Button>
       )}
 
-      {total !== undefined && limit !== undefined && (
+      {total > 0 && (
         <p className="ml-4 text-sm text-neutral-500">
           {t('showing', {
             from: (currentPage - 1) * limit + 1,
