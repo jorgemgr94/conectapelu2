@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgEnum, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, index, integer, pgEnum, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { timestamps } from './common';
 import { organizationsTable } from './organizations';
 import { petsTable } from './pets';
@@ -28,6 +28,9 @@ export const sponsorshipsTable = pgTable(
     ...timestamps,
   },
   (table) => [
+    index('sponsorships_organization_idx').on(table.organizationId),
+    index('sponsorships_user_idx').on(table.userId),
+    index('sponsorships_pet_idx').on(table.petId),
     check('sponsorships_amount_positive', sql`${table.monthlyAmount} > 0`),
     uniqueIndex('sponsorships_one_active')
       .on(table.userId, table.petId)

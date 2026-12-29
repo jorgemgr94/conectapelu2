@@ -43,6 +43,13 @@
       "when": 1798540499004,
       "tag": "0005_adoption_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798541434053,
+      "tag": "0006_query_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, unique } from 'drizzle-orm/pg-core';
+import { index, pgEnum, pgTable, text, unique } from 'drizzle-orm/pg-core';
 
 import { timestamps } from './common';
 import { organizationsTable } from './organizations';
@@ -32,5 +32,6 @@ export const organizationMembersTable = pgTable(
   (table) => [
     // Prevent duplicate memberships (same user + same org)
     unique('unique_user_organization').on(table.userId, table.organizationId),
+    index('organization_members_organization_idx').on(table.organizationId),
   ],
 ).enableRLS();
