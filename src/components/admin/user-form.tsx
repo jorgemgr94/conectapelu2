@@ -6,13 +6,13 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { createUser, updateUser } from '@/app/actions/users';
+import { createUser, updateUser, updateUserAvatar } from '@/app/actions/users';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { User as UserType } from '@/db/schema';
 import type { ActionResult } from '@/lib/action-result';
-import { createClient } from '@/lib/supabase/client';
+import { IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/images';
 
 export function UserForm({ user }: { user?: UserType }) {
   const router = useRouter();
@@ -33,8 +33,7 @@ export function UserForm({ user }: { user?: UserType }) {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // Validate file size (max 2MB)
-      if (file.size > 2 * 1024 * 1024) {
+      if (file.size > MAX_IMAGE_BYTES) {
         setError(common('imageTooLarge'));
         return;
       }
@@ -47,50 +46,16 @@ export function UserForm({ user }: { user?: UserType }) {
     }
   };
 
-  const uploadAvatar = async (userId: string): Promise<string | null> => {
-    if (!avatarFile) {
-      return user?.avatar ?? null;
-    }
-
+  /** Returns whether the image was stored. The rest of the account is already saved. */
+  const uploadAvatar = async (userId: string): Promise<boolean> => {
+    if (!avatarFile) return true;
     setUploadingAvatar(true);
     try {
-      const supabase = createClient();
-      const fileExt = avatarFile.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const fileName = `${userId}-${Date.now()}.${fileExt}`;
-      const filePath = `${fileName}`; // Removed 'avatars/' prefix since bucket is 'avatars'
-
-      // First, try to delete old avatar if exists
-      if (user?.avatar) {
-        try {
-          const oldPath = user.avatar.split('/').pop();
-          if (oldPath) {
-            await supabase.storage.from('avatars').remove([oldPath]);
-          }
-        } catch {
-          // The previous image is unused; a leftover file does not affect the person.
-        }
-      }
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, avatarFile, {
-          upsert: true,
-          contentType: avatarFile.type,
-        });
-
-      if (uploadError) {
-        setError(common('imageUploadErrorWithReason', { reason: uploadError.message }));
-        return user?.avatar ?? null;
-      }
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('avatars').getPublicUrl(filePath);
-
-      return publicUrl;
+      const form = new FormData();
+      form.set('image', avatarFile);
+      return (await updateUserAvatar(userId, form)).ok;
     } catch {
-      setError(common('imageUploadError'));
-      return user?.avatar ?? null;
+      return false;
     } finally {
       setUploadingAvatar(false);
     }
@@ -121,14 +86,11 @@ export function UserForm({ user }: { user?: UserType }) {
     try {
       if (isEditing) {
         // UPDATE MODE
-        const avatarUrl = await uploadAvatar(user.id);
-
         const result = await updateUser(user.id, {
           firstName,
           lastName,
           phone,
           address,
-          avatar: avatarUrl,
           role,
           status,
         });
@@ -136,6 +98,11 @@ export function UserForm({ user }: { user?: UserType }) {
         if (!result.ok) {
           setError(describeFailure(result, 'updateError'));
           setLoading(false);
+          return;
+        }
+
+        if (!(await uploadAvatar(user.id))) {
+          setError(common('imageUploadError'));
           return;
         }
 
@@ -162,13 +129,8 @@ export function UserForm({ user }: { user?: UserType }) {
           return;
         }
 
-        // Upload avatar if selected
-        if (avatarFile) {
-          const avatarUrl = await uploadAvatar(result.data.id);
-          if (avatarUrl) {
-            await updateUser(result.data.id, { avatar: avatarUrl });
-          }
-        }
+        // The account exists at this point, so a failed image must not invite creating it again.
+        if (!(await uploadAvatar(result.data.id))) toast.error(common('imageUploadError'));
 
         toast.success(t('created'));
       }
@@ -217,7 +179,7 @@ export function UserForm({ user }: { user?: UserType }) {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp"
+            accept={IMAGE_TYPES.join(',')}
             onChange={handleAvatarChange}
             className="hidden"
           />

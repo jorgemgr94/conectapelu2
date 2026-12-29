@@ -22,6 +22,4 @@ export const createUserSchema = z.strictObject({
 });
 
 /** Omitted fields keep their value. Email, id and audit columns are never editable here. */
-export const updateUserSchema = z
-  .strictObject({ ...profile, ...access, avatar: optionalText(2048) })
-  .partial();
+export const updateUserSchema = z.strictObject({ ...profile, ...access }).partial();

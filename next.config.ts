@@ -2,7 +2,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Images are validated and stored by server actions: 2 MB per file plus the form overhead.
+  experimental: { serverActions: { bodySizeLimit: '3mb' } },
 };
 
 const withNextIntl = createNextIntlPlugin();
