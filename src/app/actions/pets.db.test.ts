@@ -1,13 +1,16 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
-import { citiesTable, type Organization, petsTable } from '@/db/schema';
+import { auditEventsTable, citiesTable, type Organization, petsTable } from '@/db/schema';
+import { nextPetStatuses } from '@/lib/pet-status';
+import { petStatuses } from '@/lib/pets';
 import { countOrganizationMembers } from '@/server/queries/members';
 import {
   countOrganizationPets,
   getOrganizationPet,
   listOrganizationPets,
 } from '@/server/queries/organization-pets';
+import { getPublicPet } from '@/server/queries/public-pets';
 import {
   addMember,
   createOrganization,
@@ -15,7 +18,7 @@ import {
   createUser,
 } from '@/test/factories';
 import { signInAs } from '@/test/session';
-import { createPet, updatePet, updatePetImage } from './pets';
+import { changePetStatus, createPet, setPetArchived, updatePet, updatePetImage } from './pets';
 
 const storage = vi.hoisted(() => ({ upload: vi.fn(), remove: vi.fn() }));
 vi.mock('@/server/auth-admin', () => ({
@@ -180,5 +183,90 @@ describe('as a reviewer', () => {
     expect(reserved.data.map((pet) => pet.name)).toEqual(['Dos']);
     const archived = await listOrganizationPets(organization.slug, { filters: { archived: true } });
     expect(archived.pagination.total).toBe(1);
+  });
+});
+
+describe('status and archive', () => {
+  const eventsOf = (id: string) =>
+    db.query.auditEventsTable.findMany({ where: eq(auditEventsTable.entityId, id) });
+
+  it('accepts only the changes of the table', async () => {
+    const { user } = await addMember(organization, 'reviewer');
+    signInAs(user);
+    for (const from of petStatuses) {
+      const allowed = nextPetStatuses(from, { isAppAdmin: false });
+      for (const to of petStatuses) {
+        const pet = await createTestPet(organization, { status: from });
+        const result = await changePetStatus(organization.slug, pet.id, to);
+        expect({ from, to, ok: result.ok }).toEqual({ from, to, ok: allowed.includes(to) });
+        expect(await find(pet.id)).toMatchObject({ status: result.ok ? to : from });
+        expect(await eventsOf(pet.id)).toHaveLength(result.ok ? 1 : 0);
+      }
+    }
+  });
+
+  it('lets only a platform administrator correct a pet marked as deceased', async () => {
+    const pet = await createTestPet(organization, { status: 'deceased' });
+    signInAs((await addMember(organization, 'org_admin')).user);
+    expect(await changePetStatus(organization.slug, pet.id, 'in_review')).toMatchObject({
+      code: 'conflict',
+      fieldErrors: { status: 'status_not_allowed' },
+    });
+    signInAs(await createUser({ role: 'app_admin' }));
+    expect(await changePetStatus(organization.slug, pet.id, 'in_review')).toMatchObject({
+      ok: true,
+    });
+    expect(await eventsOf(pet.id)).toMatchObject([{ change: { from: 'deceased' } }]);
+  });
+
+  it('lets only one of two simultaneous changes win', async () => {
+    const pet = await createTestPet(organization);
+    signInAs((await addMember(organization, 'reviewer')).user);
+    const results = await Promise.all([
+      changePetStatus(organization.slug, pet.id, 'reserved'),
+      changePetStatus(organization.slug, pet.id, 'in_review'),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+  });
+
+  it('archives and restores without deleting, only as an administrator', async () => {
+    const pet = await createTestPet(organization);
+    signInAs((await addMember(organization, 'reviewer')).user);
+    expect(await setPetArchived(organization.slug, pet.id, true)).toMatchObject({
+      code: 'forbidden',
+    });
+
+    signInAs((await addMember(organization, 'org_admin')).user);
+    await setPetArchived(organization.slug, pet.id, true);
+    expect(await getPublicPet(pet.id)).toBeNull();
+    expect(await changePetStatus(organization.slug, pet.id, 'reserved')).toMatchObject({
+      code: 'conflict',
+    });
+    await setPetArchived(organization.slug, pet.id, false);
+    expect(await getPublicPet(pet.id)).toMatchObject({ id: pet.id });
+    expect((await eventsOf(pet.id)).map((event) => event.action).sort()).toEqual([
+      'pet.archived',
+      'pet.restored',
+    ]);
+
+    const reserved = await createTestPet(organization, { status: 'reserved' });
+    expect(await setPetArchived(organization.slug, reserved.id, true)).toMatchObject({
+      fieldErrors: { status: 'reserved_pet' },
+    });
+  });
+
+  it('refuses members and other organizations', async () => {
+    const pet = await createTestPet(organization);
+    signInAs((await addMember(organization, 'member')).user);
+    expect(await changePetStatus(organization.slug, pet.id, 'reserved')).toMatchObject({
+      code: 'forbidden',
+    });
+    const other = await createOrganization();
+    signInAs((await addMember(other, 'org_admin')).user);
+    expect(await changePetStatus(other.slug, pet.id, 'reserved')).toMatchObject({
+      code: 'not_found',
+    });
+    expect(await setPetArchived(other.slug, pet.id, true)).toMatchObject({ code: 'not_found' });
+    expect(await find(pet.id)).toEqual(pet);
   });
 });

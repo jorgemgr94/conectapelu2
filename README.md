@@ -101,6 +101,7 @@ development.
 | `pnpm test` | Run Vitest once. |
 | `pnpm test:watch` | Run Vitest in watch mode. |
 | `pnpm test:coverage` | Run tests with the coverage threshold. |
+| `pnpm test:e2e` | Test the built app in a browser against seeded local Supabase. Run `pnpm build` first and, once, `pnpm exec playwright install chromium`. |
 | `pnpm db:check` | Validate Drizzle migration history. |
 | `pnpm db:generate` | Generate a migration from schema changes. |
 | `pnpm db:migrate` | Apply committed migrations. |
