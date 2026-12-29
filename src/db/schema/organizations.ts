@@ -25,7 +25,7 @@ export const organizationsTable = pgTable('organizations', {
     .notNull()
     .references(() => usersTable.id),
   ...timestamps,
-});
+}).enableRLS();
 
 export const selectOrganizationSchema = createSelectSchema(organizationsTable);
 export const insertOrganizationSchema = createInsertSchema(organizationsTable, {

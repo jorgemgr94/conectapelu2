@@ -7,6 +7,6 @@ export const citiesTable = pgTable('cities', {
   state: varchar('state', { length: 255 }).notNull(),
   latitude: numeric('latitude', { precision: 10, scale: 7 }),
   longitude: numeric('longitude', { precision: 10, scale: 7 }),
-});
+}).enableRLS();
 
 export const selectCitySchema = createSelectSchema(citiesTable);

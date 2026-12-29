@@ -46,7 +46,7 @@ export const petsTable = pgTable('pets', {
   createdBy: text('created_by').references(() => usersTable.id),
   updatedBy: text('updated_by').references(() => usersTable.id),
   ...timestamps,
-});
+}).enableRLS();
 
 export type Pet = typeof petsTable.$inferSelect;
 export type NewPet = typeof petsTable.$inferInsert;
