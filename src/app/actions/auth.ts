@@ -5,13 +5,16 @@ import { db } from '@/db';
 import { organizationMembersTable, organizationsTable } from '@/db/schema';
 import { getSession } from '@/server/access';
 import { logError } from '@/server/log';
+import { completeSignUp } from '@/server/sign-up';
 
 /** Chooses the first page after the login from the person's role and memberships. */
 export async function getLoginRedirectPath(): Promise<string> {
   try {
     const session = await getSession();
     if (session.state === 'anonymous') return '/login';
-    if (session.state === 'missing_profile') return '/login?error=user_not_found';
+    if (session.state === 'missing_profile') {
+      return (await completeSignUp()) ? '/user' : '/login?error=user_not_found';
+    }
     if (session.state === 'inactive') return '/login?error=inactive';
     if (session.actor.role === 'app_admin') return '/admin/dashboard';
 

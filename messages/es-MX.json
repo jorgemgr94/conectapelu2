@@ -90,7 +90,10 @@
     "passwordResetSuccess": "Tu contraseña se actualizó. Ya puedes iniciar sesión.",
     "accessNotAuthorized": "Tu cuenta no tiene acceso a esa página.",
     "accessUserNotFound": "Tu cuenta aún no está lista. Escribe al equipo de ConectaPelu2.",
-    "accessInactive": "Tu cuenta está desactivada. Escribe al equipo de ConectaPelu2."
+    "accessInactive": "Tu cuenta está desactivada. Escribe al equipo de ConectaPelu2.",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "signUp": "Crear cuenta",
+    "invalidLink": "Este enlace no es válido o ya se usó. Si ya confirmaste tu correo, inicia sesión."
   },
   "PasswordReset": {
     "requestTitle": "Restablece tu contraseña",
@@ -456,5 +459,18 @@
     "retry": "Reintentar",
     "home": "Ir al inicio",
     "pets": "Ver peludos"
+  },
+  "SignUp": {
+    "title": "Crea tu cuenta",
+    "description": "Guarda peludos y pide adoptarlos.",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "submit": "Crear cuenta",
+    "submitting": "Creando cuenta...",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "signIn": "Inicia sesión",
+    "accountExists": "Ya existe una cuenta con ese correo. Inicia sesión.",
+    "confirmEmail": "Revisa tu correo y abre el enlace para confirmar tu cuenta. Si ya tenías una, inicia sesión.",
+    "error": "No pudimos crear tu cuenta. Intenta de nuevo en unos minutos."
   }
 }
