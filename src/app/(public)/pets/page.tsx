@@ -1,22 +1,13 @@
-import {
-  Cat,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Dog,
-  Heart,
-  MapPin,
-  Search,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Cat, Dog, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
+import { PetCard } from '@/components/public/pet-card';
 import { Button } from '@/components/ui/button';
-import { petLabels } from '@/lib/pet-labels';
+import { Pagination } from '@/components/ui/pagination';
 import type { PetFilters, PetSize } from '@/lib/pets';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';
+import { cn } from '@/lib/utils';
 import {
   countPublicPetsBySpecies,
   listPublicCities,
@@ -50,7 +41,7 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
   };
 
   const [petsResult, speciesCounts, availableCities] = await Promise.all([
-    listPublicPets({ page: pageParam(query.page), limit: 10, filters }),
+    listPublicPets({ page: pageParam(query.page), limit: 12, filters }),
     countPublicPetsBySpecies(),
     listPublicCities(),
   ]);
@@ -58,7 +49,7 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
   const { data: pets, pagination } = petsResult;
 
   const petTypes = [
-    { name: t('all'), icon: Heart, value: '', count: speciesCounts.dog + speciesCounts.cat },
+    { name: t('all'), icon: null, value: '', count: speciesCounts.dog + speciesCounts.cat },
     { name: t('dogs'), icon: Dog, value: 'dog', count: speciesCounts.dog },
     { name: t('cats'), icon: Cat, value: 'cat', count: speciesCounts.cat },
   ];
@@ -70,7 +61,6 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
     { label: common('pet.extraLarge'), value: 'extra_large' },
   ];
 
-  const labels = petLabels(common);
   const buildUrl = (updates: Record<string, string | undefined>) => {
     const newParams = new URLSearchParams();
     if (params.search && !('search' in updates)) newParams.set('search', params.search);
@@ -86,29 +76,40 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
     return queryString ? `/pets?${queryString}` : '/pets';
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-dark-page">
-      <PublicHeader />
+  const filterClass = (active: boolean) =>
+    cn(
+      'inline-flex min-h-10 items-center gap-2 border-b-2 px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring',
+      active
+        ? 'border-brand-subtle font-semibold text-foreground'
+        : 'border-transparent text-muted-foreground hover:text-foreground',
+    );
+  const fieldClass =
+    'h-11 w-full rounded-lg border bg-background text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring';
 
-      <section className="border-b border-white/5 bg-dark-base/50 py-6">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <form action="/pets" method="GET" className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
-              <input
-                type="text"
-                name="search"
-                defaultValue={params.search}
-                placeholder={t('searchPlaceholder')}
-                className="h-12 w-full rounded-xl border border-white/10 bg-white/5 pl-12 pr-4 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-highlight/50"
-              />
-            </div>
-            <div className="relative sm:w-48">
-              <MapPin className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
+  return (
+    <div className="warm-plum min-h-screen bg-background text-foreground">
+      <PublicHeader />
+      <main>
+        <section className="border-b bg-card py-6">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <h1 className="text-2xl font-bold">{t('title')}</h1>
+            <form action="/pets" method="GET" className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <div className="relative flex-1">
+                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="search"
+                  name="search"
+                  defaultValue={params.search}
+                  aria-label={t('searchPlaceholder')}
+                  placeholder={t('searchPlaceholder')}
+                  className={cn(fieldClass, 'pl-12 pr-4')}
+                />
+              </div>
               <select
                 name="city"
                 defaultValue={params.city}
-                className="h-12 w-full appearance-none rounded-xl border border-white/10 bg-white/5 pl-12 pr-10 text-white focus:outline-none focus:ring-2 focus:ring-primary-highlight/50"
+                aria-label={t('city')}
+                className={cn(fieldClass, 'px-3 sm:w-56')}
               >
                 <option value="">{t('allCities')}</option>
                 {availableCities.map((city) => (
@@ -117,249 +118,74 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            </div>
-            {params.type && <input type="hidden" name="type" value={params.type} />}
-            {params.size && <input type="hidden" name="size" value={params.size} />}
-            <Button
-              type="submit"
-              className="h-12 bg-gradient-brand px-6 text-white hover:opacity-90"
-            >
-              <Search className="mr-2 h-4 w-4" />
-              {common('search')}
-            </Button>
-          </form>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {petTypes.map((type) => {
-              const isActive = params.type === type.value || (!params.type && type.value === '');
-              return (
-                <Link
-                  key={type.value}
-                  href={buildUrl({ type: type.value || undefined, page: undefined })}
-                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                    isActive
-                      ? 'border border-primary-highlight/30 bg-primary-highlight/20 text-primary-highlight'
-                      : 'border border-white/10 text-neutral-400 hover:border-primary-highlight/30 hover:text-white'
-                  }`}
-                >
-                  <type.icon className="h-4 w-4" />
-                  {type.name}
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-xs ${isActive ? 'bg-primary-highlight/30' : 'bg-white/10'}`}
-                  >
-                    {type.count}
-                  </span>
-                </Link>
-              );
-            })}
-
-            <div className="mx-2 h-6 w-px bg-white/10" />
-            {sizeFilters.map((size) => {
-              const isActive = params.size === size.value;
-              return (
-                <Link
-                  key={size.value}
-                  href={buildUrl({
-                    size: isActive ? undefined : size.value,
-                    page: undefined,
-                  })}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium transition-all ${
-                    isActive
-                      ? 'border border-tertiary-highlight/30 bg-tertiary-highlight/20 text-tertiary-highlight'
-                      : 'border border-white/10 text-neutral-400 hover:border-tertiary-highlight/30 hover:text-white'
-                  }`}
-                >
-                  {size.label}
-                </Link>
-              );
-            })}
-
-            <div className="ml-auto flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-neutral-400 hover:bg-white/5 hover:text-white"
-              >
-                <SlidersHorizontal className="mr-2 h-4 w-4" />
-                {t('moreFilters')}
+              {params.type && <input type="hidden" name="type" value={params.type} />}
+              {params.size && <input type="hidden" name="size" value={params.size} />}
+              <Button type="submit" className="h-11 px-6">
+                {common('search')}
               </Button>
+            </form>
+
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+              <nav aria-label={t('filterByType')} className="flex flex-wrap">
+                {petTypes.map((type) => {
+                  const active = (params.type ?? '') === type.value;
+                  return (
+                    <Link
+                      key={type.value}
+                      href={buildUrl({ type: type.value || undefined })}
+                      aria-current={active ? 'true' : undefined}
+                      className={filterClass(active)}
+                    >
+                      {type.icon && <type.icon className="h-4 w-4" aria-hidden="true" />}
+                      {type.name} ({type.count})
+                    </Link>
+                  );
+                })}
+              </nav>
+              <nav aria-label={t('filterBySize')} className="flex flex-wrap">
+                {sizeFilters.map((size) => {
+                  const active = params.size === size.value;
+                  return (
+                    <Link
+                      key={size.value}
+                      // Choosing the active size again removes the filter.
+                      href={buildUrl({ size: active ? undefined : size.value })}
+                      aria-current={active ? 'true' : undefined}
+                      className={filterClass(active)}
+                    >
+                      {size.label}
+                      {active && <X className="h-4 w-4" aria-hidden="true" />}
+                    </Link>
+                  );
+                })}
+              </nav>
             </div>
           </div>
+        </section>
 
-          <div className="mt-4 flex items-center gap-6 text-sm text-neutral-500">
-            <span>{t('found', { count: pagination.total })}</span>
-            <span>•</span>
-            <span>{t('cities', { count: availableCities.length })}</span>
-            {pagination.totalPages > 1 && (
-              <>
-                <span>•</span>
-                <span>
-                  {common('pageOf', {
-                    page: pagination.page,
-                    totalPages: pagination.totalPages,
-                  })}
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-8">
-        <div className="mx-auto max-w-[1400px] px-6">
+        <section className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+          <p className="text-sm text-muted-foreground">{t('found', { count: pagination.total })}</p>
           {pets.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5">
-                <Search className="h-8 w-8 text-neutral-500" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-white">{t('emptyTitle')}</h3>
-              <p className="mt-1 text-sm text-neutral-500">{t('emptyDescription')}</p>
-              <Button
-                asChild
-                variant="outline"
-                className="mt-4 border-white/10 text-white hover:bg-white/5"
-              >
+            <div className="flex flex-col items-center gap-2 py-16 text-center">
+              <Search className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-2 text-lg font-semibold">{t('emptyTitle')}</h2>
+              <p className="text-sm text-muted-foreground">{t('emptyDescription')}</p>
+              <Button asChild variant="outline" className="mt-4">
                 <Link href="/pets">{t('viewAllPets')}</Link>
               </Button>
             </div>
           ) : (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {pets.map((pet, index) => (
-                  <Link
-                    key={pet.id}
-                    href={`/pets/${pet.id}`}
-                    className="group overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] transition-all hover:border-primary-highlight/30 hover:bg-white/[0.05]"
-                    style={{ animationDelay: `${index * 30}ms` }}
-                  >
-                    <div className="relative aspect-square overflow-hidden">
-                      <PetPhoto
-                        src={pet.image}
-                        alt={pet.name}
-                        className="transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-linear-to-t from-dark-base/90 via-dark-base/20 to-transparent" />
-                      <button
-                        type="button"
-                        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-all hover:bg-error hover:text-white"
-                      >
-                        <Heart className="h-4 w-4" />
-                      </button>
-                      <div className="absolute left-2 top-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
-                          {pet.species === 'dog' ? (
-                            <Dog className="h-3 w-3" />
-                          ) : (
-                            <Cat className="h-3 w-3" />
-                          )}
-                          {labels.species(pet.species)}
-                        </span>
-                      </div>
-                      <div className="absolute bottom-2 left-2 right-2">
-                        <h3 className="truncate text-lg font-bold text-white">{pet.name}</h3>
-                        <div className="flex items-center gap-1 text-xs text-neutral-300">
-                          <MapPin className="h-3 w-3" />
-                          {labels.city(pet.cityName)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-3">
-                      <div className="mb-2 flex flex-wrap gap-1">
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-400">
-                          {labels.breed(pet.breed)}
-                        </span>
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-400">
-                          {labels.age(pet.birthDate)}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-500">
-                          {labels.sex(pet.sex)}
-                        </span>
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-500">
-                          {labels.size(pet.size)}
-                        </span>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="truncate text-xs text-neutral-500">
-                          {pet.organizationName}
-                        </span>
-                        <span className="whitespace-nowrap text-xs font-medium text-primary-highlight group-hover:text-primary-highlight-light">
-                          {t('view')}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-
-              {pagination.totalPages > 1 && (
-                <div className="mt-10 flex items-center justify-center gap-2">
-                  {pagination.hasPrev ? (
-                    <Link
-                      href={buildUrl({ page: String(pagination.page - 1) })}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-white transition-all hover:border-primary-highlight/30 hover:bg-white/5"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </Link>
-                  ) : (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/5 text-neutral-600">
-                      <ChevronLeft className="h-5 w-5" />
-                    </span>
-                  )}
-
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                      let pageNum: number;
-                      if (pagination.totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (pagination.page <= 3) {
-                        pageNum = i + 1;
-                      } else if (pagination.page >= pagination.totalPages - 2) {
-                        pageNum = pagination.totalPages - 4 + i;
-                      } else {
-                        pageNum = pagination.page - 2 + i;
-                      }
-
-                      const isActive = pageNum === pagination.page;
-
-                      return (
-                        <Link
-                          key={pageNum}
-                          href={buildUrl({ page: String(pageNum) })}
-                          className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-all ${
-                            isActive
-                              ? 'bg-gradient-brand text-white'
-                              : 'border border-white/10 text-neutral-400 hover:border-primary-highlight/30 hover:text-white'
-                          }`}
-                        >
-                          {pageNum}
-                        </Link>
-                      );
-                    })}
-                  </div>
-
-                  {pagination.hasNext ? (
-                    <Link
-                      href={buildUrl({ page: String(pagination.page + 1) })}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-white transition-all hover:border-primary-highlight/30 hover:bg-white/5"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </Link>
-                  ) : (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/5 text-neutral-600">
-                      <ChevronRight className="h-5 w-5" />
-                    </span>
-                  )}
-                </div>
-              )}
-            </>
+            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {pets.map((pet, index) => (
+                <li key={pet.id} className="min-w-0">
+                  <PetCard pet={pet} priority={index < 4} />
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
-      </section>
-
+          <Pagination pagination={pagination} itemLabel={t('items')} />
+        </section>
+      </main>
       <PublicFooter />
     </div>
   );

@@ -70,7 +70,7 @@ export function Pagination({
       <div className="flex items-center gap-1">
         {pages.map((page) =>
           page === 'ellipsis-start' || page === 'ellipsis-end' ? (
-            <span key={page} className="px-2 text-neutral-400">
+            <span key={page} className="px-2 text-muted-foreground">
               ...
             </span>
           ) : (
@@ -79,9 +79,7 @@ export function Pagination({
               key={page}
               variant={page === currentPage ? 'default' : 'outline'}
               size="sm"
-              className={`min-w-[40px] ${
-                page === currentPage ? 'bg-primary-brand text-white hover:bg-primary-dark' : ''
-              }`}
+              className="min-w-10"
             >
               <Link
                 href={createPageUrl(page)}
@@ -104,7 +102,7 @@ export function Pagination({
       )}
 
       {total > 0 && (
-        <p className="ml-4 text-sm text-neutral-500">
+        <p className="ml-4 text-sm text-muted-foreground">
           {t('showing', {
             from: (currentPage - 1) * limit + 1,
             to: Math.min(currentPage * limit, total),

@@ -148,13 +148,15 @@
     "all": "Todos",
     "dogs": "Perritos",
     "cats": "Gatitos",
-    "moreFilters": "Más filtros",
-    "found": "{count} peludos encontrados",
-    "cities": "{count} ciudades",
+    "found": "{count, plural, one {# peludo encontrado} other {# peludos encontrados}}",
     "emptyTitle": "No se encontraron peludos",
     "emptyDescription": "Intenta ajustar los filtros de búsqueda",
     "viewAllPets": "Ver todos los peludos",
-    "view": "Ver →"
+    "title": "Peludos en adopción",
+    "city": "Ciudad",
+    "filterByType": "Filtrar por tipo",
+    "filterBySize": "Filtrar por tamaño",
+    "items": "peludos"
   },
   "PetDetail": {
     "back": "Volver a peludos",

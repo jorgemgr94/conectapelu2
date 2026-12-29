@@ -148,13 +148,15 @@
     "all": "All",
     "dogs": "Dogs",
     "cats": "Cats",
-    "moreFilters": "More filters",
-    "found": "{count} pets found",
-    "cities": "{count} cities",
+    "found": "{count, plural, one {# pet found} other {# pets found}}",
     "emptyTitle": "No pets found",
     "emptyDescription": "Try adjusting your search filters",
     "viewAllPets": "View all pets",
-    "view": "View →"
+    "title": "Pets for adoption",
+    "city": "City",
+    "filterByType": "Filter by type",
+    "filterBySize": "Filter by size",
+    "items": "pets"
   },
   "PetDetail": {
     "back": "Back to pets",
