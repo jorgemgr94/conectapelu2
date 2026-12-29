@@ -82,7 +82,8 @@ The repository squash-merges pull requests, so the PR title must also follow thi
 
 ## Development rules
 
-- UI copy is Spanish (Mexico); code and technical comments are English.
+- UI copy lives in the `es-MX` and `en-US` catalogs, with `es-MX` as the default. Code and technical
+  comments are English.
 - Use Drizzle for application CRUD and Supabase for Auth, Storage, and selected Realtime features.
 - Treat every exported server action as a public server entry point.
 - Authenticate, authorize, and validate input inside the server boundary.
