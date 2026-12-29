@@ -42,7 +42,7 @@ export default async function NotificationsPage({
       {notifications.length === 0 ? (
         <EmptyState icon={<Bell />} title={t('empty')} />
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-2xl border border-neutral-200/50 bg-white">
+        <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {notifications.map((item) => (
             <li key={item.id} className="flex gap-3 p-4">
               <span

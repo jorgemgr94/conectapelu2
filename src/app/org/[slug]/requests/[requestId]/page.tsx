@@ -55,7 +55,7 @@ export default async function OrgRequestPage({
         <RequestStatusBadge status={request.status} />
       </PageHeader>
 
-      <div className="space-y-6 rounded-2xl border border-neutral-200/50 bg-white p-5 sm:p-6">
+      <div className="space-y-6 rounded-xl border bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Link
             href={`/org/${slug}/pets/${pet.id}`}

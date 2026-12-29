@@ -45,7 +45,7 @@ export default async function RequestsPage({
           {requests.map((request) => (
             <li
               key={request.id}
-              className="flex flex-wrap items-center gap-4 rounded-2xl border border-neutral-200/50 bg-white p-4"
+              className="flex flex-wrap items-center gap-4 rounded-xl border bg-white p-4"
             >
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
                 <PetPhoto src={request.petImage} alt="" />

@@ -65,10 +65,10 @@ export default async function OrgPetPage({
       )}
 
       <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
-        <div className="relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/50">
+        <div className="relative aspect-square overflow-hidden rounded-xl border">
           <PetPhoto src={pet.image} alt={pet.name} />
         </div>
-        <div className="space-y-6 rounded-2xl border border-neutral-200/50 bg-white p-6">
+        <div className="space-y-6 rounded-xl border bg-white p-6">
           <dl className="grid grid-cols-2 gap-4">
             {facts.map(([label, value]) => (
               <div key={label}>

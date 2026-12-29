@@ -12,10 +12,12 @@ export default async function UserDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl bg-gradient-brand p-6 text-white sm:p-8">
-        <h1 className="text-3xl font-bold">{t('greeting', { name: actor.firstName })}</h1>
-        <p className="mt-2">{t('welcome')}</p>
-        <Button asChild variant="secondary" className="mt-6">
+      <div className="rounded-xl border bg-white p-6 sm:p-8">
+        <h1 className="text-2xl font-bold text-neutral-900">
+          {t('greeting', { name: actor.firstName })}
+        </h1>
+        <p className="mt-1 text-neutral-600">{t('welcome')}</p>
+        <Button asChild className="mt-5">
           <Link href="/pets">
             <PawPrint /> {t('explore')}
           </Link>

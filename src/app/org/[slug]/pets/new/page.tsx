@@ -16,7 +16,7 @@ export default async function NewPetPage({ params }: { params: Promise<{ slug: s
         subtitle={t('createHelp')}
         back={{ href: `/org/${slug}/pets`, label: t('backToList') }}
       />
-      <div className="rounded-2xl border border-neutral-200/50 bg-white p-6">
+      <div className="rounded-xl border bg-white p-6">
         <PetForm slug={slug} cities={cities} />
       </div>
     </div>

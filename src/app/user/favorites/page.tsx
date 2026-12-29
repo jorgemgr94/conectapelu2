@@ -41,10 +41,7 @@ export default async function FavoritesPage({
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {pets.map((pet) => (
-            <li
-              key={pet.id}
-              className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200/50 bg-white"
-            >
+            <li key={pet.id} className="min-w-0 overflow-hidden rounded-xl border bg-white">
               <div className="relative aspect-[4/3]">
                 <PetPhoto src={pet.image} alt={pet.name} />
               </div>

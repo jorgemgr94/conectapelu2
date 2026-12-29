@@ -1,12 +1,12 @@
 import { Mail, Pencil, Plus, Users } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { FilterBar } from '@/components/ui/filter-bar';
 import { Pagination } from '@/components/ui/pagination';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';
-import { getUserDisplayName, getUserInitials } from '@/lib/utils';
+import { getUserDisplayName } from '@/lib/utils';
 import { requireAdminPage } from '@/server/page-access';
 import { countUsers, listUsers } from '@/server/queries/users';
 
@@ -43,7 +43,7 @@ export default async function UsersPage({
             {t('subtitle')} {t('total', { count: pagination.total })}
           </p>
         </div>
-        <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
+        <Button asChild>
           <Link href="/admin/users/new">
             <Plus /> {t('new')}
           </Link>
@@ -78,7 +78,7 @@ export default async function UsersPage({
       />
 
       {users.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-neutral-200 py-16 text-center">
+        <div className="flex flex-col items-center rounded-xl border-2 border-dashed py-16 text-center">
           <Users className="h-10 w-10 text-neutral-400" />
           <h2 className="mt-4 text-lg font-semibold text-neutral-900">{t('empty')}</h2>
           <p className="mt-1 text-sm text-neutral-600">
@@ -88,18 +88,9 @@ export default async function UsersPage({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {users.map((user) => (
-            <li
-              key={user.id}
-              className="min-w-0 rounded-2xl border border-neutral-200/50 bg-white p-5"
-            >
+            <li key={user.id} className="min-w-0 rounded-xl border bg-white p-5">
               <div className="flex items-start gap-4">
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-brand text-lg font-bold text-white">
-                  {user.avatar ? (
-                    <Image src={user.avatar} alt="" fill className="object-cover" unoptimized />
-                  ) : (
-                    <span aria-hidden="true">{getUserInitials(user)}</span>
-                  )}
-                </div>
+                <Avatar user={user} />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate font-semibold text-neutral-900">
                     {getUserDisplayName(user)}

@@ -35,7 +35,7 @@ export default async function SponsorPage({ params }: { params: Promise<{ petId:
           </Button>
         </EmptyState>
       ) : (
-        <div className="space-y-6 rounded-2xl border border-neutral-200/50 bg-white p-5 sm:p-6">
+        <div className="space-y-6 rounded-xl border bg-white p-5 sm:p-6">
           <NoChargeNotice>{t('noCharge', { organization: pet.organizationName })}</NoChargeNotice>
           <SponsorshipForm petId={pet.id} />
         </div>

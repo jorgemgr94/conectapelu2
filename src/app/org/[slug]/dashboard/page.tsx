@@ -64,7 +64,7 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         />
       </div>
 
-      <section className="rounded-2xl border border-neutral-200/50 bg-white">
+      <section className="rounded-xl border bg-white">
         <div className="flex items-center justify-between border-b border-neutral-100 p-5">
           <h2 className="text-lg font-semibold text-neutral-900">{t('recentPets')}</h2>
           <Button variant="ghost" size="sm" asChild>
