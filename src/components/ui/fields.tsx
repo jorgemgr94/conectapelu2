@@ -28,7 +28,7 @@ export function TextField<T extends FieldValues>({
   >) {
   return (
     <FormField
-      control={control}
+      control={control as unknown as Control<T>}
       name={name}
       render={({ field }) => (
         <FormItem>
@@ -57,7 +57,7 @@ export function SelectField<T extends FieldValues>({
 }: FieldProps<T> & { options: { value: string; label: string }[] }) {
   return (
     <FormField
-      control={control}
+      control={control as unknown as Control<T>}
       name={name}
       render={({ field }) => (
         <FormItem>
