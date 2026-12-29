@@ -15,6 +15,7 @@ import { parseImage, replaceImage } from '@/server/images';
 import { requireOrganizationRole } from '@/server/organization-access';
 import { lockPet } from '@/server/pet-lock';
 import { movePet } from '@/server/pet-status';
+import { endSponsorships } from '@/server/sponsorships';
 
 async function requireCity(cityId: string | null) {
   if (cityId && (await db.$count(citiesTable, eq(citiesTable.id, cityId))) === 0) {
@@ -185,7 +186,10 @@ export async function setPetArchived(
         entityId: pet.id,
         organizationId: organization.id,
       });
-      if (archive) await settleRequests(tx, { actorId: actor.id, petId: pet.id, to: 'archived' });
+      if (archive) {
+        await settleRequests(tx, { actorId: actor.id, petId: pet.id, to: 'archived' });
+        await endSponsorships(tx, actor.id, pet.id);
+      }
     });
     revalidatePath('/', 'layout');
     return undefined;

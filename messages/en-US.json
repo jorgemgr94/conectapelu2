@@ -69,7 +69,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "favorites": "Favorites",
-    "requests": "Requests"
+    "requests": "Requests",
+    "sponsorships": "Sponsorships"
   },
   "Public": {
     "signIn": "Sign in",
@@ -167,7 +168,9 @@
     "similarDogs": "Other dogs you may like",
     "similarCats": "Other cats you may like",
     "viewAll": "View all →",
-    "viewRequest": "View your request"
+    "viewRequest": "View your request",
+    "sponsor": "Sponsor",
+    "viewSponsorship": "View your sponsorship"
   },
   "AdminDashboard": {
     "activeUsers": "Active users",
@@ -381,7 +384,9 @@
     "own_account": "You cannot deactivate your own account or remove your administrator role.",
     "status_not_allowed": "This change is no longer possible. Reload the page to see the current status.",
     "reserved_pet": "This pet is reserved. Change its status before archiving it.",
-    "already_requested": "You already have an open request for this pet."
+    "already_requested": "You already have an open request for this pet.",
+    "out_of_range": "Enter an amount within the allowed range.",
+    "already_sponsored": "You already sponsor this pet."
   },
   "ActionErrors": {
     "unauthenticated": "Your session ended. Sign in again.",
@@ -569,5 +574,36 @@
       "completed": "The pet will be marked as adopted and the other requests will be closed."
     },
     "searchLabel": "Search by person or pet"
+  },
+  "SponsorshipStatus": {
+    "active": "Active",
+    "cancelled": "Cancelled",
+    "ended": "Ended"
+  },
+  "Sponsorship": {
+    "title": "Sponsor {name}",
+    "backToPet": "Back to the pet",
+    "noCharge": "You are recording a monthly pledge. We will not charge you or ask for payment details. {organization} will see your name and email to arrange with you how to contribute.",
+    "amount": "Monthly amount in Mexican pesos",
+    "amountHelp": "Between {min, number} and {max, number}, whole pesos.",
+    "submit": "Record pledge",
+    "saved": "Pledge recorded. Nothing was charged.",
+    "alreadySponsoring": "You already sponsor this pet",
+    "viewAll": "View my sponsorships",
+    "ownTitle": "Your sponsorships",
+    "ownSubtitle": "Pets you pledged to support every month.",
+    "ownEmpty": "You do not sponsor any pet yet",
+    "explore": "Explore pets",
+    "noChargeYet": "These are pledges. ConectaPelu2 has not charged anything.",
+    "perMonth": "{amount} per month",
+    "cancel": "Cancel sponsorship",
+    "cancelled": "Sponsorship cancelled",
+    "confirmTitle": "Stop sponsoring {name}?",
+    "confirmDescription": "The organization will see that you cancelled your pledge.",
+    "items": "sponsorships",
+    "orgTitle": "Sponsorships",
+    "orgSummary": "{count, plural, one {# active pledge} other {# active pledges}} for {amount} per month.",
+    "orgNoCharge": "These are pledges, not payments. ConectaPelu2 does not charge or transfer money: arrange the contribution with each person.",
+    "orgEmpty": "There are no sponsorships yet"
   }
 }

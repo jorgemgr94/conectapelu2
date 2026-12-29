@@ -20,6 +20,9 @@ type Issue = Parameters<z.core.$ZodErrorMap>[0];
 /** Turns validation issues into codes shared by the browser and the server. */
 export function issueCode(issue: Issue): string {
   if (issue.code === 'invalid_type' && issue.input === undefined) return 'required';
+  if ((issue.code === 'too_small' || issue.code === 'too_big') && issue.origin === 'number') {
+    return 'out_of_range';
+  }
   if (issue.code === 'too_small') return issue.minimum === 1 ? 'required' : 'too_short';
   if (issue.code === 'too_big') return 'too_long';
   return 'invalid';

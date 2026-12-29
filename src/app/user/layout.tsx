@@ -1,4 +1,4 @@
-import { ClipboardList, Heart, Home, PawPrint } from 'lucide-react';
+import { ClipboardList, HandHeart, Heart, Home, PawPrint } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { PortalShell } from '@/components/portal/portal-shell';
 import { getSession } from '@/server/access';
@@ -17,6 +17,7 @@ export default async function UserLayout({ children }: { children: React.ReactNo
       navigation={[
         { name: t('home'), href: '/user', icon: <Home />, exact: true },
         { name: t('requests'), href: '/user/requests', icon: <ClipboardList /> },
+        { name: t('sponsorships'), href: '/user/sponsorships', icon: <HandHeart /> },
         { name: t('favorites'), href: '/user/favorites', icon: <Heart /> },
         { name: t('adopt'), href: '/pets', icon: <PawPrint /> },
       ]}

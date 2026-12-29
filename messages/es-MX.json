@@ -69,7 +69,8 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "favorites": "Favoritos",
-    "requests": "Solicitudes"
+    "requests": "Solicitudes",
+    "sponsorships": "Apadrinamientos"
   },
   "Public": {
     "signIn": "Iniciar sesión",
@@ -167,7 +168,9 @@
     "similarDogs": "Otros perritos que te pueden gustar",
     "similarCats": "Otros gatitos que te pueden gustar",
     "viewAll": "Ver todos →",
-    "viewRequest": "Ver tu solicitud"
+    "viewRequest": "Ver tu solicitud",
+    "sponsor": "Apadrinar",
+    "viewSponsorship": "Ver tu apadrinamiento"
   },
   "AdminDashboard": {
     "activeUsers": "Usuarios activos",
@@ -381,7 +384,9 @@
     "own_account": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador.",
     "status_not_allowed": "Este cambio ya no es posible. Recarga la página para ver el estado actual.",
     "reserved_pet": "Este peludo está reservado. Cambia su estado antes de archivarlo.",
-    "already_requested": "Ya tienes una solicitud abierta para este peludo."
+    "already_requested": "Ya tienes una solicitud abierta para este peludo.",
+    "out_of_range": "Escribe una cantidad dentro del rango permitido.",
+    "already_sponsored": "Ya apadrinas a este peludo."
   },
   "ActionErrors": {
     "unauthenticated": "Tu sesión terminó. Vuelve a iniciar sesión.",
@@ -569,5 +574,36 @@
       "completed": "El peludo quedará como adoptado y se cerrarán las demás solicitudes."
     },
     "searchLabel": "Buscar por persona o peludo"
+  },
+  "SponsorshipStatus": {
+    "active": "Activo",
+    "cancelled": "Cancelado",
+    "ended": "Terminado"
+  },
+  "Sponsorship": {
+    "title": "Apadrinar a {name}",
+    "backToPet": "Volver al peludo",
+    "noCharge": "Registras un compromiso mensual. No haremos ningún cargo ni te pediremos datos de pago. {organization} verá tu nombre y correo para acordar contigo cómo aportar.",
+    "amount": "Cantidad mensual en pesos mexicanos",
+    "amountHelp": "Entre {min, number} y {max, number}, sin centavos.",
+    "submit": "Registrar compromiso",
+    "saved": "Compromiso registrado. No se hizo ningún cargo.",
+    "alreadySponsoring": "Ya apadrinas a este peludo",
+    "viewAll": "Ver mis apadrinamientos",
+    "ownTitle": "Tus apadrinamientos",
+    "ownSubtitle": "Peludos a los que te comprometiste a apoyar cada mes.",
+    "ownEmpty": "Aún no apadrinas a ningún peludo",
+    "explore": "Explorar peludos",
+    "noChargeYet": "Son compromisos. ConectaPelu2 no ha hecho ningún cargo.",
+    "perMonth": "{amount} al mes",
+    "cancel": "Cancelar apadrinamiento",
+    "cancelled": "Apadrinamiento cancelado",
+    "confirmTitle": "¿Dejas de apadrinar a {name}?",
+    "confirmDescription": "La organización verá que cancelaste tu compromiso.",
+    "items": "apadrinamientos",
+    "orgTitle": "Apadrinamientos",
+    "orgSummary": "{count, plural, one {# compromiso activo} other {# compromisos activos}} por {amount} al mes.",
+    "orgNoCharge": "Son compromisos, no pagos. ConectaPelu2 no cobra ni transfiere dinero: acuerda el aporte con cada persona.",
+    "orgEmpty": "Aún no hay apadrinamientos"
   }
 }
