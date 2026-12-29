@@ -22,7 +22,7 @@ export default defineConfig({
       include: ['src/app/actions/**', 'src/app/auth/**', 'src/lib/**', 'src/server/**'],
       exclude: ['src/**/*.test.ts'],
       // Raise these with each change; never lower them to make a change pass.
-      thresholds: { branches: 44, functions: 57, lines: 54, statements: 53 },
+      thresholds: { branches: 47, functions: 66, lines: 58, statements: 58 },
     },
     projects: [
       {

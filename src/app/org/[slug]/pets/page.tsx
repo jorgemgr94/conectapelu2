@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
+import { requireOrganizationPage } from '@/server/organization-access';
 
 interface OrgPetsPageProps {
   params: Promise<{ slug: string }>;
@@ -11,6 +12,7 @@ interface OrgPetsPageProps {
 
 export default async function OrgPetsPage({ params, searchParams }: OrgPetsPageProps) {
   const { slug } = await params;
+  await requireOrganizationPage(slug);
   const { search, status } = await searchParams;
   const [common, t] = await Promise.all([getTranslations('Common'), getTranslations('OrgPets')]);
 

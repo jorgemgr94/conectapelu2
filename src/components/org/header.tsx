@@ -6,7 +6,7 @@ import type { User } from '@/db/schema';
 import { getUserDisplayName, getUserInitials } from '@/lib/utils';
 
 interface HeaderProps {
-  user: User | null;
+  user: User;
   organizationName?: string;
 }
 

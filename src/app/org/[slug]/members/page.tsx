@@ -12,11 +12,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import {
-  getOrganizationBySlug,
-  getOrganizationMembersBySlug,
-} from '@/app/actions/organization-members';
 import { Button } from '@/components/ui/button';
+import { organizationRoles } from '@/lib/organization-roles';
+import { oneOf, textParam } from '@/lib/search-params';
+import { requireOrganizationPage } from '@/server/organization-access';
+import { listMembers } from '@/server/queries/members';
 
 interface MembersPageProps {
   params: Promise<{ slug: string }>;
@@ -25,37 +25,17 @@ interface MembersPageProps {
 
 export default async function MembersPage({ params, searchParams }: MembersPageProps) {
   const { slug } = await params;
-  const { search, role } = await searchParams;
+  const { organization } = await requireOrganizationPage(slug);
+  const query = await searchParams;
+  const search = textParam(query.search);
+  const role = oneOf(query.role, organizationRoles);
   const [common, t, format] = await Promise.all([
     getTranslations('Common'),
     getTranslations('OrgMembers'),
     getFormatter(),
   ]);
 
-  const organization = await getOrganizationBySlug(slug);
-  let members = await getOrganizationMembersBySlug(slug);
-
-  // Apply filters
-  if (search) {
-    const searchLower = search.toLowerCase();
-    members = members.filter(
-      (member) =>
-        member.user?.email?.toLowerCase().includes(searchLower) ||
-        member.user?.firstName?.toLowerCase().includes(searchLower) ||
-        member.user?.lastName?.toLowerCase().includes(searchLower),
-    );
-  }
-
-  if (role) {
-    members = members.filter((member) => member.role === role);
-  }
-
-  const roleCounts = {
-    all: members.length,
-    org_admin: members.filter((m) => m.role === 'org_admin').length,
-    reviewer: members.filter((m) => m.role === 'reviewer').length,
-    member: members.filter((m) => m.role === 'member').length,
-  };
+  const { members, counts: roleCounts } = await listMembers(slug, { search, role });
 
   const getRoleStyle = (memberRole: string) => {
     switch (memberRole) {
@@ -106,7 +86,7 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
             <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
             <p className="text-sm text-slate-500">
               {t('organizationSubtitle', {
-                organization: organization?.name || common('organization'),
+                organization: organization.name,
               })}
             </p>
           </div>
