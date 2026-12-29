@@ -80,15 +80,15 @@
     "myPets": "Mis mascotas",
     "sponsorships": "Apadrinamientos",
     "favorites": "Favoritos",
-    "myProfile": "Mi perfil",
     "myAccount": "Mi cuenta",
     "signOut": "Cerrar sesión",
     "adopt": "Adopta",
     "adminPortal": "Portal administrativo",
-    "organizationPortal": "Portal de organización",
     "goToAdminPortal": "Ir al portal administrativo",
     "expandSidebar": "Expandir barra lateral",
-    "collapseSidebar": "Contraer barra lateral"
+    "collapseSidebar": "Contraer barra lateral",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "Public": {
     "signIn": "Iniciar sesión",
@@ -201,10 +201,6 @@
     "similarDogs": "Otros perritos que te pueden gustar",
     "similarCats": "Otros gatitos que te pueden gustar",
     "viewAll": "Ver todos →"
-  },
-  "AdminHeader": {
-    "searchPlaceholder": "Buscar...",
-    "notifications": "Notificaciones"
   },
   "AdminDashboard": {
     "platformAdmin": "Administración de plataforma",
@@ -362,11 +358,6 @@
     "emailTaken": "Ya existe una cuenta con ese correo.",
     "ownAccount": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador."
   },
-  "OrgHeader": {
-    "searchPlaceholder": "Buscar peludos, miembros...",
-    "notifications": "Notificaciones",
-    "organizationFallback": "Organización"
-  },
   "OrgDashboard": {
     "totalPets": "Total peludos",
     "available": "Disponibles",
@@ -457,11 +448,6 @@
       "bella": "Peludita y amante de las siestas al sol.",
       "cooper": "Un cachorro enérgico al que le encantan las aventuras."
     }
-  },
-  "UserHeader": {
-    "searchPlaceholder": "Buscar mascotas...",
-    "notifications": "Notificaciones",
-    "myAccount": "Mi cuenta"
   },
   "UserDashboard": {
     "greeting": "¡Hola, {name}! 👋",

@@ -80,15 +80,15 @@
     "myPets": "My pets",
     "sponsorships": "Sponsorships",
     "favorites": "Favorites",
-    "myProfile": "My profile",
     "myAccount": "My account",
     "signOut": "Sign out",
     "adopt": "Adopt",
     "adminPortal": "Admin portal",
-    "organizationPortal": "Organization portal",
     "goToAdminPortal": "Go to admin portal",
     "expandSidebar": "Expand sidebar",
-    "collapseSidebar": "Collapse sidebar"
+    "collapseSidebar": "Collapse sidebar",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "Public": {
     "signIn": "Sign in",
@@ -201,10 +201,6 @@
     "similarDogs": "Other dogs you may like",
     "similarCats": "Other cats you may like",
     "viewAll": "View all →"
-  },
-  "AdminHeader": {
-    "searchPlaceholder": "Search...",
-    "notifications": "Notifications"
   },
   "AdminDashboard": {
     "platformAdmin": "Platform administration",
@@ -362,11 +358,6 @@
     "emailTaken": "An account with that email already exists.",
     "ownAccount": "You cannot deactivate your own account or remove your administrator role."
   },
-  "OrgHeader": {
-    "searchPlaceholder": "Search pets, members...",
-    "notifications": "Notifications",
-    "organizationFallback": "Organization"
-  },
   "OrgDashboard": {
     "totalPets": "Total pets",
     "available": "Available",
@@ -457,11 +448,6 @@
       "bella": "Fluffy and loves to nap in sunny spots.",
       "cooper": "Energetic pup who loves adventures."
     }
-  },
-  "UserHeader": {
-    "searchPlaceholder": "Search pets...",
-    "notifications": "Notifications",
-    "myAccount": "My account"
   },
   "UserDashboard": {
     "greeting": "Hi, {name}! 👋",
