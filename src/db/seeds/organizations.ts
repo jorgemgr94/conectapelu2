@@ -25,7 +25,7 @@ const ORGANIZATION_NAMES = [
   'Protectora San Francisco',
 ];
 
-const CITIES = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Zaragoza', 'Málaga'];
+const CITIES = ['Guadalajara', 'Monterrey', 'Puebla', 'Mérida', 'Tijuana', 'Toluca'];
 
 // =============================================================================
 // Seed function
@@ -79,7 +79,34 @@ export async function seedOrganizations(): Promise<SeedResult> {
     created++;
   }
 
+  await seedMembers(orgIds[0], adminId);
+
   console.log(`✅ Organizations: ${created} created, ${skipped} already existed`);
 
   return { ids: orgIds, count: created };
+}
+
+/** Gives the first organization one person per role, so every permission can be tried locally. */
+async function seedMembers(organizationId: string, adminId: string) {
+  const roles = [
+    ['org-admin@example.test', 'org_admin'],
+    ['reviewer@example.test', 'reviewer'],
+    ['member@example.test', 'member'],
+  ] as const;
+
+  for (const [email, role] of roles) {
+    const user = await db.query.usersTable.findFirst({ where: eq(schema.usersTable.email, email) });
+    if (!user) continue;
+    await db
+      .insert(schema.organizationMembersTable)
+      .values({
+        id: crypto.randomUUID(),
+        organizationId,
+        userId: user.id,
+        role,
+        createdBy: adminId,
+        updatedBy: adminId,
+      })
+      .onConflictDoNothing();
+  }
 }

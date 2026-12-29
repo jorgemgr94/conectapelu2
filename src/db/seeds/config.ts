@@ -11,11 +11,16 @@ import postgres from 'postgres';
 import { clientEnv } from '@/env/client';
 import { serverEnv } from '@/env/server';
 
+import { assertLocalUrl } from '../local-only';
 import * as schema from '../schema';
 
 // =============================================================================
 // Database connection
 // =============================================================================
+
+// Seeded accounts have public passwords, so they must never reach a shared environment.
+assertLocalUrl('DATABASE_URL', serverEnv.DATABASE_URL);
+assertLocalUrl('NEXT_PUBLIC_SUPABASE_URL', clientEnv.NEXT_PUBLIC_SUPABASE_URL);
 
 const client = postgres(serverEnv.DATABASE_URL, { max: 1 });
 export const db = drizzle(client, { schema });
