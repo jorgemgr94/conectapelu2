@@ -323,7 +323,6 @@
     "phone": "Phone",
     "role": "Role",
     "regularUser": "User",
-    "organizationAdmin": "Organization admin",
     "appAdmin": "Application administrator",
     "address": "Address",
     "addressPlaceholder": "Street, number, neighborhood, city...",
@@ -339,7 +338,9 @@
     "changeAvatar": "Change profile photo",
     "newImageSelected": "New image selected",
     "phonePlaceholder": "+1 555 123 4567",
-    "uploadingPhoto": "Uploading photo..."
+    "uploadingPhoto": "Uploading photo...",
+    "emailTaken": "An account with that email already exists.",
+    "ownAccount": "You cannot deactivate your own account or remove your administrator role."
   },
   "OrgHeader": {
     "searchPlaceholder": "Search pets, members...",

@@ -6,11 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import type { User as UserType } from '@/app/actions/users';
 import { createUser, updateUser } from '@/app/actions/users';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { User as UserType } from '@/db/schema';
+import type { ActionResult } from '@/lib/action-result';
 import { createClient } from '@/lib/supabase/client';
 
 export function UserForm({ user }: { user?: UserType }) {
@@ -48,7 +49,6 @@ export function UserForm({ user }: { user?: UserType }) {
 
   const uploadAvatar = async (userId: string): Promise<string | null> => {
     if (!avatarFile) {
-      console.log('No new avatar file selected, keeping existing:', user?.avatar);
       return user?.avatar ?? null;
     }
 
@@ -59,8 +59,6 @@ export function UserForm({ user }: { user?: UserType }) {
       const fileName = `${userId}-${Date.now()}.${fileExt}`;
       const filePath = `${fileName}`; // Removed 'avatars/' prefix since bucket is 'avatars'
 
-      console.log('Uploading avatar to:', filePath);
-
       // First, try to delete old avatar if exists
       if (user?.avatar) {
         try {
@@ -68,12 +66,12 @@ export function UserForm({ user }: { user?: UserType }) {
           if (oldPath) {
             await supabase.storage.from('avatars').remove([oldPath]);
           }
-        } catch (e) {
-          console.log('Could not delete old avatar:', e);
+        } catch {
+          // The previous image is unused; a leftover file does not affect the person.
         }
       }
 
-      const { data, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, avatarFile, {
           upsert: true,
@@ -81,26 +79,30 @@ export function UserForm({ user }: { user?: UserType }) {
         });
 
       if (uploadError) {
-        console.error('Upload error:', uploadError);
         setError(common('imageUploadErrorWithReason', { reason: uploadError.message }));
         return user?.avatar ?? null;
       }
-
-      console.log('Upload successful:', data);
 
       const {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath);
 
-      console.log('Public URL:', publicUrl);
       return publicUrl;
-    } catch (err) {
-      console.error('Avatar upload failed:', err);
+    } catch {
       setError(common('imageUploadError'));
       return user?.avatar ?? null;
     } finally {
       setUploadingAvatar(false);
     }
+  };
+
+  const describeFailure = (
+    result: Extract<ActionResult, { ok: false }>,
+    fallback: 'createError' | 'updateError',
+  ) => {
+    if (result.fieldErrors?.email === 'taken') return t('emailTaken');
+    if (Object.values(result.fieldErrors ?? {}).includes('own_account')) return t('ownAccount');
+    return t(fallback);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -113,7 +115,7 @@ export function UserForm({ user }: { user?: UserType }) {
     const lastName = formData.get('lastName') as string;
     const phone = formData.get('phone') as string;
     const address = formData.get('address') as string;
-    const role = formData.get('role') as 'app_admin' | 'user' | 'organization_admin';
+    const role = formData.get('role') as 'app_admin' | 'user';
     const status = formData.get('status') as 'active' | 'inactive';
 
     try {
@@ -124,15 +126,15 @@ export function UserForm({ user }: { user?: UserType }) {
         const result = await updateUser(user.id, {
           firstName,
           lastName,
-          phone: phone || undefined,
-          address: address || undefined,
-          avatar: avatarUrl || undefined,
+          phone,
+          address,
+          avatar: avatarUrl,
           role,
           status,
         });
 
-        if (!result) {
-          setError(t('updateError'));
+        if (!result.ok) {
+          setError(describeFailure(result, 'updateError'));
           setLoading(false);
           return;
         }
@@ -148,22 +150,23 @@ export function UserForm({ user }: { user?: UserType }) {
           password,
           firstName,
           lastName,
-          phone: phone || undefined,
-          address: address || undefined,
+          phone,
+          address,
           role,
+          status,
         });
 
-        if (!result.success) {
-          setError(t('createError'));
+        if (!result.ok) {
+          setError(describeFailure(result, 'createError'));
           setLoading(false);
           return;
         }
 
         // Upload avatar if selected
-        if (avatarFile && result.user) {
-          const avatarUrl = await uploadAvatar(result.user.id);
+        if (avatarFile) {
+          const avatarUrl = await uploadAvatar(result.data.id);
           if (avatarUrl) {
-            await updateUser(result.user.id, { avatar: avatarUrl });
+            await updateUser(result.data.id, { avatar: avatarUrl });
           }
         }
 
@@ -172,8 +175,7 @@ export function UserForm({ user }: { user?: UserType }) {
 
       router.push('/admin/users');
       router.refresh();
-    } catch (err) {
-      console.error('Submit error:', err);
+    } catch {
       setError(isEditing ? t('updateError') : t('createError'));
     } finally {
       setLoading(false);
@@ -339,12 +341,11 @@ export function UserForm({ user }: { user?: UserType }) {
           <select
             id="role"
             name="role"
-            defaultValue={user?.role ?? 'user'}
+            defaultValue={user?.role === 'app_admin' ? 'app_admin' : 'user'}
             required
             className="flex h-11 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-highlight focus-visible:ring-offset-2"
           >
             <option value="user">{t('regularUser')}</option>
-            <option value="organization_admin">{t('organizationAdmin')}</option>
             <option value="app_admin">{t('appAdmin')}</option>
           </select>
         </div>
