@@ -6,12 +6,14 @@ import { getOrganization } from '@/app/actions/organizations';
 import { OrganizationForm } from '@/components/organizations/organization-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { requireAdminPage } from '@/server/page-access';
 
 export default async function EditOrganizationPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage();
   const t = await getTranslations('Organizations');
   const { id } = await params;
   const organization = await getOrganization(id);

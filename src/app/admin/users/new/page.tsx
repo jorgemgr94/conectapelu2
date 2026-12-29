@@ -1,10 +1,12 @@
 import { ArrowLeft, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { UserForm } from '@/components/admin/user-form';
+import { requireAdminPage } from '@/server/page-access';
 
-export default function NewUserPage() {
-  const t = useTranslations('Users');
+export default async function NewUserPage() {
+  await requireAdminPage();
+  const t = await getTranslations('Users');
 
   return (
     <div className="space-y-6">

@@ -11,7 +11,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LocaleSwitcher } from '@/components/ui/locale-switcher';
 import { Logo } from '@/components/ui/logo';
+import { getSafeRedirectPath } from '@/lib/auth-redirect';
 import { createClient } from '@/lib/supabase/client';
+
+const accessErrors: Record<
+  string,
+  'accessNotAuthorized' | 'accessUserNotFound' | 'accessInactive' | undefined
+> = {
+  not_authorized: 'accessNotAuthorized',
+  user_not_found: 'accessUserNotFound',
+  inactive: 'accessInactive',
+};
 
 function LoginForm() {
   const publicT = useTranslations('Public');
@@ -26,9 +36,8 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
 
   const redirectUrl = searchParams.get('redirect');
-  const action = searchParams.get('action');
-  const petId = searchParams.get('petId');
   const passwordReset = searchParams.get('passwordReset');
+  const accessError = accessErrors[searchParams.get('error') ?? ''];
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -45,20 +54,15 @@ function LoginForm() {
         return;
       }
 
-      if (redirectUrl) {
-        let finalRedirect = redirectUrl;
-        if (action && petId) {
-          const separator = redirectUrl.includes('?') ? '&' : '?';
-          finalRedirect = `${redirectUrl}${separator}action=${action}&petId=${petId}`;
-        }
-        router.replace(finalRedirect);
-        return;
-      }
-
-      const redirectPath = await getLoginRedirectPath();
-      router.replace(redirectPath);
-    } catch (err) {
-      console.error('Login error:', err);
+      const destination = await getLoginRedirectPath();
+      // An account without access must not follow the requested address.
+      if (destination.startsWith('/login')) setLoading(false);
+      router.replace(
+        destination.startsWith('/login')
+          ? destination
+          : getSafeRedirectPath(redirectUrl, destination),
+      );
+    } catch {
       setError(t('genericError'));
       setLoading(false);
     }
@@ -150,9 +154,12 @@ function LoginForm() {
                 {t('passwordResetSuccess')}
               </output>
             )}
-            {error && (
-              <div className="rounded-xl bg-error-light border border-error/20 p-4 text-sm text-error">
-                {error}
+            {(error || accessError) && (
+              <div
+                role="alert"
+                className="rounded-xl bg-error-light border border-error/20 p-4 text-sm text-error"
+              >
+                {error ?? (accessError && t(accessError))}
               </div>
             )}
 

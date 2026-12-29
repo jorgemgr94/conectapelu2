@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { getUsers } from '@/app/actions/users';
 import { Button } from '@/components/ui/button';
+import { requireAdminPage } from '@/server/page-access';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -12,6 +13,7 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<{ search?: string; role?: string; status?: string; page?: string }>;
 }) {
+  await requireAdminPage();
   const [format, t] = await Promise.all([getFormatter(), getTranslations('Users')]);
   const { search, role, status, page } = await searchParams;
   const currentPage = Math.max(1, Number(page) || 1);

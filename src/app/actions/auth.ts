@@ -1,69 +1,39 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { organizationMembersTable, organizationsTable, usersTable } from '@/db/schema';
-import { createClient } from '@/lib/supabase/server';
+import { organizationMembersTable, organizationsTable } from '@/db/schema';
+import { getSession } from '@/server/access';
 
-/**
- * Determines the redirect path after login based on user role and memberships
- */
+/** Chooses the first page after the login from the person's role and memberships. */
 export async function getLoginRedirectPath(): Promise<string> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const session = await getSession();
+    if (session.state === 'anonymous') return '/login';
+    if (session.state === 'missing_profile') return '/login?error=user_not_found';
+    if (session.state === 'inactive') return '/login?error=inactive';
+    if (session.actor.role === 'app_admin') return '/admin/dashboard';
 
-    if (!user) {
-      console.log('[Auth] No user found in session');
-      return '/login';
-    }
+    const [organization] = await db
+      .select({ slug: organizationsTable.slug })
+      .from(organizationMembersTable)
+      .innerJoin(
+        organizationsTable,
+        eq(organizationMembersTable.organizationId, organizationsTable.id),
+      )
+      .where(
+        and(
+          eq(organizationMembersTable.userId, session.actor.id),
+          eq(organizationsTable.status, 'active'),
+        ),
+      )
+      .orderBy(asc(organizationMembersTable.createdAt))
+      .limit(1);
 
-    console.log('[Auth] User authenticated:', user.id);
-
-    // Get user from our database
-    const dbUser = await db.query.usersTable.findFirst({
-      where: eq(usersTable.id, user.id),
-    });
-
-    if (!dbUser) {
-      // User exists in auth but not in our users table
-      console.log('[Auth] User not found in database:', user.id);
-      return '/login?error=user_not_found';
-    }
-
-    console.log('[Auth] User role:', dbUser.role);
-
-    // If user is app_admin, redirect to admin dashboard
-    if (dbUser.role === 'app_admin') {
-      return '/admin/dashboard';
-    }
-
-    // Check if user has organization memberships
-    const memberships = await db.query.organizationMembersTable.findMany({
-      where: eq(organizationMembersTable.userId, user.id),
-      limit: 1,
-    });
-
-    console.log('[Auth] User memberships:', memberships.length);
-
-    if (memberships.length > 0) {
-      // Get the first organization
-      const org = await db.query.organizationsTable.findFirst({
-        where: eq(organizationsTable.id, memberships[0].organizationId),
-      });
-      if (org) {
-        return `/org/${org.slug}/dashboard`;
-      }
-    }
-
-    // Regular user with no organization - redirect to user dashboard
-    return '/user';
-  } catch (error) {
-    console.error('[Auth] Error getting redirect path:', error);
-    // En caso de error, redirigir al dashboard de admin como fallback
-    // (asumiendo que el usuario ya está autenticado)
-    return '/admin/dashboard';
+    return organization ? `/org/${organization.slug}/dashboard` : '/user';
+  } catch {
+    // Never guess a private destination. The public home works for everyone.
+    console.error('Could not resolve the page after login');
+    return '/';
   }
 }

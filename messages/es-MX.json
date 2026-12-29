@@ -117,7 +117,10 @@
     "privacyPolicy": "Política de privacidad",
     "genericError": "Ha ocurrido un error. Por favor, intenta de nuevo.",
     "invalidCredentials": "Los datos de acceso son incorrectos.",
-    "passwordResetSuccess": "Tu contraseña se actualizó. Ya puedes iniciar sesión."
+    "passwordResetSuccess": "Tu contraseña se actualizó. Ya puedes iniciar sesión.",
+    "accessNotAuthorized": "Tu cuenta no tiene acceso a esa página.",
+    "accessUserNotFound": "Tu cuenta aún no está lista. Escribe al equipo de ConectaPelu2.",
+    "accessInactive": "Tu cuenta está desactivada. Escribe al equipo de ConectaPelu2."
   },
   "PasswordReset": {
     "requestTitle": "Restablece tu contraseña",
@@ -432,7 +435,6 @@
   },
   "UserDashboard": {
     "greeting": "¡Hola, {name}! 👋",
-    "userFallback": "Usuario",
     "welcome": "Bienvenido a tu panel. Aquí puedes ver tus mascotas, apadrinamientos y más.",
     "explore": "Explorar peludos",
     "adoptedPets": "Mascotas adoptadas",

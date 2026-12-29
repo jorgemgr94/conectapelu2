@@ -12,6 +12,9 @@ describe('getSafeRedirectPath', () => {
     'https://example.com',
     '//example.com',
     '/\\example.com',
+    '/.//example.com',
+    '/\t/example.com',
+    'javascript:alert(1)',
     null,
   ])('rejects unsafe redirect value %s', (value) => {
     expect(getSafeRedirectPath(value, '/forgot-password')).toBe('/forgot-password');

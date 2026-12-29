@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { getPet, getRandomPets, type Pet } from '@/app/actions/pets';
 import { CollapsibleSection, PetActionModal } from '@/components/user';
 import { getPetAge } from '@/lib/pets';
-import { createClient } from '@/lib/supabase/server';
+import { requirePageActor } from '@/server/page-access';
 
 export default async function UserDashboardPage({
   searchParams,
@@ -14,16 +14,16 @@ export default async function UserDashboardPage({
   searchParams: Promise<{ action?: string; petId?: string }>;
 }) {
   const params = await searchParams;
+  const query = new URLSearchParams();
+  if (params.action) query.set('action', params.action);
+  if (params.petId) query.set('petId', params.petId);
+  const actor = await requirePageActor(query.size > 0 ? `/user?${query}` : '/user');
+
   const [common, t, format] = await Promise.all([
     getTranslations('Common'),
     getTranslations('UserDashboard'),
     getFormatter(),
   ]);
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   let modalPet = null;
   if (params.petId) {
     modalPet = await getPet(params.petId);
@@ -55,9 +55,7 @@ export default async function UserDashboardPage({
         <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10" />
         <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-white/5" />
         <div className="relative">
-          <h1 className="text-3xl font-bold">
-            {t('greeting', { name: user?.email?.split('@')[0] || t('userFallback') })}
-          </h1>
+          <h1 className="text-3xl font-bold">{t('greeting', { name: actor.firstName })}</h1>
           <p className="mt-2 text-white/80">{t('welcome')}</p>
           <div className="mt-6 flex flex-wrap gap-4">
             <Link

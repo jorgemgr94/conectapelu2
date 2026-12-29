@@ -1,12 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { OrganizationForm } from '@/components/organizations/organization-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { requireAdminPage } from '@/server/page-access';
 
-export default function NewOrganizationPage() {
-  const t = useTranslations('Organizations');
+export default async function NewOrganizationPage() {
+  await requireAdminPage();
+  const t = await getTranslations('Organizations');
 
   return (
     <div className="space-y-6">
