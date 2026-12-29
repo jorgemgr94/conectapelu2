@@ -1,4 +1,11 @@
-import { ArrowLeftRight, ClipboardList, LayoutDashboard, PawPrint, Users } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  ClipboardList,
+  HandHeart,
+  LayoutDashboard,
+  PawPrint,
+  Users,
+} from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { PortalShell } from '@/components/portal/portal-shell';
 import { hasRole } from '@/lib/organization-roles';
@@ -24,7 +31,10 @@ export default async function OrgLayout({ children, params }: OrgLayoutProps) {
         { name: t('dashboard'), href: `${base}/dashboard`, icon: <LayoutDashboard /> },
         { name: t('pets'), href: `${base}/pets`, icon: <PawPrint /> },
         ...(hasRole(role, 'reviewer')
-          ? [{ name: t('requests'), href: `${base}/requests`, icon: <ClipboardList /> }]
+          ? [
+              { name: t('requests'), href: `${base}/requests`, icon: <ClipboardList /> },
+              { name: t('sponsorships'), href: `${base}/sponsorships`, icon: <HandHeart /> },
+            ]
           : []),
         { name: t('members'), href: `${base}/members`, icon: <Users /> },
         ...(actor.role === 'app_admin'

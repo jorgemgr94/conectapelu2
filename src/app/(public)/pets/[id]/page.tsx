@@ -1,4 +1,14 @@
-import { ArrowLeft, Calendar, Cat, Dog, MapPin, PawPrint, Ruler, User } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  Cat,
+  Dog,
+  HandHeart,
+  MapPin,
+  PawPrint,
+  Ruler,
+  User,
+} from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -11,6 +21,7 @@ import { getSession } from '@/server/access';
 import { hasOpenRequest } from '@/server/queries/adoption-requests';
 import { isFavorite } from '@/server/queries/favorites';
 import { getPublicPet, listFeaturedPets } from '@/server/queries/public-pets';
+import { isSponsoring } from '@/server/queries/sponsorships';
 
 export default async function PetDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const [common, t] = await Promise.all([getTranslations('Common'), getTranslations('PetDetail')]);
@@ -21,11 +32,12 @@ export default async function PetDetailPage({ params }: { params: Promise<{ id: 
     notFound();
   }
 
-  const [similarPets, session, favorite, requested] = await Promise.all([
+  const [similarPets, session, favorite, requested, sponsoring] = await Promise.all([
     listFeaturedPets(3, { species: pet.species, excludeId: pet.id }),
     getSession(),
     isFavorite(pet.id),
     hasOpenRequest(pet.id),
+    isSponsoring(pet.id),
   ]);
   const labels = petLabels(common);
 
@@ -95,6 +107,11 @@ export default async function PetDetailPage({ params }: { params: Promise<{ id: 
                 <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
                   <Link href={requested ? '/user/requests' : `/user/adopt/${pet.id}`}>
                     {t(requested ? 'viewRequest' : 'adopt')}
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href={sponsoring ? '/user/sponsorships' : `/user/sponsor/${pet.id}`}>
+                    <HandHeart /> {t(sponsoring ? 'viewSponsorship' : 'sponsor')}
                   </Link>
                 </Button>
                 <FavoriteButton

@@ -8,10 +8,11 @@ import type { Actor } from './access';
 import { ActionError } from './action';
 import { settleRequests } from './adoption-requests';
 import { recordAudit, type Transaction } from './audit';
+import { endSponsorships } from './sponsorships';
 
 /**
  * The only way to change the status of a pet. Every operation that moves a pet must use it, so the
- * allowed changes, their history and the adoption requests stay consistent. Lock the pet first with
+ * allowed changes, their history, the adoption requests and the sponsorships stay consistent. Lock the pet first with
  * `lockPet`.
  */
 export async function movePet(
@@ -41,4 +42,5 @@ export async function movePet(
     change: { from: pet.status, to },
   });
   await settleRequests(tx, { actorId: actor.id, petId: pet.id, to });
+  if (to === 'adopted' || to === 'deceased') await endSponsorships(tx, actor.id, pet.id);
 }
