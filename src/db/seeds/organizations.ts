@@ -4,7 +4,6 @@
  */
 
 import { eq } from 'drizzle-orm';
-import { v4 as uuidv4 } from 'uuid';
 
 import { db, generateSlug, getRandomElement, nowISO, type SeedResult, schema } from './config';
 import { getAdminUserId } from './users';
@@ -63,7 +62,7 @@ export async function seedOrganizations(): Promise<SeedResult> {
     }
 
     // Create new organization
-    const id = uuidv4();
+    const id = crypto.randomUUID();
     await db.insert(schema.organizationsTable).values({
       id,
       name: orgName,

@@ -1,15 +1,11 @@
-export type PetSpecies = 'dog' | 'cat';
-export type PetSex = 'male' | 'female' | 'unknown';
-export type PetSize = 'small' | 'medium' | 'large' | 'extra_large';
-export type PetStatus =
-  | 'submitted'
-  | 'in_review'
-  | 'active'
-  | 'reserved'
-  | 'adopted'
-  | 'returned'
-  | 'deceased';
-export type PetOrigin = 'rescue' | 'surrender' | 'transfer' | 'born_in_care';
+import type { petsTable } from '@/db/schema';
+
+type PetRow = typeof petsTable.$inferSelect;
+
+export type PetSpecies = PetRow['species'];
+export type PetSex = PetRow['sex'];
+export type PetSize = PetRow['size'];
+export type PetStatus = PetRow['status'];
 
 export interface PetFilters {
   species?: PetSpecies;

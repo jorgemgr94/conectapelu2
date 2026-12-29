@@ -1,6 +1,4 @@
-import { Type } from '@sinclair/typebox';
 import { pgEnum, pgTable, text, varchar } from 'drizzle-orm/pg-core';
-import { createInsertSchema, createSelectSchema } from 'drizzle-typebox';
 
 import { timestamps } from './common';
 import { usersTable } from './users';
@@ -26,9 +24,3 @@ export const organizationsTable = pgTable('organizations', {
     .references(() => usersTable.id),
   ...timestamps,
 }).enableRLS();
-
-export const selectOrganizationSchema = createSelectSchema(organizationsTable);
-export const insertOrganizationSchema = createInsertSchema(organizationsTable, {
-  name: Type.String({ minLength: 1 }),
-  slug: Type.String({ minLength: 1 }),
-});

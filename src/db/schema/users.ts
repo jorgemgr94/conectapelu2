@@ -1,6 +1,4 @@
-import { Type } from '@sinclair/typebox';
 import { boolean, pgEnum, pgTable, text, varchar } from 'drizzle-orm/pg-core';
-import { createInsertSchema, createSelectSchema } from 'drizzle-typebox';
 import { citiesTable } from './cities';
 import { timestamps } from './common';
 
@@ -21,10 +19,3 @@ export const usersTable = pgTable('users', {
   emailVerified: boolean('email_verified').default(false).notNull(),
   ...timestamps,
 }).enableRLS();
-
-export const selectUserSchema = createSelectSchema(usersTable);
-export const insertUserSchema = createInsertSchema(usersTable, {
-  email: Type.String({ format: 'email' }),
-  firstName: Type.String({ minLength: 1 }),
-  lastName: Type.String({ minLength: 1 }),
-});
