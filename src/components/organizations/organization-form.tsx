@@ -1,11 +1,11 @@
 'use client';
 
-import { typeboxResolver } from '@hookform/resolvers/typebox';
-import { type Static, Type } from '@sinclair/typebox';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import type { z } from 'zod';
 import type { Organization } from '@/app/actions/organizations';
 import { createOrganization, updateOrganization } from '@/app/actions/organizations';
 import { Button } from '@/components/ui/button';
@@ -19,16 +19,11 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { issueCode } from '@/lib/action-result';
+import { organizationSchema } from '@/lib/schemas/organization';
 
-// Form validation schema
-const formSchema = Type.Object({
-  name: Type.String({ minLength: 1, maxLength: 255 }),
-  slug: Type.RegExp(/^[a-z0-9-]+$/, { minLength: 1, maxLength: 255 }),
-  description: Type.Optional(Type.String()),
-  logo: Type.Optional(Type.String()),
-});
-
-type FormData = Static<typeof formSchema>;
+type FormInput = z.input<typeof organizationSchema>;
+type FormOutput = z.output<typeof organizationSchema>;
 
 export function OrganizationForm({ organization }: { organization?: Organization }) {
   const common = useTranslations('Common');
@@ -36,8 +31,8 @@ export function OrganizationForm({ organization }: { organization?: Organization
   const router = useRouter();
   const isEditing = !!organization;
 
-  const form = useForm<FormData>({
-    resolver: typeboxResolver(formSchema),
+  const form = useForm<FormInput, unknown, FormOutput>({
+    resolver: zodResolver(organizationSchema, { error: issueCode }),
     defaultValues: {
       name: organization?.name ?? '',
       slug: organization?.slug ?? '',
@@ -46,13 +41,20 @@ export function OrganizationForm({ organization }: { organization?: Organization
     },
   });
 
-  async function onSubmit(data: FormData) {
+  async function onSubmit(data: FormOutput) {
     try {
       if (isEditing) {
         await updateOrganization(organization.id, data);
         toast.success(t('updated'));
       } else {
-        await createOrganization(data);
+        const result = await createOrganization(data);
+        if (!result.ok) {
+          for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
+            form.setError(field as keyof FormInput, { message });
+          }
+          toast.error(t('saveError'));
+          return;
+        }
         toast.success(t('created'));
       }
       router.push('/admin/organizations');
@@ -99,7 +101,11 @@ export function OrganizationForm({ organization }: { organization?: Organization
             <FormItem>
               <FormLabel>{t('description')}</FormLabel>
               <FormControl>
-                <Textarea placeholder={t('descriptionPlaceholder')} {...field} />
+                <Textarea
+                  placeholder={t('descriptionPlaceholder')}
+                  {...field}
+                  value={field.value ?? ''}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -113,7 +119,7 @@ export function OrganizationForm({ organization }: { organization?: Organization
             <FormItem>
               <FormLabel>{t('logoUrl')}</FormLabel>
               <FormControl>
-                <Input placeholder={t('logoUrlPlaceholder')} {...field} />
+                <Input placeholder={t('logoUrlPlaceholder')} {...field} value={field.value ?? ''} />
               </FormControl>
               <FormMessage />
             </FormItem>

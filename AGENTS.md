@@ -14,6 +14,8 @@
 - `src/db/`: Drizzle schema, migrations, seeds, and database utilities.
 - `src/env/`: validated client and server environment variables.
 - `src/lib/supabase/`: Supabase browser and server clients.
+- `src/lib/schemas/`: input schemas shared by forms and actions.
+- `src/server/`: server-only access control, action contract, and queries.
 - `src/test/`: database, session, and data helpers for tests.
 - `docs/`: durable, shared documentation only.
 - `.github/`: CI, issue forms, ownership, and pull request conventions.
@@ -24,7 +26,8 @@
 - Use Drizzle for application CRUD.
 - Use Supabase for Auth, Storage, and selected Realtime features.
 - Treat every exported server action as a public server entry point.
-- Authenticate, authorize, and validate input at the server boundary.
+- Authenticate, authorize, and validate input at the server boundary: wrap actions in `runAction`,
+  call an access check from `src/server/access.ts` first, then `parseInput` with a strict schema.
 - Constrain tenant-owned queries by organization in SQL.
 - Prefer Server Components; use Client Components only for browser-side interaction.
 - Infer persisted types from Drizzle and use narrow runtime schemas for mutation inputs.

@@ -472,5 +472,14 @@
     "selectedPetOnly": "Por ahora, solo mostramos la mascota seleccionada",
     "submitAdoption": "Enviar solicitud",
     "confirmSponsorship": "Confirmar apadrinamiento"
+  },
+  "FormErrors": {
+    "required": "Este campo es obligatorio.",
+    "too_short": "Escribe más caracteres.",
+    "too_long": "El texto es demasiado largo.",
+    "invalid": "Revisa este dato.",
+    "invalid_slug": "Usa minúsculas, números y guiones entre palabras.",
+    "invalid_url": "Escribe una dirección que empiece con https://.",
+    "taken": "Este valor ya está en uso."
   }
 }
