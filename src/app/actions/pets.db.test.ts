@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db';
 import { citiesTable, type Organization, petsTable } from '@/db/schema';
+import { countOrganizationMembers } from '@/server/queries/members';
 import {
   countOrganizationPets,
   getOrganizationPet,
@@ -61,6 +62,7 @@ describe('access', () => {
     });
     expect(await updatePet(other.slug, foreign.id, 1, input)).toMatchObject({ code: 'not_found' });
     expect(await getOrganizationPet(organization.slug, foreign.id)).toBeNull();
+    await expect(countOrganizationMembers(other.slug)).rejects.toMatchObject({ code: 'not_found' });
     await expect(listOrganizationPets(other.slug)).rejects.toMatchObject({ code: 'not_found' });
     expect(await find(foreign.id)).toEqual(foreign);
   });
