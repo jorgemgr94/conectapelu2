@@ -70,7 +70,8 @@ Restore into a new, empty project, never over the damaged one:
 export DATABASE_URL=<new project, session port>
 git checkout <commit that was deployed when the backup was made>
 pnpm db:migrate
-for table in cities users organizations organization_members pets audit_events; do
+for table in cities users organizations organization_members pets audit_events \
+  favorites adoption_requests sponsorships notifications; do
   pg_restore --exit-on-error --data-only -n public -t "$table" -d "$DATABASE_URL" backup.dump || break
 done
 ```
@@ -80,6 +81,6 @@ their migration. Afterwards, compare the number of rows of each table with the o
 `pnpm auth:check`: accounts are not in the backup, so it lists every person who must be created again
 in Auth.
 
-This procedure was rehearsed on local Supabase on 2026-12-29, and the contents of the six tables were
-identical. Restoring everything with one command failed there, because the `postgres` role cannot turn
-off foreign keys.
+This procedure was rehearsed on local Supabase on 2026-12-29, and the contents of the first six tables
+were identical. Restoring everything with one command failed there, because the `postgres` role cannot
+turn off foreign keys.
