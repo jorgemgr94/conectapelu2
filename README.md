@@ -105,9 +105,19 @@ development.
 | `pnpm db:generate` | Generate a migration from schema changes. |
 | `pnpm db:migrate` | Apply committed migrations. |
 | `pnpm db:seed` | Seed local development data. |
+| `pnpm auth:check` | Report sign-in accounts and profiles that do not match. |
 | `pnpm db:studio` | Open Drizzle Studio. |
 
 `db:push` is reserved for local experimentation. Shared environments use committed migrations.
+
+## Account consistency
+
+Creating a person writes to Supabase Auth and to the `users` table. If the second write fails, the
+new sign-in account is removed, and repeating the operation never duplicates it. `pnpm auth:check`
+is read-only and lists, by id:
+
+- sign-in accounts without a profile: create the person again with the same email to repair them;
+- profiles without a sign-in account: that person cannot sign in and needs manual review.
 
 ## Documentation
 

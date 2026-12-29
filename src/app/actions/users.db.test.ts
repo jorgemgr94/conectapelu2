@@ -2,14 +2,18 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
 import { usersTable } from '@/db/schema';
-import { createAuthAccount } from '@/server/auth-admin';
+import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
 import { countUsers, getUser, listUsers } from '@/server/queries/users';
 import { createUser as createTestUser } from '@/test/factories';
 import { signInAs } from '@/test/session';
 import { createUser, updateUser } from './users';
 
-vi.mock('@/server/auth-admin', () => ({ createAuthAccount: vi.fn() }));
-const createAccount = vi.mocked(createAuthAccount);
+vi.mock('@/server/auth-admin', () => ({
+  provisionAuthAccount: vi.fn(),
+  deleteAuthAccount: vi.fn(),
+}));
+const createAccount = vi.mocked(provisionAuthAccount);
+const deleteAccount = vi.mocked(deleteAuthAccount);
 
 const input = {
   email: 'New.Person@example.test',
@@ -24,7 +28,11 @@ const input = {
 const find = (id: string) => db.query.usersTable.findFirst({ where: eq(usersTable.id, id) });
 
 beforeEach(() => {
-  createAccount.mockReset().mockImplementation(async () => crypto.randomUUID());
+  createAccount.mockReset().mockImplementation(async () => ({
+    id: crypto.randomUUID(),
+    created: true,
+  }));
+  deleteAccount.mockReset().mockResolvedValue();
 });
 
 describe.each([
@@ -72,6 +80,45 @@ describe('as an administrator', () => {
       fieldErrors: { email: 'taken' },
     });
     expect(createAccount).not.toHaveBeenCalled();
+  });
+
+  describe('when the profile cannot be saved', () => {
+    const failInsert = () =>
+      vi.spyOn(db, 'insert').mockImplementationOnce(() => {
+        throw new Error('connection lost');
+      });
+    let log: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      return () => log.mockRestore();
+    });
+
+    it('removes the account it created and can be repeated', async () => {
+      const email = 'retry@example.test';
+      createAccount.mockResolvedValueOnce({ id: 'first-attempt', created: true });
+      failInsert();
+      expect(await createUser({ ...input, email })).toEqual({ ok: false, code: 'unexpected' });
+      expect(deleteAccount).toHaveBeenCalledWith('first-attempt');
+
+      expect(await createUser({ ...input, email })).toMatchObject({ ok: true });
+      expect(await db.$count(usersTable, eq(usersTable.email, email))).toBe(1);
+    });
+
+    it('keeps an account that existed before', async () => {
+      createAccount.mockResolvedValueOnce({ id: 'existing', created: false });
+      failInsert();
+      await createUser({ ...input, email: 'adopted@example.test' });
+      expect(deleteAccount).not.toHaveBeenCalled();
+    });
+
+    it('reports a failed cleanup without personal data', async () => {
+      deleteAccount.mockRejectedValueOnce(new Error('unavailable'));
+      failInsert();
+      expect(await createUser({ ...input, email: 'cleanup@example.test' })).toMatchObject({
+        code: 'unexpected',
+      });
+      expect(JSON.stringify(log.mock.calls)).not.toContain('cleanup@example.test');
+    });
   });
 
   it('validates before creating the account', async () => {
