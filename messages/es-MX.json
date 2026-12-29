@@ -68,7 +68,8 @@
     "collapseSidebar": "Contraer barra lateral",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
-    "favorites": "Favoritos"
+    "favorites": "Favoritos",
+    "requests": "Solicitudes"
   },
   "Public": {
     "signIn": "Iniciar sesión",
@@ -165,7 +166,8 @@
     "adopt": "Quiero adoptar",
     "similarDogs": "Otros perritos que te pueden gustar",
     "similarCats": "Otros gatitos que te pueden gustar",
-    "viewAll": "Ver todos →"
+    "viewAll": "Ver todos →",
+    "viewRequest": "Ver tu solicitud"
   },
   "AdminDashboard": {
     "activeUsers": "Usuarios activos",
@@ -378,7 +380,8 @@
     "image_type": "Usa una imagen JPG, PNG, WebP o GIF.",
     "own_account": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador.",
     "status_not_allowed": "Este cambio ya no es posible. Recarga la página para ver el estado actual.",
-    "reserved_pet": "Este peludo está reservado. Cambia su estado antes de archivarlo."
+    "reserved_pet": "Este peludo está reservado. Cambia su estado antes de archivarlo.",
+    "already_requested": "Ya tienes una solicitud abierta para este peludo."
   },
   "ActionErrors": {
     "unauthenticated": "Tu sesión terminó. Vuelve a iniciar sesión.",
@@ -482,5 +485,53 @@
     "empty": "Aún no tienes favoritos",
     "explore": "Explorar peludos",
     "items": "favoritos"
+  },
+  "RequestStatus": {
+    "submitted": "Enviada",
+    "in_review": "En revisión",
+    "approved": "Aprobada",
+    "rejected": "No aprobada",
+    "withdrawn": "Retirada",
+    "completed": "Adopción completada",
+    "help": {
+      "submitted": "La organización aún no la revisa.",
+      "in_review": "La organización la está revisando.",
+      "approved": "El peludo está reservado para ti. La organización te contactará para acordar la entrega.",
+      "rejected": "La organización no continuó con esta solicitud.",
+      "withdrawn": "Retiraste esta solicitud.",
+      "completed": "¡Felicidades por tu nueva familia!"
+    }
+  },
+  "AdoptionRequest": {
+    "title": "Adoptar a {name}",
+    "backToPet": "Volver al peludo",
+    "intro": "{organization} leerá tus respuestas y verá tu nombre, correo y teléfono para contactarte.",
+    "phone": "Teléfono",
+    "phoneHelp": "Con lada. Solo lo verá la organización.",
+    "home": "¿Dónde vives?",
+    "homes": {
+      "house": "Casa",
+      "apartment": "Departamento",
+      "other": "Otro"
+    },
+    "hasOtherPets": "Tengo otras mascotas",
+    "message": "¿Por qué quieres adoptar a {name}?",
+    "messageHelp": "Cuéntales quién estará en casa y cómo será su día. Mínimo 20 caracteres.",
+    "submit": "Enviar solicitud",
+    "sending": "Enviando...",
+    "sent": "Solicitud enviada",
+    "alreadyRequested": "Ya tienes una solicitud abierta para este peludo",
+    "viewRequests": "Ver mis solicitudes"
+  },
+  "OwnRequests": {
+    "title": "Tus solicitudes de adopción",
+    "subtitle": "Sigue el avance de cada una.",
+    "empty": "Aún no has enviado solicitudes",
+    "explore": "Explorar peludos",
+    "withdraw": "Retirar",
+    "withdrawn": "Solicitud retirada",
+    "confirmTitle": "¿Retiras tu solicitud para {name}?",
+    "confirmDescription": "La organización dejará de considerarla. Puedes enviar otra mientras siga en adopción.",
+    "items": "solicitudes"
   }
 }

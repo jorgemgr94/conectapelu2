@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { db } from '@/db';
-import { organizationMembersTable, organizationsTable, petsTable, usersTable } from '@/db/schema';
+import {
+  adoptionRequestsTable,
+  organizationMembersTable,
+  organizationsTable,
+  petsTable,
+  usersTable,
+} from '@/db/schema';
 
 type Overrides<T extends { $inferInsert: object }> = Partial<T['$inferInsert']>;
 
@@ -75,4 +81,27 @@ export async function createPet(
     })
     .returning();
   return pet;
+}
+
+export async function createAdoptionRequest(
+  pet: { id: string; organizationId: string },
+  user: { id: string },
+  overrides: Overrides<typeof adoptionRequestsTable> = {},
+) {
+  const [request] = await db
+    .insert(adoptionRequestsTable)
+    .values({
+      id: randomUUID(),
+      petId: pet.id,
+      organizationId: pet.organizationId,
+      userId: user.id,
+      updatedBy: user.id,
+      phone: '5512345678',
+      home: 'house',
+      hasOtherPets: false,
+      message: 'A short message for the tests.',
+      ...overrides,
+    })
+    .returning();
+  return request;
 }

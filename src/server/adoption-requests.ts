@@ -1,0 +1,49 @@
+import 'server-only';
+
+import { eq, type SQL } from 'drizzle-orm';
+import { type AdoptionRequest, adoptionRequestsTable } from '@/db/schema';
+import type { AdoptionRequestStatus } from '@/lib/adoption-requests';
+import { ActionError } from './action';
+import { recordAudit, type Transaction } from './audit';
+import { lockPet } from './pet-status';
+
+/**
+ * Locks a request and its pet. The pet always goes first, so two operations on the same pet wait for
+ * each other instead of deadlocking. `filter` must include who may touch the request.
+ */
+export async function lockRequest(tx: Transaction, filter: SQL | undefined) {
+  const [found] = await tx.select().from(adoptionRequestsTable).where(filter);
+  if (!found) throw new ActionError('not_found');
+  const pet = await lockPet(tx, found.organizationId, found.petId);
+  // Read again: the request may have changed while waiting for the pet.
+  const [request] = await tx.select().from(adoptionRequestsTable).where(filter).for('update');
+  if (!request) throw new ActionError('not_found');
+  return { pet, request };
+}
+
+/** The only way to change the status of a request. Check first that the change is allowed. */
+export async function moveRequest(
+  tx: Transaction,
+  {
+    actorId,
+    request,
+    to,
+  }: {
+    actorId: string;
+    request: AdoptionRequest;
+    to: AdoptionRequestStatus;
+  },
+): Promise<void> {
+  await tx
+    .update(adoptionRequestsTable)
+    .set({ status: to, updatedBy: actorId, updatedAt: new Date().toISOString() })
+    .where(eq(adoptionRequestsTable.id, request.id));
+  await recordAudit(tx, {
+    actorId,
+    action: 'adoption_request.status_changed',
+    entity: 'adoption_request',
+    entityId: request.id,
+    organizationId: request.organizationId,
+    change: { from: request.status, to },
+  });
+}
