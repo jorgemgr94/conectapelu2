@@ -106,6 +106,7 @@ development.
 | `pnpm db:generate` | Generate a migration from schema changes. |
 | `pnpm db:migrate` | Apply committed migrations. |
 | `pnpm db:seed` | Seed local development data. |
+| `pnpm smoke <address>` | Check the public pages of a deployed site, read-only. |
 | `pnpm auth:check` | Report sign-in accounts and profiles that do not match. |
 | `pnpm db:studio` | Open Drizzle Studio. |
 
