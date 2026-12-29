@@ -11,6 +11,18 @@ Merging into `main` deploys the site on Vercel. Migrations are applied separatel
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Safe to expose: every table has row level security and no policy. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server, secret | Creates accounts and stores images. Never prefix it with `NEXT_PUBLIC_`. |
 
+## Supabase Auth
+
+People can create their own account at `/signup`. In the Auth settings of the project:
+
+- Keep email confirmation on, so nobody can register with someone else's address.
+- Allow `https://your-site.example/auth/callback` as a redirect address. Confirmation and password
+  links return there.
+- Configure an email provider. The one included with Supabase sends very few messages per hour.
+
+The profile is created when the person arrives with a confirmed email. `pnpm auth:check` counts the
+sign-ups that are still waiting.
+
 ## Release with a database change
 
 Use two pull requests, so the running code never needs a column that does not exist.

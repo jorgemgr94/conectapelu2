@@ -1,14 +1,22 @@
-let currentUserId: string | null = null;
+/** The part of a Supabase Auth account that the application reads. */
+interface TestAccount {
+  id: string;
+  email?: string;
+  email_confirmed_at?: string;
+  user_metadata?: Record<string, unknown>;
+}
+
+let currentUser: TestAccount | null = null;
 
 /** The only place where tests decide who is signed in. */
-export function signInAs(user: { id: string }) {
-  currentUserId = user.id;
+export function signInAs(account: TestAccount) {
+  currentUser = account;
 }
 
 export function signOut() {
-  currentUserId = null;
+  currentUser = null;
 }
 
 export function getTestSession() {
-  return { data: { user: currentUserId ? { id: currentUserId } : null }, error: null };
+  return { data: { user: currentUser }, error: null };
 }

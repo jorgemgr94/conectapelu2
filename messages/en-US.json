@@ -90,7 +90,10 @@
     "passwordResetSuccess": "Your password was updated. You can now sign in.",
     "accessNotAuthorized": "Your account does not have access to that page.",
     "accessUserNotFound": "Your account is not ready yet. Contact the ConectaPelu2 team.",
-    "accessInactive": "Your account is deactivated. Contact the ConectaPelu2 team."
+    "accessInactive": "Your account is deactivated. Contact the ConectaPelu2 team.",
+    "noAccount": "Don’t have an account yet?",
+    "signUp": "Create an account",
+    "invalidLink": "This link is not valid or was already used. If you confirmed your email, sign in."
   },
   "PasswordReset": {
     "requestTitle": "Reset your password",
@@ -456,5 +459,18 @@
     "retry": "Try again",
     "home": "Go to the home page",
     "pets": "See pets"
+  },
+  "SignUp": {
+    "title": "Create your account",
+    "description": "Save pets and ask to adopt them.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "submit": "Create account",
+    "submitting": "Creating account...",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "accountExists": "An account with that email already exists. Sign in.",
+    "confirmEmail": "Check your email and open the link to confirm your account. If you already had one, sign in.",
+    "error": "We could not create your account. Try again in a few minutes."
   }
 }

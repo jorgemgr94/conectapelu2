@@ -16,11 +16,12 @@ import { createClient } from '@/lib/supabase/client';
 
 const accessErrors: Record<
   string,
-  'accessNotAuthorized' | 'accessUserNotFound' | 'accessInactive' | undefined
+  'accessNotAuthorized' | 'accessUserNotFound' | 'accessInactive' | 'invalidLink' | undefined
 > = {
   not_authorized: 'accessNotAuthorized',
   user_not_found: 'accessUserNotFound',
   inactive: 'accessInactive',
+  invalid_link: 'invalidLink',
 };
 
 function LoginForm() {
@@ -216,6 +217,16 @@ function LoginForm() {
               )}
             </Button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-neutral-600">
+            {t('noAccount')}{' '}
+            <Link
+              href={redirectUrl ? `/signup?redirect=${encodeURIComponent(redirectUrl)}` : '/signup'}
+              className="font-medium text-primary-brand hover:text-primary-dark"
+            >
+              {t('signUp')}
+            </Link>
+          </p>
         </div>
       </div>
     </div>
