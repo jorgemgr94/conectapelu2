@@ -11,7 +11,7 @@ import type { PaginatedResult, QueryOptions } from '@/lib/types';
 
 export type Pet = Omit<
   typeof petsTable.$inferSelect,
-  'image' | 'description' | 'temperament' | 'breed' | 'color'
+  'image' | 'description' | 'temperament' | 'breed' | 'color' | 'version' | 'archivedAt'
 > & {
   cityName: string;
   organizationName: string;
