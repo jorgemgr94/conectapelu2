@@ -1,20 +1,10 @@
-import {
-  Calendar,
-  Filter,
-  Mail,
-  MoreHorizontal,
-  Plus,
-  Search,
-  Shield,
-  User,
-  UserCog,
-  Users,
-} from 'lucide-react';
+import { Calendar, Mail, Search, Shield, User, UserCog, Users } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Button } from '@/components/ui/button';
-import { organizationRoles } from '@/lib/organization-roles';
+import { AddMemberForm, MemberControls } from '@/components/org/member-controls';
+import { hasRole, organizationRoles } from '@/lib/organization-roles';
 import { oneOf, textParam } from '@/lib/search-params';
+import { getUserDisplayName, getUserInitials } from '@/lib/utils';
 import { requireOrganizationPage } from '@/server/organization-access';
 import { listMembers } from '@/server/queries/members';
 
@@ -25,7 +15,8 @@ interface MembersPageProps {
 
 export default async function MembersPage({ params, searchParams }: MembersPageProps) {
   const { slug } = await params;
-  const { organization } = await requireOrganizationPage(slug);
+  const { organization, role: actorRole } = await requireOrganizationPage(slug);
+  const canManage = hasRole(actorRole, 'org_admin');
   const query = await searchParams;
   const search = textParam(query.search);
   const role = oneOf(query.role, organizationRoles);
@@ -91,22 +82,15 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
             </p>
           </div>
         </div>
-        <Button
-          asChild
-          className="bg-linear-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-600"
-        >
-          <Link href={`/org/${slug}/members/invite`}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('invite')}
-          </Link>
-        </Button>
       </div>
+
+      {canManage && <AddMemberForm slug={slug} />}
 
       {/* Filters Bar */}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/50 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 items-center gap-3">
+        <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center">
           {/* Search */}
-          <div className="relative flex-1 max-w-md">
+          <div className="relative w-full flex-1 lg:max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <form>
               <input
@@ -120,7 +104,7 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
           </div>
 
           {/* Role Filter Pills */}
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="flex flex-wrap items-center gap-2">
             {[
               { value: '', label: common('all'), count: roleCounts.all },
               { value: 'org_admin', label: t('admins'), count: roleCounts.org_admin },
@@ -150,12 +134,6 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
             ))}
           </div>
         </div>
-
-        {/* Mobile Filter */}
-        <Button variant="outline" className="gap-2 lg:hidden">
-          <Filter className="h-4 w-4" />
-          {t('filter')}
-        </Button>
       </div>
 
       {/* Members Grid */}
@@ -168,14 +146,6 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
           <p className="mt-1 text-sm text-slate-500">
             {search || role ? t('adjustFilters') : t('none')}
           </p>
-          {!search && !role && (
-            <Button asChild className="mt-4" variant="outline">
-              <Link href={`/org/${slug}/members/invite`}>
-                <Plus className="mr-2 h-4 w-4" />
-                {t('invite')}
-              </Link>
-            </Button>
-          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -201,21 +171,17 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
                 <div className="flex items-start gap-4">
                   <div className="relative">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-emerald-400 to-teal-500 text-lg font-bold text-white shadow-lg shadow-emerald-500/25 transition-transform group-hover:scale-110">
-                      {member.user?.firstName?.charAt(0) ||
-                        member.user?.email?.charAt(0).toUpperCase() ||
-                        'U'}
+                      {getUserInitials(member.user)}
                     </div>
                     <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
                   </div>
                   <div className="flex-1 overflow-hidden pt-1">
                     <h3 className="font-semibold text-slate-900 truncate">
-                      {member.user?.firstName && member.user?.lastName
-                        ? `${member.user.firstName} ${member.user.lastName}`
-                        : member.user?.email?.split('@')[0] || t('unknown')}
+                      {getUserDisplayName(member.user)}
                     </h3>
                     <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
                       <Mail className="h-3.5 w-3.5" />
-                      <span className="truncate">{member.user?.email || common('noEmail')}</span>
+                      <span className="truncate">{member.user.email}</span>
                     </div>
                   </div>
                 </div>
@@ -232,13 +198,16 @@ export default async function MembersPage({ params, searchParams }: MembersPageP
                       })}
                     </span>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                  >
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
+                  {canManage && (
+                    <MemberControls
+                      slug={slug}
+                      member={{
+                        id: member.id,
+                        name: getUserDisplayName(member.user),
+                        role: member.role,
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             );

@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  PawPrint,
-  Settings,
-  Users,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, LogOut, PawPrint, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -69,9 +60,7 @@ export function OrgSidebar({ showAdminLink }: { showAdminLink: boolean }) {
   const navigation = [
     { name: t('dashboard'), href: `/org/${organizationSlug}/dashboard`, icon: LayoutDashboard },
     { name: t('pets'), href: `/org/${organizationSlug}/pets`, icon: PawPrint },
-    { name: t('adoptions'), href: `/org/${organizationSlug}/adoptions`, icon: Heart },
     { name: t('members'), href: `/org/${organizationSlug}/members`, icon: Users },
-    { name: t('settings'), href: `/org/${organizationSlug}/settings`, icon: Settings },
   ];
 
   return (
@@ -88,7 +77,7 @@ export function OrgSidebar({ showAdminLink }: { showAdminLink: boolean }) {
           <Logo size="sm" showText={false} href={`/org/${organizationSlug}/dashboard`} />
         ) : (
           <Link href={`/org/${organizationSlug}/dashboard`} className="flex items-center gap-3">
-            <Logo size="sm" showText={false} href={undefined} />
+            <Logo size="sm" showText={false} href={null} />
             <div className="flex flex-col">
               <span className="text-lg font-bold text-white truncate max-w-[160px]">
                 {organizationName || common('organization')}

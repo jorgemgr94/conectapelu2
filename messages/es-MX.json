@@ -380,7 +380,6 @@
   "OrgMembers": {
     "title": "Miembros",
     "subtitle": "Gestiona el equipo de tu organización",
-    "invite": "Invitar miembro",
     "searchPlaceholder": "Buscar miembros...",
     "allRoles": "Todos los roles",
     "empty": "No se encontraron miembros",
@@ -390,7 +389,6 @@
     "role": "Rol",
     "joined": "Fecha de ingreso",
     "actions": "Acciones",
-    "filter": "Filtrar",
     "owner": "Propietario",
     "admin": "Administrador",
     "memberRole": "Miembro",
@@ -400,8 +398,20 @@
     "admins": "Administradores",
     "reviewers": "Revisores",
     "membersPlural": "Miembros",
-    "unknown": "Desconocido",
-    "joinedOn": "Ingresó el {date}"
+    "joinedOn": "Ingresó el {date}",
+    "add": "Agregar miembro",
+    "addHelp": "La persona debe tener una cuenta activa en ConectaPelu2.",
+    "added": "Miembro agregado",
+    "accountNotFound": "No hay una cuenta activa con ese correo.",
+    "alreadyMember": "Esa persona ya forma parte del equipo.",
+    "lastAdmin": "La organización necesita al menos un administrador activo.",
+    "changeError": "No se pudo guardar el cambio. Intenta de nuevo.",
+    "roleOf": "Rol de {name}",
+    "roleChanged": "Rol actualizado",
+    "remove": "Quitar",
+    "removeName": "Quitar a {name}",
+    "removeHelp": "Perderá el acceso a esta organización. Su cuenta se conserva.",
+    "removed": "Miembro retirado"
   },
   "OrgPets": {
     "title": "Peludos",
