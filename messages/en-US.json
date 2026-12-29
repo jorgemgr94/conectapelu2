@@ -380,7 +380,6 @@
   "OrgMembers": {
     "title": "Members",
     "subtitle": "Manage your organization's team",
-    "invite": "Invite member",
     "searchPlaceholder": "Search members...",
     "allRoles": "All roles",
     "empty": "No members found",
@@ -390,7 +389,6 @@
     "role": "Role",
     "joined": "Date joined",
     "actions": "Actions",
-    "filter": "Filter",
     "owner": "Owner",
     "admin": "Administrator",
     "memberRole": "Member",
@@ -400,8 +398,20 @@
     "admins": "Admins",
     "reviewers": "Reviewers",
     "membersPlural": "Members",
-    "unknown": "Unknown",
-    "joinedOn": "Joined {date}"
+    "joinedOn": "Joined {date}",
+    "add": "Add member",
+    "addHelp": "The person needs an active ConectaPelu2 account.",
+    "added": "Member added",
+    "accountNotFound": "There is no active account with that email.",
+    "alreadyMember": "That person is already on the team.",
+    "lastAdmin": "The organization needs at least one active administrator.",
+    "changeError": "The change could not be saved. Try again.",
+    "roleOf": "Role of {name}",
+    "roleChanged": "Role updated",
+    "remove": "Remove",
+    "removeName": "Remove {name}",
+    "removeHelp": "They will lose access to this organization. Their account is kept.",
+    "removed": "Member removed"
   },
   "OrgPets": {
     "title": "Pets",

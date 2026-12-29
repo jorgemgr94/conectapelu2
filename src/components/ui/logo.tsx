@@ -6,7 +6,8 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg';
   showText?: boolean;
   tagline?: string;
-  href?: string;
+  /** Null renders the logo without a link, for use inside another link. */
+  href?: string | null;
   className?: string;
 }
 

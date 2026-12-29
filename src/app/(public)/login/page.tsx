@@ -140,7 +140,7 @@ function LoginForm() {
             <LocaleSwitcher />
           </div>
           <div className="lg:hidden mb-8 text-center">
-            <Logo size="lg" href={undefined} className="justify-center" />
+            <Logo size="lg" href={null} className="justify-center" />
           </div>
 
           <div className="mb-8">

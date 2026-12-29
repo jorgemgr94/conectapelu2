@@ -9,7 +9,7 @@ export function PublicFooter() {
     <footer className="border-t border-white/5 py-12">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          <Logo size="md" href={undefined} />
+          <Logo size="md" href={null} />
           <div className="flex items-center gap-6 text-sm text-neutral-500">
             <Link href="/terms" className="hover:text-white transition-colors">
               {t('terms')}
