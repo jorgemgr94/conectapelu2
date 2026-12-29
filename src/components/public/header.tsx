@@ -1,12 +1,17 @@
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { LocaleSwitcher } from '@/components/ui/locale-switcher';
 import { Logo } from '@/components/ui/logo';
+import { getSession } from '@/server/access';
 
-export function PublicHeader() {
-  const navigation = useTranslations('Navigation');
-  const t = useTranslations('Public');
+export async function PublicHeader() {
+  const [navigation, t, session] = await Promise.all([
+    getTranslations('Navigation'),
+    getTranslations('Public'),
+    getSession(),
+  ]);
+  const signedIn = session.state === 'active';
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/5 bg-dark-base/80 backdrop-blur-xl">
@@ -21,7 +26,9 @@ export function PublicHeader() {
             {navigation('adopt')}
           </Link>
           <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
-            <Link href="/login">{t('signIn')}</Link>
+            <Link href={signedIn ? '/user' : '/login'}>
+              {signedIn ? navigation('myAccount') : t('signIn')}
+            </Link>
           </Button>
         </div>
       </div>

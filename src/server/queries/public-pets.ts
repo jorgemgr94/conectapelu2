@@ -28,8 +28,8 @@ const publicFields = {
   organizationName: organizationsTable.name,
 };
 
-/** The one rule for what the public can see. Every query in this file must include it. */
-const isPublic = and(
+/** The one rule for what the public can see. Every public query must include it. */
+export const isPublic = and(
   eq(petsTable.status, 'active'),
   isNull(petsTable.archivedAt),
   eq(organizationsTable.status, 'active'),
@@ -54,7 +54,7 @@ function wherePublic(filters: PetFilters = {}) {
   );
 }
 
-function selectPublicPets() {
+export function selectPublicPets() {
   return db
     .select(publicFields)
     .from(petsTable)
