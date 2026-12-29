@@ -10,8 +10,6 @@
   },
   "Password": {
     "label": "Contraseña",
-    "show": "Mostrar contraseña",
-    "hide": "Ocultar contraseña",
     "minimumLength": "Mínimo 8 caracteres"
   },
   "Common": {
@@ -20,24 +18,18 @@
     "searchPlaceholder": "Buscar...",
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "saveChanges": "Guardar cambios",
     "create": "Crear",
     "edit": "Editar",
     "view": "Ver",
-    "delete": "Eliminar",
     "previous": "Anterior",
     "next": "Siguiente",
     "all": "Todos",
     "active": "Activo",
     "inactive": "Inactivo",
     "user": "Usuario",
-    "administrator": "Administrador",
     "organization": "Organización",
-    "noEmail": "Sin correo",
     "pageOf": "Página {page} de {totalPages}",
     "showing": "Mostrando {from} a {to} de {total} {items}",
-    "unknownError": "Algo salió mal",
-    "imageTooLarge": "La imagen no puede superar 2 MB",
     "imageUploadError": "Error al subir la imagen",
     "items": "elementos",
     "status": {
@@ -331,11 +323,8 @@
   },
   "UserForm": {
     "avatar": "Foto de perfil",
-    "avatarHelp": "JPG, PNG, WebP o GIF. Máximo 2 MB.",
     "firstName": "Nombre",
-    "firstNamePlaceholder": "Juan",
     "lastName": "Apellido",
-    "lastNamePlaceholder": "Pérez",
     "email": "Correo electrónico",
     "status": "Estado",
     "phone": "Teléfono",
@@ -346,19 +335,11 @@
     "addressPlaceholder": "Calle, número, colonia, ciudad...",
     "createSubmit": "Crear usuario",
     "updateSubmit": "Guardar cambios",
-    "creating": "Creando...",
     "updating": "Guardando...",
     "created": "Usuario creado exitosamente",
     "updated": "Usuario actualizado exitosamente",
-    "createError": "Error al crear usuario",
     "updateError": "Error al actualizar usuario",
-    "avatarPreviewAlt": "Vista previa de la foto de perfil",
-    "changeAvatar": "Cambiar foto de perfil",
-    "newImageSelected": "Nueva imagen seleccionada",
-    "phonePlaceholder": "+52 81 1234 5678",
-    "uploadingPhoto": "Subiendo foto...",
-    "emailTaken": "Ya existe una cuenta con ese correo.",
-    "ownAccount": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador."
+    "saving": "Guardando..."
   },
   "OrgDashboard": {
     "totalPets": "Total peludos",
@@ -476,8 +457,7 @@
   "Email": {
     "label": "Correo electrónico",
     "loginPlaceholder": "tu@email.com",
-    "userPlaceholder": "juan@ejemplo.com",
-    "locked": "El correo electrónico no puede modificarse"
+    "userPlaceholder": "juan@ejemplo.com"
   },
   "PetAction": {
     "adoptTitle": "Solicitar adopción",
@@ -503,7 +483,8 @@
     "taken": "Este valor ya está en uso.",
     "invalid_date": "Escribe una fecha válida que no sea futura.",
     "image_too_large": "La imagen no puede superar 2 MB.",
-    "image_type": "Usa una imagen JPG, PNG, WebP o GIF."
+    "image_type": "Usa una imagen JPG, PNG, WebP o GIF.",
+    "own_account": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador."
   },
   "ActionErrors": {
     "unauthenticated": "Tu sesión terminó. Vuelve a iniciar sesión.",
@@ -512,5 +493,9 @@
     "not_found": "Este registro ya no está disponible.",
     "conflict": "Alguien más cambió este registro. Recarga la página para ver la versión actual.",
     "unexpected": "No se pudo guardar. Inténtalo de nuevo."
+  },
+  "ImagePicker": {
+    "previewAlt": "Vista previa de la imagen",
+    "help": "JPG, PNG, WebP o GIF. Máximo 2 MB."
   }
 }

@@ -10,8 +10,6 @@
   },
   "Password": {
     "label": "Password",
-    "show": "Show password",
-    "hide": "Hide password",
     "minimumLength": "Minimum 8 characters"
   },
   "Common": {
@@ -20,24 +18,18 @@
     "searchPlaceholder": "Search...",
     "cancel": "Cancel",
     "close": "Close",
-    "saveChanges": "Save changes",
     "create": "Create",
     "edit": "Edit",
     "view": "View",
-    "delete": "Delete",
     "previous": "Previous",
     "next": "Next",
     "all": "All",
     "active": "Active",
     "inactive": "Inactive",
     "user": "User",
-    "administrator": "Administrator",
     "organization": "Organization",
-    "noEmail": "No email",
     "pageOf": "Page {page} of {totalPages}",
     "showing": "Showing {from} to {to} of {total} {items}",
-    "unknownError": "Something went wrong",
-    "imageTooLarge": "The image cannot exceed 2 MB",
     "imageUploadError": "Error uploading the image",
     "items": "items",
     "status": {
@@ -331,11 +323,8 @@
   },
   "UserForm": {
     "avatar": "Profile picture",
-    "avatarHelp": "JPG, PNG, WebP, or GIF. 2 MB maximum.",
     "firstName": "First name",
-    "firstNamePlaceholder": "John",
     "lastName": "Last name",
-    "lastNamePlaceholder": "Smith",
     "email": "Email",
     "status": "Status",
     "phone": "Phone",
@@ -346,19 +335,11 @@
     "addressPlaceholder": "Street, number, neighborhood, city...",
     "createSubmit": "Create user",
     "updateSubmit": "Save changes",
-    "creating": "Creating...",
     "updating": "Saving...",
     "created": "User created successfully",
     "updated": "User updated successfully",
-    "createError": "Error creating user",
     "updateError": "Error updating user",
-    "avatarPreviewAlt": "Profile photo preview",
-    "changeAvatar": "Change profile photo",
-    "newImageSelected": "New image selected",
-    "phonePlaceholder": "+1 555 123 4567",
-    "uploadingPhoto": "Uploading photo...",
-    "emailTaken": "An account with that email already exists.",
-    "ownAccount": "You cannot deactivate your own account or remove your administrator role."
+    "saving": "Saving..."
   },
   "OrgDashboard": {
     "totalPets": "Total pets",
@@ -476,8 +457,7 @@
   "Email": {
     "label": "Email",
     "loginPlaceholder": "you@email.com",
-    "userPlaceholder": "juan@example.com",
-    "locked": "Email cannot be changed"
+    "userPlaceholder": "juan@example.com"
   },
   "PetAction": {
     "adoptTitle": "Request adoption",
@@ -503,7 +483,8 @@
     "taken": "This value is already in use.",
     "invalid_date": "Enter a valid date that is not in the future.",
     "image_too_large": "The image cannot exceed 2 MB.",
-    "image_type": "Use a JPG, PNG, WebP, or GIF image."
+    "image_type": "Use a JPG, PNG, WebP, or GIF image.",
+    "own_account": "You cannot deactivate your own account or remove your administrator role."
   },
   "ActionErrors": {
     "unauthenticated": "Your session ended. Sign in again.",
@@ -512,5 +493,9 @@
     "not_found": "This record is no longer available.",
     "conflict": "Someone else changed this record. Reload the page to see the current version.",
     "unexpected": "It could not be saved. Try again."
+  },
+  "ImagePicker": {
+    "previewAlt": "Image preview",
+    "help": "JPG, PNG, WebP, or GIF. 2 MB maximum."
   }
 }
