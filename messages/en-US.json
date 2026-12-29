@@ -450,7 +450,9 @@
     "invalid_date": "Enter a valid date that is not in the future.",
     "image_too_large": "The image cannot exceed 2 MB.",
     "image_type": "Use a JPG, PNG, WebP, or GIF image.",
-    "own_account": "You cannot deactivate your own account or remove your administrator role."
+    "own_account": "You cannot deactivate your own account or remove your administrator role.",
+    "status_not_allowed": "This change is no longer possible. Reload the page to see the current status.",
+    "reserved_pet": "This pet is reserved. Change its status before archiving it."
   },
   "ActionErrors": {
     "unauthenticated": "Your session ended. Sign in again.",
@@ -505,5 +507,22 @@
     "updateSubmit": "Save changes",
     "created": "Pet added",
     "updated": "Changes saved"
+  },
+  "PetActions": {
+    "submitted": "Move back to registered",
+    "in_review": "Move to review",
+    "active": "Put up for adoption",
+    "reserved": "Reserve",
+    "adopted": "Mark as adopted",
+    "returned": "Record a return",
+    "deceased": "Record a death",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archivedNotice": "This pet is archived. It does not appear in public or in your lists.",
+    "saved": "Status updated",
+    "confirmTitle": "Confirm the change for {name}?",
+    "archiveHelp": "It will leave the public pages and your lists. You can restore it later.",
+    "deceasedHelp": "It will no longer be public. Only a platform administrator can correct this.",
+    "adoptedHelp": "It will no longer be up for adoption."
   }
 }

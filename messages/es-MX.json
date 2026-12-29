@@ -450,7 +450,9 @@
     "invalid_date": "Escribe una fecha válida que no sea futura.",
     "image_too_large": "La imagen no puede superar 2 MB.",
     "image_type": "Usa una imagen JPG, PNG, WebP o GIF.",
-    "own_account": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador."
+    "own_account": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador.",
+    "status_not_allowed": "Este cambio ya no es posible. Recarga la página para ver el estado actual.",
+    "reserved_pet": "Este peludo está reservado. Cambia su estado antes de archivarlo."
   },
   "ActionErrors": {
     "unauthenticated": "Tu sesión terminó. Vuelve a iniciar sesión.",
@@ -505,5 +507,22 @@
     "updateSubmit": "Guardar cambios",
     "created": "Peludo agregado",
     "updated": "Cambios guardados"
+  },
+  "PetActions": {
+    "submitted": "Regresar a registrado",
+    "in_review": "Pasar a revisión",
+    "active": "Poner en adopción",
+    "reserved": "Reservar",
+    "adopted": "Marcar como adoptado",
+    "returned": "Registrar devolución",
+    "deceased": "Registrar fallecimiento",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "archivedNotice": "Este peludo está archivado. No aparece en público ni en tus listas.",
+    "saved": "Estado actualizado",
+    "confirmTitle": "¿Confirmas el cambio para {name}?",
+    "archiveHelp": "Dejará de verse en público y en tus listas. Puedes restaurarlo después.",
+    "deceasedHelp": "Dejará de verse en público. Solo un administrador de la plataforma puede corregirlo.",
+    "adoptedHelp": "Dejará de estar en adopción."
   }
 }

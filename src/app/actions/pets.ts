@@ -2,14 +2,17 @@
 
 import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 import { db } from '@/db';
 import { citiesTable, petsTable } from '@/db/schema';
 import type { ActionResult } from '@/lib/action-result';
 import { idSchema, versionSchema } from '@/lib/schemas/fields';
-import { petSchema } from '@/lib/schemas/pet';
+import { petSchema, petStatusSchema } from '@/lib/schemas/pet';
 import { ActionError, parseInput, runAction } from '@/server/action';
+import { recordAudit } from '@/server/audit';
 import { parseImage, replaceImage } from '@/server/images';
 import { requireOrganizationRole } from '@/server/organization-access';
+import { lockPet, movePet } from '@/server/pet-status';
 
 async function requireCity(cityId: string | null) {
   if (cityId && (await db.$count(citiesTable, eq(citiesTable.id, cityId))) === 0) {
@@ -114,6 +117,72 @@ export async function updatePetImage(
           .set({ image: url, updatedBy: actor.id, updatedAt: new Date().toISOString() })
           .where(isTarget);
       },
+    });
+    revalidatePath('/', 'layout');
+    return undefined;
+  });
+}
+
+export async function changePetStatus(
+  slug: unknown,
+  petId: unknown,
+  status: unknown,
+): Promise<ActionResult> {
+  return runAction(async () => {
+    const { actor, organization } = await requireOrganizationRole(
+      parseInput(idSchema, slug),
+      'reviewer',
+    );
+    const id = parseInput(idSchema, petId);
+    const to = parseInput(petStatusSchema, status);
+
+    await db.transaction(async (tx) => {
+      const pet = await lockPet(tx, organization.id, id);
+      await movePet(tx, { actor, pet, to });
+    });
+    revalidatePath('/', 'layout');
+    return undefined;
+  });
+}
+
+/** Archiving replaces deleting: the record leaves every list but can be restored. */
+export async function setPetArchived(
+  slug: unknown,
+  petId: unknown,
+  archived: unknown,
+): Promise<ActionResult> {
+  return runAction(async () => {
+    const { actor, organization } = await requireOrganizationRole(
+      parseInput(idSchema, slug),
+      'org_admin',
+    );
+    const id = parseInput(idSchema, petId);
+    const archive = parseInput(z.boolean(), archived);
+
+    await db.transaction(async (tx) => {
+      const pet = await lockPet(tx, organization.id, id);
+      if (archive === (pet.archivedAt !== null)) return;
+      // A reserved pet has a person waiting for it.
+      if (archive && pet.status === 'reserved') {
+        throw new ActionError('conflict', { status: 'reserved_pet' });
+      }
+      const now = new Date().toISOString();
+      await tx
+        .update(petsTable)
+        .set({
+          archivedAt: archive ? now : null,
+          version: pet.version + 1,
+          updatedBy: actor.id,
+          updatedAt: now,
+        })
+        .where(eq(petsTable.id, pet.id));
+      await recordAudit(tx, {
+        actorId: actor.id,
+        action: archive ? 'pet.archived' : 'pet.restored',
+        entity: 'pet',
+        entityId: pet.id,
+        organizationId: organization.id,
+      });
     });
     revalidatePath('/', 'layout');
     return undefined;

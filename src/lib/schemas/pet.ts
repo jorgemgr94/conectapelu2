@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { petStatuses } from '@/lib/pets';
 import { optionalText } from './fields';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -24,3 +25,5 @@ export const petSchema = z.strictObject({
   origin: z.enum(['rescue', 'surrender', 'transfer', 'born_in_care']),
   cityId: optionalText(100),
 });
+
+export const petStatusSchema = z.enum(petStatuses);

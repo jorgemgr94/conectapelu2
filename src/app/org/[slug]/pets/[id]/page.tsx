@@ -3,11 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { PetPhoto } from '@/components/pets/pet-photo';
+import { PetStatusActions } from '@/components/pets/pet-status-actions';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { hasRole } from '@/lib/organization-roles';
 import { petLabels } from '@/lib/pet-labels';
+import { nextPetStatuses } from '@/lib/pet-status';
 import { requireOrganizationPage } from '@/server/organization-access';
 import { getOrganizationPet } from '@/server/queries/organization-pets';
 
@@ -17,7 +19,7 @@ export default async function OrgPetPage({
   params: Promise<{ slug: string; id: string }>;
 }) {
   const { slug, id } = await params;
-  const { role } = await requireOrganizationPage(slug);
+  const { actor, role } = await requireOrganizationPage(slug);
   const [common, t, format, pet] = await Promise.all([
     getTranslations('Common'),
     getTranslations('PetForm'),
@@ -52,6 +54,15 @@ export default async function OrgPetPage({
           </Button>
         )}
       </PageHeader>
+
+      {hasRole(role, 'reviewer') && (
+        <PetStatusActions
+          slug={slug}
+          pet={{ id: pet.id, name: pet.name, archived: pet.archivedAt !== null }}
+          next={nextPetStatuses(pet.status, { isAppAdmin: actor.role === 'app_admin' })}
+          canArchive={hasRole(role, 'org_admin') && pet.status !== 'reserved'}
+        />
+      )}
 
       <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
         <div className="relative aspect-square overflow-hidden rounded-2xl border border-neutral-200/50">
