@@ -281,7 +281,6 @@
     "logoUrl": "Logo URL",
     "logoUrlPlaceholder": "https://example.com/logo.png",
     "saving": "Saving...",
-    "saveError": "The organization could not be saved",
     "sort": "Sort by",
     "sortNewest": "Newest first",
     "sortOldest": "Oldest first",
@@ -295,7 +294,14 @@
     "noDescription": "No description",
     "portal": "Open portal",
     "openPortal": "Open the {name} portal",
-    "editName": "Edit {name}"
+    "editName": "Edit {name}",
+    "approve": "Approve",
+    "reactivate": "Reactivate",
+    "suspend": "Suspend",
+    "suspendName": "Suspend {name}?",
+    "suspendHelp": "Its team will lose access and its pets will no longer be public. Nothing is deleted, and you can reactivate it later.",
+    "statusChanged": "Status updated",
+    "backToDetail": "Back to the organization"
   },
   "Users": {
     "title": "Users",
@@ -510,5 +516,13 @@
     "invalid_date": "Enter a valid date that is not in the future.",
     "image_too_large": "The image cannot exceed 2 MB.",
     "image_type": "Use a JPG, PNG, WebP, or GIF image."
+  },
+  "ActionErrors": {
+    "unauthenticated": "Your session ended. Sign in again.",
+    "forbidden": "You do not have permission to make this change.",
+    "invalid": "Check the highlighted fields.",
+    "not_found": "This record is no longer available.",
+    "conflict": "Someone else changed this record. Reload the page to see the current version.",
+    "unexpected": "It could not be saved. Try again."
   }
 }

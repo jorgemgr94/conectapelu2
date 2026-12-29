@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useActionError } from '@/components/ui/use-action-error';
 import type { Organization } from '@/db/schema';
 import { issueCode } from '@/lib/action-result';
 import { organizationSchema } from '@/lib/schemas/organization';
@@ -29,6 +30,7 @@ export function OrganizationForm({ organization }: { organization?: Organization
   const common = useTranslations('Common');
   const t = useTranslations('Organizations');
   const router = useRouter();
+  const showError = useActionError();
   const isEditing = !!organization;
 
   const form = useForm<FormInput, unknown, FormOutput>({
@@ -44,19 +46,16 @@ export function OrganizationForm({ organization }: { organization?: Organization
   async function onSubmit(data: FormOutput) {
     try {
       const result = isEditing
-        ? await updateOrganization(organization.id, data)
+        ? await updateOrganization(organization.id, organization.version, data)
         : await createOrganization(data);
       if (!result.ok) {
-        for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
-          form.setError(field as keyof FormInput, { message });
-        }
-        toast.error(t('saveError'));
+        showError(result, (field, message) => form.setError(field as keyof FormInput, { message }));
         return;
       }
       toast.success(t(isEditing ? 'updated' : 'created'));
-      router.push('/admin/organizations');
+      router.push(`/admin/organizations/${isEditing ? organization.id : result.data?.id}`);
     } catch {
-      toast.error(t('saveError'));
+      showError();
     }
   }
 

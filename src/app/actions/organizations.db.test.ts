@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { eq, sql } from 'drizzle-orm';
+import { describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
-import { organizationsTable } from '@/db/schema';
+import { auditEventsTable, organizationsTable } from '@/db/schema';
 import {
   countOrganizationsByStatus,
   getOrganization,
@@ -80,7 +80,7 @@ describe('access', () => {
       [orgAdmin, 'forbidden'],
     ] as const) {
       if (user) signInAs(user);
-      expect(await updateOrganization(organization.id, input)).toEqual({ ok: false, code });
+      expect(await updateOrganization(organization.id, 1, input)).toEqual({ ok: false, code });
       expect(await setOrganizationStatus(organization.id, 'suspended')).toEqual({
         ok: false,
         code,
@@ -101,19 +101,69 @@ describe('as a platform administrator', () => {
     const organization = await createTestOrganization({ status: 'suspended' });
 
     expect(
-      await updateOrganization(organization.id, { ...input, slug: `edit-${organization.id}` }),
+      await updateOrganization(organization.id, 1, { ...input, slug: `edit-${organization.id}` }),
     ).toMatchObject({ ok: true });
     expect(await find(organization.id)).toMatchObject({
       name: 'Huellas',
       status: 'suspended',
       updatedBy: admin.id,
     });
-    expect(await updateOrganization(organization.id, { ...input, slug: taken.slug })).toMatchObject(
-      { code: 'conflict', fieldErrors: { slug: 'taken' } },
-    );
-    expect(await updateOrganization('missing', { ...input, slug: 'missing' })).toMatchObject({
+    expect(
+      await updateOrganization(organization.id, 2, { ...input, slug: taken.slug }),
+    ).toMatchObject({ code: 'conflict', fieldErrors: { slug: 'taken' } });
+    expect(await updateOrganization('missing', 1, { ...input, slug: 'missing' })).toMatchObject({
       code: 'not_found',
     });
+  });
+
+  it('reports an edit over an old version instead of overwriting it', async () => {
+    signInAs(await createUser({ role: 'app_admin' }));
+    const { id, slug } = await createTestOrganization();
+
+    const results = await Promise.all(
+      ['Primera', 'Segunda'].map((name) => updateOrganization(id, 1, { ...input, slug, name })),
+    );
+    expect(results.map((result) => (result.ok ? 'saved' : result.code)).sort()).toEqual([
+      'conflict',
+      'saved',
+    ]);
+    expect(await find(id)).toMatchObject({ version: 2 });
+  });
+
+  it('records who changed the status, once per real change', async () => {
+    const admin = await createUser({ role: 'app_admin' });
+    signInAs(admin);
+    const { id } = await createTestOrganization();
+    await setOrganizationStatus(id, 'suspended');
+    await setOrganizationStatus(id, 'suspended');
+
+    const events = await db.query.auditEventsTable.findMany({
+      where: eq(auditEventsTable.entityId, id),
+    });
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      actorId: admin.id,
+      action: 'organization.status_changed',
+      organizationId: id,
+      change: { from: 'active', to: 'suspended' },
+    });
+  });
+
+  it('does not change the status when the audit record cannot be saved', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    signInAs(await createUser({ role: 'app_admin' }));
+    const { id } = await createTestOrganization();
+    await db.execute(sql`alter table audit_events rename to audit_events_off`);
+    try {
+      expect(await setOrganizationStatus(id, 'suspended')).toEqual({
+        ok: false,
+        code: 'unexpected',
+      });
+    } finally {
+      await db.execute(sql`alter table audit_events_off rename to audit_events`);
+    }
+    expect(await find(id)).toMatchObject({ status: 'active', version: 1 });
+    log.mockRestore();
   });
 
   it('suspends and reactivates without deleting', async () => {
