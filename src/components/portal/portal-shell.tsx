@@ -1,7 +1,7 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -28,10 +28,12 @@ interface PortalShellProps {
   title: string;
   home: string;
   navigation: PortalLink[];
+  /** Notices the person has not read. */
+  unread: number;
 }
 
 /** Frame shared by the administration, organization and personal areas. */
-export function PortalShell({ children, user, title, home, navigation }: PortalShellProps) {
+export function PortalShell({ children, user, title, home, navigation, unread }: PortalShellProps) {
   const t = useTranslations('Navigation');
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,6 +103,16 @@ export function PortalShell({ children, user, title, home, navigation }: PortalS
             {title}
           </p>
           <LocaleSwitcher />
+          <Button variant="ghost" size="icon" className="relative" asChild>
+            <Link href="/user/notifications" aria-label={t('notifications', { count: unread })}>
+              <Bell className="h-5 w-5" />
+              {unread > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-brand px-1 text-xs font-bold text-white">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </Link>
+          </Button>
           <div className="flex items-center gap-3">
             <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-brand text-sm font-bold text-white">
               {user.avatar ? (

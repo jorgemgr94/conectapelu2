@@ -31,6 +31,9 @@ test('a person asks for a pet, and a reviewer approves and completes the adoptio
   const ownRequest = (page: typeof person) => page.getByRole('listitem').filter({ hasText: name });
   await expect(ownRequest(person)).toContainText('Enviada');
 
+  await reviewer.goto('/user/notifications');
+  await expect(reviewer.getByText(`Nueva solicitud para adoptar a ${name}`)).toHaveCount(2);
+
   // Contact data is not for members, not even with the address.
   expect((await member.goto(`${organization}/requests`))?.status()).toBe(404);
 
@@ -53,8 +56,14 @@ test('a person asks for a pet, and a reviewer approves and completes the adoptio
     .getByRole('button', { name: 'Completar adopción' })
     .click();
   await expect(reviewer.getByText('Adopción completada')).toBeVisible();
-  await person.reload();
+  await person.goto('/user/notifications');
+  await expect(person.getByText(`Aprobaron tu solicitud para adoptar a ${name}`)).toBeVisible();
+  await person.getByRole('link', { name: `¡Adoptaste a ${name}!` }).click();
+  await person.waitForURL('**/user/requests');
   await expect(ownRequest(person)).toContainText('Adopción completada');
+  await person.goto('/user/notifications');
+  await person.getByRole('button', { name: 'Marcar como leídos' }).click();
+  await expect(person.getByRole('link', { name: 'Avisos sin leer: 0' })).toBeVisible();
   await other.reload();
   await expect(ownRequest(other)).toContainText('No aprobada');
 

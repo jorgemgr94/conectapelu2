@@ -18,6 +18,7 @@ import { requireActor } from '@/server/access';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
 import { lockRequest, moveRequest } from '@/server/adoption-requests';
 import { recordAudit } from '@/server/audit';
+import { notifyRequestChange } from '@/server/notifications';
 import { requireOrganizationRole } from '@/server/organization-access';
 import { movePet } from '@/server/pet-status';
 import { isPublic } from '@/server/queries/public-pets';
@@ -43,14 +44,15 @@ export async function submitAdoptionRequest(
           .for('update', { of: petsTable });
         if (!pet) throw new ActionError('not_found');
 
-        await tx.insert(adoptionRequestsTable).values({
+        const request = {
           id: requestId,
           petId: id,
           organizationId: pet.organizationId,
           userId: actor.id,
-          updatedBy: actor.id,
-          ...data,
-        });
+          status: 'submitted' as const,
+        };
+        await tx.insert(adoptionRequestsTable).values({ ...request, updatedBy: actor.id, ...data });
+        await notifyRequestChange(tx, { actorId: actor.id, request });
         await recordAudit(tx, {
           actorId: actor.id,
           action: 'adoption_request.submitted',

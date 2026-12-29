@@ -10,6 +10,7 @@ import { getTranslations } from 'next-intl/server';
 import { PortalShell } from '@/components/portal/portal-shell';
 import { hasRole } from '@/lib/organization-roles';
 import { requireOrganizationPage } from '@/server/organization-access';
+import { countUnreadNotifications } from '@/server/queries/notifications';
 
 interface OrgLayoutProps {
   children: React.ReactNode;
@@ -19,11 +20,15 @@ interface OrgLayoutProps {
 export default async function OrgLayout({ children, params }: OrgLayoutProps) {
   const { slug } = await params;
   const { actor, organization, role } = await requireOrganizationPage(slug);
-  const t = await getTranslations('Navigation');
+  const [t, unread] = await Promise.all([
+    getTranslations('Navigation'),
+    countUnreadNotifications(),
+  ]);
   const base = `/org/${organization.slug}`;
 
   return (
     <PortalShell
+      unread={unread}
       user={actor}
       title={organization.name}
       home={`${base}/dashboard`}
