@@ -63,7 +63,8 @@
       "year": "{count, plural, one {# año} other {# años}}",
       "unknownBreed": "Mestizo o sin definir",
       "unknownCity": "Ubicación por confirmar"
-    }
+    },
+    "pagination": "Páginas"
   },
   "Navigation": {
     "navigation": "Navegación",
@@ -270,7 +271,6 @@
     "activePlural": "Activas",
     "pendingPlural": "Pendientes",
     "suspendedPlural": "Suspendidas",
-    "filter": "Filtrar",
     "active": "Activa",
     "pending": "Pendiente",
     "suspended": "Suspendida",
@@ -281,7 +281,21 @@
     "logoUrl": "URL del logotipo",
     "logoUrlPlaceholder": "https://ejemplo.com/logo.png",
     "saving": "Guardando...",
-    "saveError": "No se pudo guardar la organización"
+    "saveError": "No se pudo guardar la organización",
+    "sort": "Ordenar por",
+    "sortNewest": "Más recientes",
+    "sortOldest": "Más antiguas",
+    "sortName": "Nombre",
+    "apply": "Aplicar",
+    "members": "Miembros",
+    "pets": "Peludos",
+    "createdAt": "Creada",
+    "updatedAt": "Última edición",
+    "backToList": "Volver a organizaciones",
+    "noDescription": "Sin descripción",
+    "portal": "Abrir portal",
+    "openPortal": "Abrir el portal de {name}",
+    "editName": "Editar {name}"
   },
   "Users": {
     "title": "Usuarios",

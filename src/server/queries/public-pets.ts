@@ -4,12 +4,8 @@ import { and, count, desc, eq, getTableColumns, ilike, isNull, ne, or, sql } fro
 import { db } from '@/db';
 import { citiesTable, organizationsTable, petsTable } from '@/db/schema';
 import type { PetFilters } from '@/lib/pets';
-import {
-  buildPaginationMeta,
-  normalizePagination,
-  type PaginatedResult,
-  type QueryOptions,
-} from '@/lib/types';
+import type { PaginatedResult, QueryOptions } from '@/lib/types';
+import { paginate } from '../paginate';
 import { containsPattern } from '../search';
 
 const { id, name, species, breed, birthDate, sex, size, color, description, temperament, image } =
@@ -72,18 +68,16 @@ export type PublicPet = Awaited<ReturnType<typeof selectPublicPets>>[number];
 export async function listPublicPets(
   options?: QueryOptions<PetFilters>,
 ): Promise<PaginatedResult<PublicPet>> {
-  const pagination = normalizePagination(options);
-  const where = wherePublic(options?.filters);
-
-  const [total, data] = await Promise.all([
-    countPublicPets(options?.filters),
-    selectPublicPets()
-      .where(where)
-      .orderBy(desc(petsTable.createdAt), desc(petsTable.id))
-      .limit(pagination.limit)
-      .offset((pagination.page - 1) * pagination.limit),
-  ]);
-  return { data, pagination: buildPaginationMeta(total, pagination) };
+  return paginate(
+    options,
+    () => countPublicPets(options?.filters),
+    ({ limit, offset }) =>
+      selectPublicPets()
+        .where(wherePublic(options?.filters))
+        .orderBy(desc(petsTable.createdAt), desc(petsTable.id))
+        .limit(limit)
+        .offset(offset),
+  );
 }
 
 export async function countPublicPets(filters?: PetFilters): Promise<number> {

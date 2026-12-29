@@ -1,7 +1,8 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Button } from './button';
@@ -31,7 +32,6 @@ export function Pagination({
   itemLabel,
 }: PaginationProps) {
   const t = useTranslations('Common');
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const createPageUrl = (page: number) => {
@@ -71,17 +71,15 @@ export function Pagination({
   }
 
   return (
-    <div className="flex items-center justify-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={!hasPrev}
-        onClick={() => router.push(createPageUrl(currentPage - 1))}
-        className="gap-1"
-      >
-        <ChevronLeft className="h-4 w-4" />
-        {t('previous')}
-      </Button>
+    <nav aria-label={t('pagination')} className="flex flex-wrap items-center justify-center gap-2">
+      {hasPrev && (
+        <Button asChild variant="outline" size="sm" className="gap-1">
+          <Link href={createPageUrl(currentPage - 1)}>
+            <ChevronLeft className="h-4 w-4" />
+            {t('previous')}
+          </Link>
+        </Button>
+      )}
 
       <div className="flex items-center gap-1">
         {pages.map((page) =>
@@ -91,30 +89,33 @@ export function Pagination({
             </span>
           ) : (
             <Button
+              asChild
               key={page}
               variant={page === currentPage ? 'default' : 'outline'}
               size="sm"
-              onClick={() => router.push(createPageUrl(page))}
               className={`min-w-[40px] ${
                 page === currentPage ? 'bg-primary-brand text-white hover:bg-primary-dark' : ''
               }`}
             >
-              {page}
+              <Link
+                href={createPageUrl(page)}
+                aria-current={page === currentPage ? 'page' : undefined}
+              >
+                {page}
+              </Link>
             </Button>
           ),
         )}
       </div>
 
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={!hasNext}
-        onClick={() => router.push(createPageUrl(currentPage + 1))}
-        className="gap-1"
-      >
-        {t('next')}
-        <ChevronRight className="h-4 w-4" />
-      </Button>
+      {hasNext && (
+        <Button asChild variant="outline" size="sm" className="gap-1">
+          <Link href={createPageUrl(currentPage + 1)}>
+            {t('next')}
+            <ChevronRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      )}
 
       {total !== undefined && limit !== undefined && (
         <p className="ml-4 text-sm text-neutral-500">
@@ -126,6 +127,6 @@ export function Pagination({
           })}
         </p>
       )}
-    </div>
+    </nav>
   );
 }

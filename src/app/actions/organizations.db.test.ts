@@ -9,6 +9,7 @@ import {
 } from '@/server/queries/organizations';
 import {
   addMember,
+  createPet,
   createOrganization as createTestOrganization,
   createUser,
 } from '@/test/factories';
@@ -125,6 +126,27 @@ describe('as a platform administrator', () => {
     expect(await find(id)).toMatchObject({ status: 'active' });
     expect(await setOrganizationStatus(id, 'pending')).toMatchObject({ code: 'invalid' });
     expect(await setOrganizationStatus('missing', 'active')).toMatchObject({ code: 'not_found' });
+  });
+
+  it('sorts, shows real totals and keeps a page beyond the end useful', async () => {
+    signInAs(await createUser({ role: 'app_admin' }));
+    const tag = crypto.randomUUID();
+    const first = await createTestOrganization({ name: `B ${tag}`, createdAt: '2020-01-01' });
+    await createTestOrganization({ name: `A ${tag}`, createdAt: '2021-01-01' });
+    await addMember(first, 'member');
+    await createPet(first);
+    await createPet(first, { archivedAt: new Date().toISOString() });
+
+    const names = async (sort?: 'newest' | 'oldest' | 'name') =>
+      (await listOrganizations({ filters: { search: tag, sort } })).data.map((o) => o.name[0]);
+    expect(await names()).toEqual(['A', 'B']);
+    expect(await names('oldest')).toEqual(['B', 'A']);
+    expect(await names('name')).toEqual(['A', 'B']);
+    expect(await getOrganization(first.id)).toMatchObject({ members: 1, pets: 1 });
+
+    const beyond = await listOrganizations({ page: 50, limit: 1, filters: { search: tag } });
+    expect(beyond.pagination.page).toBe(2);
+    expect(beyond.data).toHaveLength(1);
   });
 
   it('filters and counts in the database', async () => {
