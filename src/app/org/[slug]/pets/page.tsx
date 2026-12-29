@@ -1,9 +1,12 @@
-import { PawPrint } from 'lucide-react';
+import { PawPrint, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
+import { Button } from '@/components/ui/button';
 import { FilterBar } from '@/components/ui/filter-bar';
 import { Pagination } from '@/components/ui/pagination';
+import { hasRole } from '@/lib/organization-roles';
 import { petLabels } from '@/lib/pet-labels';
 import { petStatuses } from '@/lib/pets';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';
@@ -20,7 +23,7 @@ export default async function OrgPetsPage({
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
   const { slug } = await params;
-  await requireOrganizationPage(slug);
+  const { role } = await requireOrganizationPage(slug);
   const query = await searchParams;
   const search = textParam(query.search);
   const status = oneOf(query.status, [...petStatuses, 'archived']);
@@ -41,9 +44,18 @@ export default async function OrgPetsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-900">{t('title')}</h1>
-        <p className="text-sm text-neutral-600">{t('subtitle')}</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-neutral-900">{t('title')}</h1>
+          <p className="text-sm text-neutral-600">{t('subtitle')}</p>
+        </div>
+        {hasRole(role, 'reviewer') && (
+          <Button asChild className="bg-gradient-brand text-white hover:opacity-90">
+            <Link href={`/org/${slug}/pets/new`}>
+              <Plus /> {t('add')}
+            </Link>
+          </Button>
+        )}
       </div>
 
       <FilterBar
@@ -87,7 +99,11 @@ export default async function OrgPetsPage({
               </div>
               <div className="flex items-start justify-between gap-3 p-4">
                 <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold text-neutral-900">{pet.name}</h2>
+                  <h2 className="truncate text-lg font-semibold text-neutral-900">
+                    <Link href={`/org/${slug}/pets/${pet.id}`} className="hover:underline">
+                      {pet.name}
+                    </Link>
+                  </h2>
                   <p className="text-sm text-neutral-600">
                     {labels.species(pet.species)} · {labels.breed(pet.breed)} ·{' '}
                     {labels.age(pet.birthDate)}

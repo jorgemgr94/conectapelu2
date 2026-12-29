@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { optionalHttpsUrl, optionalText } from './fields';
+import { optionalText } from './fields';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -23,5 +23,4 @@ export const petSchema = z.strictObject({
   temperament: optionalText(255),
   origin: z.enum(['rescue', 'surrender', 'transfer', 'born_in_care']),
   cityId: optionalText(100),
-  image: optionalHttpsUrl,
 });

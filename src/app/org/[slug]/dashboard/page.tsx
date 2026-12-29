@@ -69,7 +69,12 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
                   <PetPhoto src={pet.image} alt="" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-neutral-900">{pet.name}</p>
+                  <Link
+                    href={`${petsUrl}/${pet.id}`}
+                    className="block truncate font-semibold text-neutral-900 hover:underline"
+                  >
+                    {pet.name}
+                  </Link>
                   <p className="truncate text-sm text-neutral-600">
                     {labels.species(pet.species)} · {labels.breed(pet.breed)}
                   </p>

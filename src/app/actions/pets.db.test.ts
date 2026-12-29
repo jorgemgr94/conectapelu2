@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
 import { citiesTable, type Organization, petsTable } from '@/db/schema';
 import { countOrganizationMembers } from '@/server/queries/members';
@@ -15,7 +15,17 @@ import {
   createUser,
 } from '@/test/factories';
 import { signInAs } from '@/test/session';
-import { createPet, updatePet } from './pets';
+import { createPet, updatePet, updatePetImage } from './pets';
+
+const storage = vi.hoisted(() => ({ upload: vi.fn(), remove: vi.fn() }));
+vi.mock('@/server/auth-admin', () => ({
+  getAdminClient: () => ({ storage: { from: () => storage } }),
+}));
+const photo = () => {
+  const form = new FormData();
+  form.set('image', new File([new Uint8Array([0xff, 0xd8, 0xff])], 'a.jpg'));
+  return form;
+};
 
 const input = {
   name: 'Canela',
@@ -29,13 +39,13 @@ const input = {
   temperament: 'Tranquila',
   origin: 'rescue',
   cityId: '',
-  image: '',
 };
 const find = (id: string) => db.query.petsTable.findFirst({ where: eq(petsTable.id, id) });
 
 let organization: Organization;
 beforeEach(async () => {
   organization = await createOrganization();
+  storage.upload.mockReset().mockResolvedValue({ error: null });
 });
 
 describe('access', () => {
@@ -48,6 +58,10 @@ describe('access', () => {
       ok: false,
       code: 'forbidden',
     });
+    expect(await updatePetImage(organization.slug, pet.id, photo())).toMatchObject({
+      code: 'forbidden',
+    });
+    expect(storage.upload).not.toHaveBeenCalled();
     expect(await getOrganizationPet(organization.slug, pet.id)).toMatchObject({ id: pet.id });
     expect(await find(pet.id)).toEqual(pet);
   });
@@ -61,6 +75,10 @@ describe('access', () => {
       code: 'not_found',
     });
     expect(await updatePet(other.slug, foreign.id, 1, input)).toMatchObject({ code: 'not_found' });
+    expect(await updatePetImage(organization.slug, foreign.id, photo())).toMatchObject({
+      code: 'not_found',
+    });
+    expect(storage.upload).not.toHaveBeenCalled();
     expect(await getOrganizationPet(organization.slug, foreign.id)).toBeNull();
     await expect(countOrganizationMembers(other.slug)).rejects.toMatchObject({ code: 'not_found' });
     await expect(listOrganizationPets(other.slug)).rejects.toMatchObject({ code: 'not_found' });
@@ -99,6 +117,7 @@ describe('as a reviewer', () => {
   it.each([
     ['organizationId', 'other'],
     ['status', 'active'],
+    ['image', 'https://example.com/a.jpg'],
     ['archivedAt', null],
     ['createdBy', 'other'],
   ])('does not accept a change to %s', async (field, value) => {
@@ -114,7 +133,6 @@ describe('as a reviewer', () => {
     ['birthDate', '2999-01-01', 'invalid_date'],
     ['birthDate', '2023-02-30', 'invalid'],
     ['species', 'bird', 'invalid'],
-    ['image', 'http://example.com/a.jpg', 'invalid_url'],
     ['cityId', 'missing', 'invalid'],
   ])('reports %s = %s', async (field, value, code) => {
     expect(await createPet(organization.slug, { ...input, [field]: value })).toEqual({
@@ -137,6 +155,12 @@ describe('as a reviewer', () => {
       await updatePet(organization.slug, pet.id, 1, { ...data, name: 'Pisada' }),
     ).toMatchObject({ code: 'conflict' });
     expect(await find(pet.id)).toMatchObject({ name: 'Canela', version: 2, cityId: city.id });
+  });
+
+  it('stores a photo for its own pet', async () => {
+    const pet = await createTestPet(organization);
+    expect(await updatePetImage(organization.slug, pet.id, photo())).toMatchObject({ ok: true });
+    expect((await find(pet.id))?.image).toContain(`/pet-images/${pet.id}/`);
   });
 
   it('filters and counts only its own pets', async () => {
