@@ -1,16 +1,9 @@
 import postgres from 'postgres';
+import { assertLocalUrl } from '@/db/local-only';
 
-const LOCAL_HOSTS = ['127.0.0.1', 'localhost'];
-
-/** Tests create and drop databases, so they refuse to run against anything that is not local. */
+/** Tests create and drop databases, so they only accept a local server. */
 export function localDatabaseUrl(database?: string): string {
-  const value = process.env.DATABASE_URL;
-  if (!value) throw new Error('DATABASE_URL is required to run database tests');
-
-  const url = new URL(value);
-  if (!LOCAL_HOSTS.includes(url.hostname)) {
-    throw new Error('Database tests only run against a local PostgreSQL server');
-  }
+  const url = new URL(assertLocalUrl('DATABASE_URL', process.env.DATABASE_URL));
   if (database) url.pathname = `/${database}`;
   return url.href;
 }

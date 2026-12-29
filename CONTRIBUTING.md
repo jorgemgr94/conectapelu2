@@ -8,7 +8,7 @@ explicit.
 
 - Node.js 24 LTS (use `.nvmrc`)
 - Corepack
-- PostgreSQL or a Supabase project
+- A Docker-compatible runtime for local Supabase
 - GitHub CLI when publishing a pull request
 
 Enable the package manager declared by `package.json`:
@@ -19,7 +19,7 @@ corepack install
 pnpm install --frozen-lockfile
 ```
 
-Copy `.env.example` to `.env.local` and replace its placeholders. Never commit real credentials.
+Run `pnpm setup:local` to start local Supabase and create `.env`. Never commit real credentials.
 
 ### VS Code
 

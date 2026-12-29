@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "setup:local": "node scripts/setup-local.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "biome check src/",

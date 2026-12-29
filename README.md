@@ -18,7 +18,7 @@ PostgreSQL, Drizzle, and Supabase.
 
 - Node.js 24 LTS
 - Corepack
-- PostgreSQL or a Supabase project
+- A Docker-compatible runtime for local Supabase
 
 ## Setup
 
@@ -31,23 +31,15 @@ corepack install
 pnpm install --frozen-lockfile
 ```
 
-Create local configuration:
+With a Docker-compatible runtime running, start local Supabase, create `.env`, migrate and seed:
 
 ```bash
-cp .env.example .env.local
+pnpm setup:local
 ```
 
-Replace the placeholders in `.env.local`, then apply migrations:
-
-```bash
-pnpm db:migrate
-```
-
-Optionally seed development data:
-
-```bash
-pnpm db:seed
-```
+The command is safe to repeat. It keeps an existing `.env` and stops if that file does not use
+local Supabase. To use another project instead, copy `.env.example` to `.env`, replace the
+placeholders and run `pnpm db:migrate`. All commands read `.env`; `.env.local` only reaches Next.js.
 
 Start the application:
 
@@ -56,6 +48,18 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Local accounts
+
+`pnpm db:seed` only runs against local services. Every account uses the password `LocalOnly123!`:
+
+| Email | Access |
+| --- | --- |
+| `admin@example.test` | Platform administrator |
+| `org-admin@example.test` | Administrator of the first organization |
+| `reviewer@example.test` | Reviewer of the first organization |
+| `member@example.test` | Read-only member of the first organization |
+| `person@example.test`, `person-2@example.test` | People without an organization |
 
 ## Localization
 
@@ -90,6 +94,7 @@ development.
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Run the development server. |
+| `pnpm setup:local` | Start local Supabase, then migrate and seed. |
 | `pnpm build` | Create a production build. |
 | `pnpm lint` | Run Biome checks. |
 | `pnpm typecheck` | Run TypeScript without emitting files. |
@@ -99,7 +104,7 @@ development.
 | `pnpm db:check` | Validate Drizzle migration history. |
 | `pnpm db:generate` | Generate a migration from schema changes. |
 | `pnpm db:migrate` | Apply committed migrations. |
-| `pnpm db:seed` | Seed development data. |
+| `pnpm db:seed` | Seed local development data. |
 | `pnpm db:studio` | Open Drizzle Studio. |
 
 `db:push` is reserved for local experimentation. Shared environments use committed migrations.

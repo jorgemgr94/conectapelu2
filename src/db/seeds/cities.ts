@@ -12,18 +12,18 @@ import { db, type SeedResult, schema } from './config';
 // =============================================================================
 
 const CITIES = [
-  { name: 'Madrid', state: 'España' },
-  { name: 'Barcelona', state: 'España' },
-  { name: 'Valencia', state: 'España' },
-  { name: 'Sevilla', state: 'España' },
-  { name: 'Zaragoza', state: 'España' },
-  { name: 'Málaga', state: 'España' },
-  { name: 'Murcia', state: 'España' },
-  { name: 'Palma', state: 'España' },
-  { name: 'Las Palmas', state: 'España' },
-  { name: 'Bilbao', state: 'España' },
-  { name: 'Alicante', state: 'España' },
-  { name: 'Córdoba', state: 'España' },
+  { name: 'Ciudad de México', state: 'Ciudad de México' },
+  { name: 'Guadalajara', state: 'Jalisco' },
+  { name: 'Monterrey', state: 'Nuevo León' },
+  { name: 'Puebla', state: 'Puebla' },
+  { name: 'Querétaro', state: 'Querétaro' },
+  { name: 'Mérida', state: 'Yucatán' },
+  { name: 'Tijuana', state: 'Baja California' },
+  { name: 'León', state: 'Guanajuato' },
+  { name: 'Oaxaca de Juárez', state: 'Oaxaca' },
+  { name: 'Xalapa', state: 'Veracruz' },
+  { name: 'Morelia', state: 'Michoacán' },
+  { name: 'Toluca', state: 'Estado de México' },
 ];
 
 // =============================================================================

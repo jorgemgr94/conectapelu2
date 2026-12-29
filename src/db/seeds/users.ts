@@ -11,39 +11,16 @@ import { db, getSupabaseAdmin, nowISO, type SeedResult, schema } from './config'
 // Seed data
 // =============================================================================
 
+const SEED_PASSWORD = 'LocalOnly123!';
+
+// Local accounts only. `example.test` can never receive real mail.
 const SEED_USERS = [
-  {
-    email: 'jorge+app_admin@gmail.com',
-    password: 'Admin123!',
-    firstName: 'Admin',
-    lastName: 'Principal',
-    phone: '+34600000001',
-    role: 'app_admin',
-  },
-  {
-    email: 'jorge+organization_admin@gmail.com',
-    password: 'OrgAdmin123!',
-    firstName: 'Gestor',
-    lastName: 'Organizaciones',
-    phone: '+34600000002',
-    role: 'organization_admin',
-  },
-  {
-    email: 'jorge+user_1@gmail.com',
-    password: 'Usuario123!',
-    firstName: 'Usuario',
-    lastName: 'Demo',
-    phone: '+34600000003',
-    role: 'user',
-  },
-  {
-    email: 'jorge+user_2@gmail.com',
-    password: 'Usuario123!',
-    firstName: 'Usuario',
-    lastName: 'Demo 2',
-    phone: '+34600000004',
-    role: 'user',
-  },
+  ['admin', 'Admin', 'Plataforma', 'app_admin'],
+  ['org-admin', 'Olivia', 'Coordinadora', 'user'],
+  ['reviewer', 'Rafael', 'Revisor', 'user'],
+  ['member', 'Mariana', 'Voluntaria', 'user'],
+  ['person', 'Paula', 'Adoptante', 'user'],
+  ['person-2', 'Pedro', 'Adoptante', 'user'],
 ] as const;
 
 // =============================================================================
@@ -65,7 +42,8 @@ export async function seedUsers(): Promise<SeedResult> {
 
   const supabaseAdmin = getSupabaseAdmin();
 
-  for (const seedUser of SEED_USERS) {
+  for (const [account, firstName, lastName, role] of SEED_USERS) {
+    const seedUser = { email: `${account}@example.test`, firstName, lastName, role };
     // Check if user already exists in public.users table
     const existingDbUser = await db
       .select({ id: schema.usersTable.id })
@@ -95,7 +73,7 @@ export async function seedUsers(): Promise<SeedResult> {
         // Create new auth user
         const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
           email: seedUser.email,
-          password: seedUser.password,
+          password: SEED_PASSWORD,
           email_confirm: true, // Auto-confirm email for seed users
           user_metadata: {
             first_name: seedUser.firstName,
@@ -123,7 +101,6 @@ export async function seedUsers(): Promise<SeedResult> {
       email: seedUser.email,
       firstName: seedUser.firstName,
       lastName: seedUser.lastName,
-      phone: seedUser.phone ?? null,
       role: seedUser.role,
       status: 'active',
       emailVerified: true,
