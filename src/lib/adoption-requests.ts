@@ -20,3 +20,15 @@ export const openRequestStatuses = [
 
 export const isOpenRequest = (status: AdoptionRequestStatus) =>
   (openRequestStatuses as readonly AdoptionRequestStatus[]).includes(status);
+
+type ReviewStatus = Exclude<AdoptionRequestStatus, 'submitted' | 'withdrawn'>;
+
+/** What a reviewer can do next. Only the person can withdraw. */
+export const nextRequestStatuses: Record<AdoptionRequestStatus, readonly ReviewStatus[]> = {
+  submitted: ['in_review', 'approved', 'rejected'],
+  in_review: ['approved', 'rejected'],
+  approved: ['completed', 'rejected'],
+  rejected: [],
+  withdrawn: [],
+  completed: [],
+};
