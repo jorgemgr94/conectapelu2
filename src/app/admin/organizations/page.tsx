@@ -1,7 +1,7 @@
 import { Building2, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { OrganizationsGrid } from '@/components/admin';
+import { OrganizationsGrid } from '@/components/admin/organizations-grid';
 import { Button } from '@/components/ui/button';
 import { organizationSorts } from '@/lib/organization-sort';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';

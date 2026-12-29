@@ -1,9 +1,25 @@
-import { UserShell } from '@/components/user';
+import { Home, PawPrint } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import { PortalShell } from '@/components/portal/portal-shell';
 import { getSession } from '@/server/access';
 
 export default async function UserLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   // Each page redirects visitors itself, because only the page knows the address to return to.
   if (session.state !== 'active') return children;
-  return <UserShell user={session.actor}>{children}</UserShell>;
+  const t = await getTranslations('Navigation');
+
+  return (
+    <PortalShell
+      user={session.actor}
+      title={t('myAccount')}
+      home="/"
+      navigation={[
+        { name: t('home'), href: '/user', icon: <Home />, exact: true },
+        { name: t('adopt'), href: '/pets', icon: <PawPrint /> },
+      ]}
+    >
+      {children}
+    </PortalShell>
+  );
 }
