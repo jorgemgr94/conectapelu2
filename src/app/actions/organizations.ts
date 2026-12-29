@@ -2,7 +2,6 @@
 
 import { and, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
 import { organizationsTable } from '@/db/schema';
 import { createClient } from '@/lib/supabase/server';
@@ -106,7 +105,7 @@ export async function createOrganization(
   const [organization] = await db
     .insert(organizationsTable)
     .values({
-      id: uuidv4(),
+      id: crypto.randomUUID(),
       ...data,
       createdBy: user.id,
       updatedBy: user.id,

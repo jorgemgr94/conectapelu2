@@ -4,7 +4,6 @@
  */
 
 import { eq } from 'drizzle-orm';
-import { v4 as uuidv4 } from 'uuid';
 
 import { db, type SeedResult, schema } from './config';
 
@@ -59,7 +58,7 @@ export async function seedCities(): Promise<SeedResult> {
     }
 
     // Create new city
-    const id = uuidv4();
+    const id = crypto.randomUUID();
     await db.insert(schema.citiesTable).values({
       id,
       name: city.name,

@@ -1,5 +1,4 @@
 import { pgEnum, pgTable, text, unique } from 'drizzle-orm/pg-core';
-import { createInsertSchema, createSelectSchema } from 'drizzle-typebox';
 
 import { timestamps } from './common';
 import { organizationsTable } from './organizations';
@@ -35,6 +34,3 @@ export const organizationMembersTable = pgTable(
     unique('unique_user_organization').on(table.userId, table.organizationId),
   ],
 ).enableRLS();
-
-export const selectOrganizationMemberSchema = createSelectSchema(organizationMembersTable);
-export const insertOrganizationMemberSchema = createInsertSchema(organizationMembersTable);

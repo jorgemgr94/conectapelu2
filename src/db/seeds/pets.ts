@@ -3,8 +3,6 @@
  * Seeds pet data for the application.
  */
 
-import { v4 as uuidv4 } from 'uuid';
-
 import { db, getRandomElement, nowISO, type SeedResult, schema } from './config';
 import { getAdminUserId } from './users';
 
@@ -218,7 +216,7 @@ export async function seedPets(options: SeedPetsOptions): Promise<SeedResult> {
       catIndex++;
     }
 
-    const id = uuidv4();
+    const id = crypto.randomUUID();
 
     await db.insert(schema.petsTable).values({
       id,

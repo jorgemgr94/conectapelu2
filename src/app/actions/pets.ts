@@ -2,7 +2,6 @@
 
 import { and, count, desc, eq, ilike, or, type SQL, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { v4 as uuidv4 } from 'uuid';
 
 import { db } from '@/db';
 import { citiesTable, organizationsTable, petsTable } from '@/db/schema';
@@ -198,7 +197,7 @@ export async function createPet(data: NewPet) {
     .insert(petsTable)
     .values({
       ...data,
-      id: uuidv4(),
+      id: crypto.randomUUID(),
       createdBy: user.id,
       updatedBy: user.id,
       // Ensure nulls for optionals
