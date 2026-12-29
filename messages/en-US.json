@@ -32,14 +32,6 @@
     "showing": "Showing {from} to {to} of {total} {items}",
     "imageUploadError": "Error uploading the image",
     "items": "items",
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive",
-      "pending": "Pending",
-      "available": "Available",
-      "reserved": "Reserved",
-      "adopted": "Adopted"
-    },
     "pet": {
       "dog": "Dog",
       "cat": "Cat",
@@ -51,7 +43,7 @@
       "large": "Large",
       "extraLarge": "Extra large",
       "unknownAge": "Unknown age",
-      "month": "{count, plural, one {# month} other {# months}}",
+      "month": "{count, plural, =0 {Under a month} one {# month} other {# months}}",
       "year": "{count, plural, one {# year} other {# years}}",
       "unknownBreed": "Mixed or unknown breed",
       "unknownCity": "Location to be confirmed"
@@ -343,33 +335,17 @@
   },
   "OrgDashboard": {
     "totalPets": "Total pets",
-    "available": "Available",
+    "available": "Up for adoption",
     "members": "Members",
     "requests": "Requests",
     "portal": "Organization portal",
-    "addPet": "Add pet",
-    "yourPets": "Your pets",
     "recentPets": "Recently listed pets",
     "viewAll": "View all",
-    "pendingRequests": "Pending requests",
-    "reviewRequests": "Review adoption requests",
-    "viewAllRequests": "View all requests",
-    "listForAdoption": "List for adoption",
-    "manageMembers": "Manage members",
-    "reviewApplications": "Review requests",
-    "organizationSettings": "Organization settings",
     "subtitle": "Manage your pets, requests, and team.",
     "adoptions": "Adoptions",
-    "addedThisWeek": "+{count} this week",
-    "addedThisMonth": "+{count} this month",
-    "newCount": "{count, plural, one {+# new} other {+# new}}",
-    "pendingCount": "{count, plural, one {# pending} other {# pending}}",
-    "wantsToAdopt": "Wants to adopt <strong>{name}</strong>",
     "hoursAgo": "{count, plural, one {# hour} other {# hours}} ago",
-    "daysAgo": "{count, plural, one {# day} other {# days}} ago",
-    "inviteMember": "Invite member",
-    "addToTeam": "Add to team",
-    "settings": "Settings"
+    "reserved": "Reserved",
+    "noPets": "No pets registered yet."
   },
   "OrgMembers": {
     "title": "Members",
@@ -419,18 +395,8 @@
     "pet": "Pet",
     "status": "Status",
     "createdAt": "Date created",
-    "actions": "Actions",
-    "filter": "Filter",
-    "addFirst": "Add your first pet for adoption",
     "items": "pets",
-    "demo": {
-      "luna": "Friendly and loves to play fetch.",
-      "max": "Gentle giant who loves cuddles.",
-      "michi": "Curious and playful kitten.",
-      "rocky": "Loyal and protective friend.",
-      "bella": "Fluffy and loves to nap in sunny spots.",
-      "cooper": "Energetic pup who loves adventures."
-    }
+    "archived": "Archived"
   },
   "UserDashboard": {
     "greeting": "Hi, {name}! 👋",
@@ -497,5 +463,14 @@
   "ImagePicker": {
     "previewAlt": "Image preview",
     "help": "JPG, PNG, WebP, or GIF. 2 MB maximum."
+  },
+  "PetStatus": {
+    "submitted": "Registered",
+    "in_review": "In review",
+    "active": "Up for adoption",
+    "reserved": "Reserved",
+    "adopted": "Adopted",
+    "returned": "Returned",
+    "deceased": "Deceased"
   }
 }

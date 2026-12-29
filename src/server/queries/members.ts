@@ -60,3 +60,11 @@ export async function listMembers(slug: string, { search, role }: MemberFilters 
   }
   return { members, counts };
 }
+
+export async function countOrganizationMembers(slug: string): Promise<number> {
+  const { organization } = await requireOrganizationRole(slug, 'member');
+  return db.$count(
+    organizationMembersTable,
+    eq(organizationMembersTable.organizationId, organization.id),
+  );
+}

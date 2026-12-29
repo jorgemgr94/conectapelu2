@@ -20,16 +20,23 @@ export interface PetAge {
   unit: 'month' | 'year';
 }
 
-// Helper to calculate age parts from birthDate. Presentation belongs to the i18n layer.
-export function getPetAge(birthDate: Date | string | null | undefined): PetAge | null {
-  if (!birthDate) return null;
-  const date = typeof birthDate === 'string' ? new Date(birthDate) : birthDate;
-  const now = new Date();
-  const years = now.getFullYear() - date.getFullYear();
-  const months = now.getMonth() - date.getMonth();
+export const petStatuses = [
+  'submitted',
+  'in_review',
+  'active',
+  'reserved',
+  'adopted',
+  'returned',
+  'deceased',
+] as const satisfies readonly PetStatus[];
 
-  if (years === 0) {
-    return { count: Math.max(1, months), unit: 'month' };
-  }
-  return { count: years, unit: 'year' };
+/** Age in completed months or years. The day of birth has no time or time zone. */
+export function getPetAge(birthDate: string | null, now = new Date()): PetAge | null {
+  if (!birthDate) return null;
+  const [year, month, day] = birthDate.slice(0, 10).split('-').map(Number);
+  const months =
+    (now.getFullYear() - year) * 12 + (now.getMonth() + 1 - month) - (now.getDate() < day ? 1 : 0);
+
+  if (months < 12) return { count: Math.max(0, months), unit: 'month' };
+  return { count: Math.floor(months / 12), unit: 'year' };
 }

@@ -32,14 +32,6 @@
     "showing": "Mostrando {from} a {to} de {total} {items}",
     "imageUploadError": "Error al subir la imagen",
     "items": "elementos",
-    "status": {
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "pending": "Pendiente",
-      "available": "Disponible",
-      "reserved": "Reservado",
-      "adopted": "Adoptado"
-    },
     "pet": {
       "dog": "Perrito",
       "cat": "Gatito",
@@ -51,7 +43,7 @@
       "large": "Grande",
       "extraLarge": "Extra grande",
       "unknownAge": "Edad desconocida",
-      "month": "{count, plural, one {# mes} other {# meses}}",
+      "month": "{count, plural, =0 {Menos de un mes} one {# mes} other {# meses}}",
       "year": "{count, plural, one {# año} other {# años}}",
       "unknownBreed": "Mestizo o sin definir",
       "unknownCity": "Ubicación por confirmar"
@@ -343,33 +335,17 @@
   },
   "OrgDashboard": {
     "totalPets": "Total peludos",
-    "available": "Disponibles",
+    "available": "En adopción",
     "members": "Miembros",
     "requests": "Solicitudes",
     "portal": "Portal de organización",
-    "addPet": "Agregar peludo",
-    "yourPets": "Tus peludos",
     "recentPets": "Peludos listados recientemente",
     "viewAll": "Ver todos",
-    "pendingRequests": "Solicitudes pendientes",
-    "reviewRequests": "Revisa las solicitudes de adopción",
-    "viewAllRequests": "Ver todas las solicitudes",
-    "listForAdoption": "Listar para adopción",
-    "manageMembers": "Gestionar miembros",
-    "reviewApplications": "Revisar solicitudes",
-    "organizationSettings": "Configuración de la organización",
     "subtitle": "Gestiona tus peludos, solicitudes y equipo.",
     "adoptions": "Adopciones",
-    "addedThisWeek": "+{count} esta semana",
-    "addedThisMonth": "+{count} este mes",
-    "newCount": "{count, plural, one {+# nuevo} other {+# nuevos}}",
-    "pendingCount": "{count, plural, one {# pendiente} other {# pendientes}}",
-    "wantsToAdopt": "Quiere adoptar a <strong>{name}</strong>",
     "hoursAgo": "hace {count, plural, one {# hora} other {# horas}}",
-    "daysAgo": "hace {count, plural, one {# día} other {# días}}",
-    "inviteMember": "Invitar miembro",
-    "addToTeam": "Agregar al equipo",
-    "settings": "Configuración"
+    "reserved": "Reservados",
+    "noPets": "Aún no hay peludos registrados."
   },
   "OrgMembers": {
     "title": "Miembros",
@@ -419,18 +395,8 @@
     "pet": "Peludo",
     "status": "Estado",
     "createdAt": "Fecha de registro",
-    "actions": "Acciones",
-    "filter": "Filtrar",
-    "addFirst": "Agrega tu primer peludo en adopción",
     "items": "peludos",
-    "demo": {
-      "luna": "Amigable y le encanta jugar a traer la pelota.",
-      "max": "Un grandulón gentil al que le encantan los abrazos.",
-      "michi": "Gatito curioso y juguetón.",
-      "rocky": "Un amigo leal y protector.",
-      "bella": "Peludita y amante de las siestas al sol.",
-      "cooper": "Un cachorro enérgico al que le encantan las aventuras."
-    }
+    "archived": "Archivados"
   },
   "UserDashboard": {
     "greeting": "¡Hola, {name}! 👋",
@@ -497,5 +463,14 @@
   "ImagePicker": {
     "previewAlt": "Vista previa de la imagen",
     "help": "JPG, PNG, WebP o GIF. Máximo 2 MB."
+  },
+  "PetStatus": {
+    "submitted": "Registrado",
+    "in_review": "En revisión",
+    "active": "En adopción",
+    "reserved": "Reservado",
+    "adopted": "Adoptado",
+    "returned": "Devuelto",
+    "deceased": "Fallecido"
   }
 }
