@@ -2,9 +2,10 @@ import { Calendar, Filter, Mail, Pencil, Plus, Search, Shield, Users, UserX } fr
 import Image from 'next/image';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { getUsers } from '@/app/actions/users';
 import { Button } from '@/components/ui/button';
+import { oneOf, pageParam, textParam } from '@/lib/search-params';
 import { requireAdminPage } from '@/server/page-access';
+import { countUsers, listUsers } from '@/server/queries/users';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -15,40 +16,26 @@ export default async function UsersPage({
 }) {
   await requireAdminPage();
   const [format, t] = await Promise.all([getFormatter(), getTranslations('Users')]);
-  const { search, role, status, page } = await searchParams;
-  const currentPage = Math.max(1, Number(page) || 1);
+  const params = await searchParams;
+  const search = textParam(params.search);
+  const role = oneOf(params.role, ['app_admin', 'user']);
+  const status = oneOf(params.status, ['active', 'inactive']);
 
-  const result = await getUsers({ page: currentPage, limit: ITEMS_PER_PAGE });
-  let users = result.data;
-
-  if (search) {
-    const searchLower = search.toLowerCase();
-    users = users.filter(
-      (user) =>
-        user.email.toLowerCase().includes(searchLower) ||
-        user.firstName?.toLowerCase().includes(searchLower) ||
-        user.lastName?.toLowerCase().includes(searchLower),
-    );
-  }
-
-  if (role) {
-    users = users.filter((user) => user.role === role);
-  }
-
-  if (status) {
-    users = users.filter((user) => user.status === status);
-  }
-
+  const [result, counts] = await Promise.all([
+    listUsers({
+      page: pageParam(params.page),
+      limit: ITEMS_PER_PAGE,
+      filters: { search, role, status },
+    }),
+    countUsers({ search }),
+  ]);
+  const users = result.data;
   const roleCounts = {
-    all: result.pagination.total,
-    app_admin: result.data.filter((u) => u.role === 'app_admin').length,
-    user: result.data.filter((u) => u.role === 'user').length,
+    all: counts.all,
+    app_admin: counts.appAdmins,
+    user: counts.all - counts.appAdmins,
   };
-
-  const statusCounts = {
-    active: result.data.filter((u) => u.status === 'active').length,
-    inactive: result.data.filter((u) => u.status === 'inactive').length,
-  };
+  const statusCounts = { active: counts.active, inactive: counts.inactive };
 
   const getRoleStyle = (userRole: string) => {
     switch (userRole) {

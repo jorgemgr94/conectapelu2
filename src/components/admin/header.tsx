@@ -1,9 +1,9 @@
 import { Bell, Command, Search } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import type { User } from '@/app/actions/users';
 import { Button } from '@/components/ui/button';
 import { LocaleSwitcher } from '@/components/ui/locale-switcher';
+import type { User } from '@/db/schema';
 import { getUserDisplayName, getUserInitials } from '@/lib/utils';
 
 export function Header({ user }: { user: User }) {

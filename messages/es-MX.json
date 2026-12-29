@@ -323,7 +323,6 @@
     "phone": "Teléfono",
     "role": "Rol",
     "regularUser": "Usuario",
-    "organizationAdmin": "Admin de organización",
     "appAdmin": "Administrador de aplicación",
     "address": "Dirección",
     "addressPlaceholder": "Calle, número, colonia, ciudad...",
@@ -339,7 +338,9 @@
     "changeAvatar": "Cambiar foto de perfil",
     "newImageSelected": "Nueva imagen seleccionada",
     "phonePlaceholder": "+52 81 1234 5678",
-    "uploadingPhoto": "Subiendo foto..."
+    "uploadingPhoto": "Subiendo foto...",
+    "emailTaken": "Ya existe una cuenta con ese correo.",
+    "ownAccount": "No puedes desactivar tu propia cuenta ni quitarte el rol de administrador."
   },
   "OrgHeader": {
     "searchPlaceholder": "Buscar peludos, miembros...",

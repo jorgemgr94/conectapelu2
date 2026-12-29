@@ -1,6 +1,6 @@
 'use client';
 
-import type { User } from '@/app/actions/users';
+import type { User } from '@/db/schema';
 import { UserHeader } from './header';
 import { UserSidebar, UserSidebarProvider, useUserSidebar } from './sidebar';
 

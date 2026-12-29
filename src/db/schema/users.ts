@@ -19,3 +19,5 @@ export const usersTable = pgTable('users', {
   emailVerified: boolean('email_verified').default(false).notNull(),
   ...timestamps,
 }).enableRLS();
+
+export type User = typeof usersTable.$inferSelect;

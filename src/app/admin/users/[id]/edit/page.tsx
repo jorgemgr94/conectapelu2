@@ -2,9 +2,9 @@ import { ArrowLeft, UserCog } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { getUser } from '@/app/actions/users';
 import { UserForm } from '@/components/admin/user-form';
 import { requireAdminPage } from '@/server/page-access';
+import { getUser } from '@/server/queries/users';
 
 export default async function EditUserPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdminPage();
