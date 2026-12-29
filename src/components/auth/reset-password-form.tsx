@@ -53,7 +53,7 @@ export function ResetPasswordForm() {
 
   return (
     <AuthShell title={t('updateTitle')} description={t('updateDescription')}>
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form method="post" onSubmit={handleSubmit} className="space-y-5">
         {error && <AuthMessage kind="error">{error}</AuthMessage>}
         <div className="space-y-2">
           <Label htmlFor="password">{t('newPassword')}</Label>

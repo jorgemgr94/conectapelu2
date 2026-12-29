@@ -70,7 +70,7 @@ export function UserForm({ user }: { user?: User }) {
   const { control, formState } = form;
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
         <ImagePicker label={t('avatar')} currentUrl={user?.avatar ?? null} onSelect={setImage} />
 
         <div className="grid items-start gap-6 sm:grid-cols-2">

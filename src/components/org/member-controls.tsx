@@ -65,6 +65,7 @@ export function AddMemberForm({ slug }: { slug: string }) {
   return (
     <form
       ref={form}
+      method="post"
       onSubmit={(event) => {
         event.preventDefault();
         submit(new FormData(event.currentTarget));

@@ -64,7 +64,7 @@ function ForgotPasswordForm() {
           {backLink}
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form method="post" onSubmit={handleSubmit} className="space-y-5">
           {error && <AuthMessage kind="error">{error}</AuthMessage>}
           <div className="space-y-2">
             <Label htmlFor="email">{emailT('label')}</Label>
