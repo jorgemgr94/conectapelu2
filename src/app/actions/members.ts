@@ -8,7 +8,7 @@ import type { ActionResult } from '@/lib/action-result';
 import { idSchema } from '@/lib/schemas/fields';
 import { addMemberSchema, memberRoleSchema } from '@/lib/schemas/member';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
-import type { Transaction } from '@/server/audit';
+import { recordAudit, type Transaction } from '@/server/audit';
 import { requireOrganizationRole } from '@/server/organization-access';
 
 export async function addMember(slug: unknown, input: unknown): Promise<ActionResult> {
@@ -26,13 +26,21 @@ export async function addMember(slug: unknown, input: unknown): Promise<ActionRe
     if (!user) throw new ActionError('not_found', { email: 'account_not_found' });
 
     try {
-      await db.insert(organizationMembersTable).values({
-        id: crypto.randomUUID(),
-        organizationId: organization.id,
-        userId: user.id,
-        role,
-        createdBy: actor.id,
-        updatedBy: actor.id,
+      await db.transaction(async (tx) => {
+        const id = crypto.randomUUID();
+        await tx.insert(organizationMembersTable).values({
+          id,
+          organizationId: organization.id,
+          userId: user.id,
+          role,
+          createdBy: actor.id,
+          updatedBy: actor.id,
+        });
+        await recordMember(tx, actor.id, organization.id, id, 'added', {
+          from: null,
+          to: role,
+          userId: user.id,
+        });
       });
     } catch (error) {
       if (isUniqueViolation(error, 'unique_user_organization')) {
@@ -60,11 +68,16 @@ export async function changeMemberRole(
 
     await db.transaction(async (tx) => {
       const member = await lockMember(tx, organization.id, id);
-      if (nextRole !== 'org_admin') await requireAnotherAdmin(tx, organization.id, member);
+      if (member.role === nextRole) return;
+      await requireAnotherAdmin(tx, organization.id, member);
       await tx
         .update(organizationMembersTable)
         .set({ role: nextRole, updatedBy: actor.id, updatedAt: new Date().toISOString() })
         .where(inOrganization(organization.id, id));
+      await recordMember(tx, actor.id, organization.id, id, 'role_changed', {
+        from: member.role,
+        to: nextRole,
+      });
     });
     revalidatePath(`/org/${organization.slug}/members`);
     return undefined;
@@ -73,18 +86,44 @@ export async function changeMemberRole(
 
 export async function removeMember(slug: unknown, memberId: unknown): Promise<ActionResult> {
   return runAction(async () => {
-    const { organization } = await requireOrganizationRole(parseInput(idSchema, slug), 'org_admin');
+    const { actor, organization } = await requireOrganizationRole(
+      parseInput(idSchema, slug),
+      'org_admin',
+    );
     const id = parseInput(idSchema, memberId);
 
     await db.transaction(async (tx) => {
       const member = await lockMember(tx, organization.id, id);
       await requireAnotherAdmin(tx, organization.id, member);
       await tx.delete(organizationMembersTable).where(inOrganization(organization.id, id));
+      await recordMember(tx, actor.id, organization.id, id, 'removed', {
+        from: member.role,
+        to: null,
+        userId: member.userId,
+      });
     });
     revalidatePath(`/org/${organization.slug}/members`);
     return undefined;
   });
 }
+
+/** The membership row disappears when someone is removed, so the event keeps the person's id. */
+const recordMember = (
+  tx: Transaction,
+  actorId: string,
+  organizationId: string,
+  memberId: string,
+  action: 'added' | 'role_changed' | 'removed',
+  change: Record<string, string | null>,
+) =>
+  recordAudit(tx, {
+    actorId,
+    action: `member.${action}`,
+    entity: 'organization_member',
+    entityId: memberId,
+    organizationId,
+    change,
+  });
 
 const inOrganization = (organizationId: string, memberId: string) =>
   and(

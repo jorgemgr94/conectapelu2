@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db';
-import { type Organization, organizationMembersTable } from '@/db/schema';
+import { auditEventsTable, type Organization, organizationMembersTable } from '@/db/schema';
 import { listMembers } from '@/server/queries/members';
 import { createOrganization, addMember as createTestMember, createUser } from '@/test/factories';
 import { signInAs } from '@/test/session';
@@ -66,6 +66,41 @@ describe('as an organization administrator', () => {
     const { members, counts } = await listMembers(organization.slug, { search: person.email });
     expect(members).toMatchObject([{ userId: person.id, role: 'reviewer' }]);
     expect(counts).toMatchObject({ all: 2, org_admin: 1, reviewer: 1 });
+  });
+
+  it('records every membership change once, and none that is refused', async () => {
+    const person = await createUser();
+    await addMember(organization.slug, { email: person.email, role: 'member' });
+    const membership = await db.query.organizationMembersTable.findFirst({
+      where: eq(organizationMembersTable.userId, person.id),
+    });
+    const id = membership?.id ?? '';
+    await changeMemberRole(organization.slug, id, 'reviewer');
+    await changeMemberRole(organization.slug, id, 'reviewer');
+    await removeMember(organization.slug, id);
+    await removeMember(organization.slug, admin.membership.id);
+
+    const events = await db.query.auditEventsTable.findMany({
+      where: eq(auditEventsTable.organizationId, organization.id),
+      orderBy: auditEventsTable.createdAt,
+    });
+    expect(events.map(({ actorId, action, change }) => ({ actorId, action, change }))).toEqual([
+      {
+        actorId: admin.user.id,
+        action: 'member.added',
+        change: { from: null, to: 'member', userId: person.id },
+      },
+      {
+        actorId: admin.user.id,
+        action: 'member.role_changed',
+        change: { from: 'member', to: 'reviewer' },
+      },
+      {
+        actorId: admin.user.id,
+        action: 'member.removed',
+        change: { from: 'reviewer', to: null, userId: person.id },
+      },
+    ]);
   });
 
   it('gives the same answer for a missing and an inactive account', async () => {
