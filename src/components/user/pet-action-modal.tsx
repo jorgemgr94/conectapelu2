@@ -1,15 +1,15 @@
 'use client';
 
 import { Cat, Dog, Heart, Sparkles, X } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import type { Pet } from '@/app/actions/pets';
+import { PetPhoto } from '@/components/pets/pet-photo';
 import { Button } from '@/components/ui/button';
-import { getPetAge } from '@/lib/pets';
+import { petLabels } from '@/lib/pet-labels';
+import type { PublicPet } from '@/server/queries/public-pets';
 
-export function PetActionModal({ pet }: { pet: Pet | null }) {
+export function PetActionModal({ pet }: { pet: PublicPet | null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const common = useTranslations('Common');
@@ -35,13 +35,8 @@ export function PetActionModal({ pet }: { pet: Pet | null }) {
 
   const isAdopt = action === 'adopt';
   const actionTitle = isAdopt ? t('adoptTitle') : t('sponsorTitle');
+  const labels = petLabels(common);
   const actionDescription = isAdopt ? t('adoptDescription') : t('sponsorDescription');
-  const petAge = getPetAge(pet.birthDate);
-  const ageLabel = petAge
-    ? petAge.unit === 'month'
-      ? common('pet.month', { count: petAge.count })
-      : common('pet.year', { count: petAge.count })
-    : common('pet.unknownAge');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -78,7 +73,7 @@ export function PetActionModal({ pet }: { pet: Pet | null }) {
         <div className="mb-6 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50">
           <div className="flex gap-4 p-4">
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
-              <Image src={pet.image} alt={pet.name} fill className="object-cover" unoptimized />
+              <PetPhoto src={pet.image} alt={pet.name} />
             </div>
             <div className="flex flex-1 flex-col justify-center">
               <div className="mb-1 flex items-center gap-2">
@@ -88,12 +83,12 @@ export function PetActionModal({ pet }: { pet: Pet | null }) {
                   ) : (
                     <Cat className="h-3 w-3" />
                   )}
-                  {pet.species === 'dog' ? common('pet.dog') : common('pet.cat')}
+                  {labels.species(pet.species)}
                 </span>
               </div>
               <h3 className="text-lg font-bold text-neutral-900">{pet.name}</h3>
               <p className="text-sm text-neutral-500">
-                {pet.breed} · {ageLabel}
+                {labels.breed(pet.breed)} · {labels.age(pet.birthDate)}
               </p>
               <p className="text-xs text-neutral-400">{pet.organizationName}</p>
             </div>

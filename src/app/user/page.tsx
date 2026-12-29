@@ -1,12 +1,12 @@
 import { Heart, PawPrint, ScrollText, Sparkles } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { getPet, getRandomPets, type Pet } from '@/app/actions/pets';
+import { PetPhoto } from '@/components/pets/pet-photo';
 import { CollapsibleSection, PetActionModal } from '@/components/user';
-import { getPetAge } from '@/lib/pets';
+import { petLabels } from '@/lib/pet-labels';
 import { requirePageActor } from '@/server/page-access';
+import { getPublicPet, type PublicPet } from '@/server/queries/public-pets';
 
 export default async function UserDashboardPage({
   searchParams,
@@ -26,12 +26,12 @@ export default async function UserDashboardPage({
   ]);
   let modalPet = null;
   if (params.petId) {
-    modalPet = await getPet(params.petId);
+    modalPet = await getPublicPet(params.petId);
   }
 
-  const adoptedPets: Pet[] = [];
-  const sponsoredPets = await getRandomPets(2);
-  const favoritePets = await getRandomPets(4);
+  const adoptedPets: PublicPet[] = [];
+  const sponsoredPets: PublicPet[] = [];
+  const favoritePets: PublicPet[] = [];
   const requests: Array<{
     id: string;
     petName: string;
@@ -39,15 +39,7 @@ export default async function UserDashboardPage({
     date: string;
   }> = [{ id: '1', petName: 'Luna', status: 'review', date: '2024-01-15' }];
 
-  const getAgeLabel = (birthDate: Date | string | null) => {
-    const age = getPetAge(birthDate);
-    if (!age) return common('pet.unknownAge');
-    return age.unit === 'month'
-      ? common('pet.month', { count: age.count })
-      : common('pet.year', { count: age.count });
-  };
-  const getSpeciesLabel = (species: string) =>
-    species === 'dog' ? common('pet.dog') : common('pet.cat');
+  const labels = petLabels(common);
 
   return (
     <div className="space-y-6">
@@ -143,8 +135,8 @@ export default async function UserDashboardPage({
               <PetCard
                 key={pet.id}
                 pet={pet}
-                ageLabel={getAgeLabel(pet.birthDate)}
-                speciesLabel={getSpeciesLabel(pet.species)}
+                ageLabel={labels.age(pet.birthDate)}
+                speciesLabel={labels.species(pet.species)}
                 sponsoredLabel={t('sponsored')}
               />
             ))}
@@ -172,8 +164,8 @@ export default async function UserDashboardPage({
                 key={pet.id}
                 pet={pet}
                 sponsored
-                ageLabel={getAgeLabel(pet.birthDate)}
-                speciesLabel={getSpeciesLabel(pet.species)}
+                ageLabel={labels.age(pet.birthDate)}
+                speciesLabel={labels.species(pet.species)}
                 sponsoredLabel={t('sponsored')}
               />
             ))}
@@ -201,8 +193,8 @@ export default async function UserDashboardPage({
                 key={pet.id}
                 pet={pet}
                 compact
-                ageLabel={getAgeLabel(pet.birthDate)}
-                speciesLabel={getSpeciesLabel(pet.species)}
+                ageLabel={labels.age(pet.birthDate)}
+                speciesLabel={labels.species(pet.species)}
                 sponsoredLabel={t('sponsored')}
               />
             ))}
@@ -264,7 +256,7 @@ function PetCard({
   speciesLabel,
   sponsoredLabel,
 }: {
-  pet: Pet;
+  pet: PublicPet;
   sponsored?: boolean;
   compact?: boolean;
   ageLabel: string;
@@ -279,12 +271,10 @@ function PetCard({
       className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition-all hover:border-primary-highlight/30 hover:shadow-md"
     >
       <div className={`relative ${compact ? 'aspect-square' : 'aspect-[4/3]'} overflow-hidden`}>
-        <Image
+        <PetPhoto
           src={pet.image}
           alt={pet.name}
-          fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-          unoptimized
+          className="transition-transform duration-300 group-hover:scale-105"
         />
         {sponsored && (
           <div className="absolute left-2 top-2">

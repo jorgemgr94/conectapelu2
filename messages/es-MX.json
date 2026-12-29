@@ -61,7 +61,9 @@
       "extraLarge": "Extra grande",
       "unknownAge": "Edad desconocida",
       "month": "{count, plural, one {# mes} other {# meses}}",
-      "year": "{count, plural, one {# año} other {# años}}"
+      "year": "{count, plural, one {# año} other {# años}}",
+      "unknownBreed": "Mestizo o sin definir",
+      "unknownCity": "Ubicación por confirmar"
     }
   },
   "Navigation": {
@@ -183,7 +185,6 @@
   },
   "PetDetail": {
     "back": "Volver a peludos",
-    "photoAlt": "{name} - foto {number}",
     "age": "Edad",
     "size": "Tamaño",
     "sex": "Sexo",
@@ -492,6 +493,7 @@
     "invalid": "Revisa este dato.",
     "invalid_slug": "Usa minúsculas, números y guiones entre palabras.",
     "invalid_url": "Escribe una dirección que empiece con https://.",
-    "taken": "Este valor ya está en uso."
+    "taken": "Este valor ya está en uso.",
+    "invalid_date": "Escribe una fecha válida que no sea futura."
   }
 }
