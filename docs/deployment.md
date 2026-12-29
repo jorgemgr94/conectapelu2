@@ -58,13 +58,16 @@ Restore into a new, empty project, never over the damaged one:
 export DATABASE_URL=<new project, session port>
 git checkout <commit that was deployed when the backup was made>
 pnpm db:migrate
-PGOPTIONS='-c session_replication_role=replica' \
-  pg_restore --exit-on-error --data-only -n public -d "$DATABASE_URL" backup.dump
+for table in cities users organizations organization_members pets audit_events; do
+  pg_restore --exit-on-error --data-only -n public -t "$table" -d "$DATABASE_URL" backup.dump || break
+done
 ```
 
-`session_replication_role` lets tables load in any order. Afterwards, compare the number of rows of
-each table with the original, and run `pnpm auth:check`: accounts are not in the backup, so it lists
-every person who must be created again in Auth.
+The order matters: each table comes after the ones it refers to. Add new tables to the list with
+their migration. Afterwards, compare the number of rows of each table with the original, and run
+`pnpm auth:check`: accounts are not in the backup, so it lists every person who must be created again
+in Auth.
 
-This procedure was rehearsed on local Supabase on 2026-12-29: the six tables were restored with the
-same rows and contents. Restoring without `PGOPTIONS` fails.
+This procedure was rehearsed on local Supabase on 2026-12-29, and the contents of the six tables were
+identical. Restoring everything with one command failed there, because the `postgres` role cannot turn
+off foreign keys.
