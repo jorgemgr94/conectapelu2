@@ -472,5 +472,14 @@
     "selectedPetOnly": "For now, only the selected pet is shown",
     "submitAdoption": "Submit request",
     "confirmSponsorship": "Confirm sponsorship"
+  },
+  "FormErrors": {
+    "required": "This field is required.",
+    "too_short": "Enter more characters.",
+    "too_long": "This text is too long.",
+    "invalid": "Check this value.",
+    "invalid_slug": "Use lowercase letters, numbers, and hyphens between words.",
+    "invalid_url": "Enter an address that starts with https://.",
+    "taken": "This value is already in use."
   }
 }

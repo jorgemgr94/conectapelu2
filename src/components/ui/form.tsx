@@ -2,6 +2,7 @@
 
 import type * as LabelPrimitive from '@radix-ui/react-label';
 import { Slot } from '@radix-ui/react-slot';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import {
   Controller,
@@ -121,7 +122,12 @@ function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
 
 function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? '') : props.children;
+  const t = useTranslations('FormErrors');
+  // Validation reports codes; an unknown code still gives the person a readable message.
+  const code = error?.message ?? 'invalid';
+  const body = error
+    ? t(t.has(code as 'invalid') ? (code as 'invalid') : 'invalid')
+    : props.children;
 
   if (!body) {
     return null;

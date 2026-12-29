@@ -4,8 +4,12 @@ import { and, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { db } from '@/db';
 import { organizationsTable } from '@/db/schema';
+import type { ActionResult } from '@/lib/action-result';
+import { organizationSchema } from '@/lib/schemas/organization';
 import { createClient } from '@/lib/supabase/server';
 import type { PaginatedResult, QueryOptions } from '@/lib/types';
+import { requireAppAdmin } from '@/server/access';
+import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
 
 export type Organization = typeof organizationsTable.$inferSelect;
 export type NewOrganization = typeof organizationsTable.$inferInsert;
@@ -81,39 +85,26 @@ export async function getOrganizationBySlug(slug: string) {
   });
 }
 
-export async function createOrganization(
-  data: Pick<NewOrganization, 'name' | 'slug' | 'description' | 'logo'>,
-) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export async function createOrganization(input: unknown): Promise<ActionResult<{ id: string }>> {
+  return runAction(async () => {
+    const actor = await requireAppAdmin();
+    const data = parseInput(organizationSchema, input);
 
-  if (!user) {
-    throw new Error('Not authenticated');
-  }
+    try {
+      const [organization] = await db
+        .insert(organizationsTable)
+        .values({ id: crypto.randomUUID(), ...data, createdBy: actor.id, updatedBy: actor.id })
+        .returning({ id: organizationsTable.id });
 
-  // Check slug uniqueness
-  const existing = await db.query.organizationsTable.findFirst({
-    where: eq(organizationsTable.slug, data.slug),
+      revalidatePath('/admin/organizations');
+      return organization;
+    } catch (error) {
+      if (isUniqueViolation(error, 'organizations_slug_unique')) {
+        throw new ActionError('conflict', { slug: 'taken' });
+      }
+      throw error;
+    }
   });
-
-  if (existing) {
-    throw new Error(`Organization with slug "${data.slug}" already exists`);
-  }
-
-  const [organization] = await db
-    .insert(organizationsTable)
-    .values({
-      id: crypto.randomUUID(),
-      ...data,
-      createdBy: user.id,
-      updatedBy: user.id,
-    })
-    .returning();
-
-  revalidatePath('/admin/organizations');
-  return organization;
 }
 
 export async function updateOrganization(
