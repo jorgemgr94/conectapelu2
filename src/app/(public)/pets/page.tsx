@@ -9,13 +9,19 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { getAvailableCities, getCountsBySpecies, getPets } from '@/app/actions/pets';
+import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
 import { Button } from '@/components/ui/button';
-import { getPetAge, type PetFilters, type PetSize, type PetSpecies } from '@/lib/pets';
+import { petLabels } from '@/lib/pet-labels';
+import type { PetFilters, PetSize } from '@/lib/pets';
+import { oneOf, pageParam, textParam } from '@/lib/search-params';
+import {
+  countPublicPetsBySpecies,
+  listPublicCities,
+  listPublicPets,
+} from '@/server/queries/public-pets';
 
 interface PetsPageProps {
   searchParams: Promise<{
@@ -29,29 +35,24 @@ interface PetsPageProps {
 
 export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
   const [common, t] = await Promise.all([getTranslations('Common'), getTranslations('Pets')]);
-  const params = await searchParams;
-
-  const filters: PetFilters = {};
-  if (params.type && ['dog', 'cat'].includes(params.type)) {
-    filters.species = params.type as PetSpecies;
-  }
-  if (params.size && ['small', 'medium', 'large', 'extra_large'].includes(params.size)) {
-    filters.size = params.size as PetSize;
-  }
-  if (params.city) {
-    filters.cityId = params.city;
-  }
-  if (params.search) {
-    filters.search = params.search;
-  }
-
-  const currentPage = Math.max(1, Number.parseInt(params.page || '1', 10));
-  const pageSize = 10;
+  const query = await searchParams;
+  const params = {
+    search: textParam(query.search),
+    type: oneOf(query.type, ['dog', 'cat']),
+    city: textParam(query.city),
+    size: oneOf(query.size, ['small', 'medium', 'large', 'extra_large']),
+  };
+  const filters: PetFilters = {
+    species: params.type,
+    size: params.size,
+    cityId: params.city,
+    search: params.search,
+  };
 
   const [petsResult, speciesCounts, availableCities] = await Promise.all([
-    getPets({ page: currentPage, limit: pageSize, filters }),
-    getCountsBySpecies(),
-    getAvailableCities(),
+    listPublicPets({ page: pageParam(query.page), limit: 10, filters }),
+    countPublicPetsBySpecies(),
+    listPublicCities(),
   ]);
 
   const { data: pets, pagination } = petsResult;
@@ -69,32 +70,7 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
     { label: common('pet.extraLarge'), value: 'extra_large' },
   ];
 
-  const formatAge = (birthDate: Date | string | null | undefined) => {
-    const age = getPetAge(birthDate);
-    if (!age) return common('pet.unknownAge');
-    return age.unit === 'month'
-      ? common('pet.month', { count: age.count })
-      : common('pet.year', { count: age.count });
-  };
-
-  const getSpeciesLabel = (species: string) =>
-    species === 'dog' ? common('pet.dog') : common('pet.cat');
-  const getSexLabel = (sex: string) =>
-    sex === 'male'
-      ? common('pet.male')
-      : sex === 'female'
-        ? common('pet.female')
-        : common('pet.unknownSex');
-  const getSizeLabel = (size: string) => {
-    const sizeKeys = {
-      small: 'pet.small',
-      medium: 'pet.medium',
-      large: 'pet.large',
-      extra_large: 'pet.extraLarge',
-    } as const;
-    return common(sizeKeys[size as keyof typeof sizeKeys] ?? 'pet.unknownAge');
-  };
-
+  const labels = petLabels(common);
   const buildUrl = (updates: Record<string, string | undefined>) => {
     const newParams = new URLSearchParams();
     if (params.search && !('search' in updates)) newParams.set('search', params.search);
@@ -258,12 +234,10 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
                     style={{ animationDelay: `${index * 30}ms` }}
                   >
                     <div className="relative aspect-square overflow-hidden">
-                      <Image
+                      <PetPhoto
                         src={pet.image}
                         alt={pet.name}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
-                        unoptimized
+                        className="transition-transform duration-500 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-linear-to-t from-dark-base/90 via-dark-base/20 to-transparent" />
                       <button
@@ -279,14 +253,14 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
                           ) : (
                             <Cat className="h-3 w-3" />
                           )}
-                          {getSpeciesLabel(pet.species)}
+                          {labels.species(pet.species)}
                         </span>
                       </div>
                       <div className="absolute bottom-2 left-2 right-2">
                         <h3 className="truncate text-lg font-bold text-white">{pet.name}</h3>
                         <div className="flex items-center gap-1 text-xs text-neutral-300">
                           <MapPin className="h-3 w-3" />
-                          {pet.cityName}
+                          {labels.city(pet.cityName)}
                         </div>
                       </div>
                     </div>
@@ -294,18 +268,18 @@ export default async function PublicPetsPage({ searchParams }: PetsPageProps) {
                     <div className="p-3">
                       <div className="mb-2 flex flex-wrap gap-1">
                         <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-400">
-                          {pet.breed}
+                          {labels.breed(pet.breed)}
                         </span>
                         <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-400">
-                          {formatAge(pet.birthDate)}
+                          {labels.age(pet.birthDate)}
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-500">
-                          {getSexLabel(pet.sex)}
+                          {labels.sex(pet.sex)}
                         </span>
                         <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-500">
-                          {getSizeLabel(pet.size)}
+                          {labels.size(pet.size)}
                         </span>
                       </div>
                       <div className="mt-3 flex items-center justify-between">

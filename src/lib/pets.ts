@@ -11,9 +11,7 @@ export interface PetFilters {
   species?: PetSpecies;
   sex?: PetSex;
   size?: PetSize;
-  status?: PetStatus;
   cityId?: string;
-  organizationId?: string;
   search?: string;
 }
 

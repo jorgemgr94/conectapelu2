@@ -61,7 +61,9 @@
       "extraLarge": "Extra large",
       "unknownAge": "Unknown age",
       "month": "{count, plural, one {# month} other {# months}}",
-      "year": "{count, plural, one {# year} other {# years}}"
+      "year": "{count, plural, one {# year} other {# years}}",
+      "unknownBreed": "Mixed or unknown breed",
+      "unknownCity": "Location to be confirmed"
     }
   },
   "Navigation": {
@@ -183,7 +185,6 @@
   },
   "PetDetail": {
     "back": "Back to pets",
-    "photoAlt": "{name} - photo {number}",
     "age": "Age",
     "size": "Size",
     "sex": "Sex",
@@ -492,6 +493,7 @@
     "invalid": "Check this value.",
     "invalid_slug": "Use lowercase letters, numbers, and hyphens between words.",
     "invalid_url": "Enter an address that starts with https://.",
-    "taken": "This value is already in use."
+    "taken": "This value is already in use.",
+    "invalid_date": "Enter a valid date that is not in the future."
   }
 }

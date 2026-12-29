@@ -2,21 +2,16 @@ import { ArrowRight, Building2, Cat, Dog, Heart, PawPrint, Users } from 'lucide-
 import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { getPetsCount, getRandomPets } from '@/app/actions/pets';
+import { PetPhoto } from '@/components/pets/pet-photo';
 import { PublicFooter, PublicHeader } from '@/components/public';
 import { Button } from '@/components/ui/button';
-import { getPetAge } from '@/lib/pets';
+import { petLabels } from '@/lib/pet-labels';
+import { countPublicPets, listFeaturedPets } from '@/server/queries/public-pets';
 
 export default async function HomePage() {
   const [common, t] = await Promise.all([getTranslations('Common'), getTranslations('Home')]);
-  const [featuredPets, totalCount] = await Promise.all([getRandomPets(6), getPetsCount()]);
-  const formatAge = (birthDate: Date | string | null | undefined) => {
-    const age = getPetAge(birthDate);
-    if (!age) return common('pet.unknownAge');
-    return age.unit === 'month'
-      ? common('pet.month', { count: age.count })
-      : common('pet.year', { count: age.count });
-  };
+  const [featuredPets, totalCount] = await Promise.all([listFeaturedPets(6), countPublicPets()]);
+  const labels = petLabels(common);
 
   return (
     <div className="min-h-screen bg-gradient-dark-page">
@@ -61,12 +56,10 @@ export default async function HomePage() {
                   className="group overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] transition-all hover:border-primary-highlight/30 hover:bg-white/[0.05]"
                 >
                   <div className="relative aspect-square overflow-hidden">
-                    <Image
+                    <PetPhoto
                       src={pet.image}
                       alt={pet.name}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
-                      unoptimized
+                      className="transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-dark-base/80 via-transparent to-transparent" />
                     <button
@@ -78,7 +71,7 @@ export default async function HomePage() {
                     <div className="absolute bottom-2 left-2 right-2">
                       <p className="font-semibold text-white">{pet.name}</p>
                       <p className="text-xs text-neutral-300">
-                        {pet.breed} · {formatAge(pet.birthDate)}
+                        {labels.breed(pet.breed)} · {labels.age(pet.birthDate)}
                       </p>
                     </div>
                   </div>
