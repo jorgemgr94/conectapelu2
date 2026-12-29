@@ -6,12 +6,19 @@ import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
 import { countUsers, getUser, listUsers } from '@/server/queries/users';
 import { createUser as createTestUser } from '@/test/factories';
 import { signInAs } from '@/test/session';
-import { createUser, updateUser } from './users';
+import { createUser, updateUser, updateUserAvatar } from './users';
 
 vi.mock('@/server/auth-admin', () => ({
   provisionAuthAccount: vi.fn(),
   deleteAuthAccount: vi.fn(),
+  getAdminClient: () => ({ storage: { from: () => storage } }),
 }));
+const storage = vi.hoisted(() => ({ upload: vi.fn(), remove: vi.fn() }));
+const avatarForm = (content: BlobPart = new Uint8Array([0xff, 0xd8, 0xff, 0xe0])) => {
+  const form = new FormData();
+  form.set('image', new File([content], 'photo.jpg', { type: 'image/jpeg' }));
+  return form;
+};
 const createAccount = vi.mocked(provisionAuthAccount);
 const deleteAccount = vi.mocked(deleteAuthAccount);
 
@@ -33,6 +40,8 @@ beforeEach(() => {
     created: true,
   }));
   deleteAccount.mockReset().mockResolvedValue();
+  storage.upload.mockReset().mockResolvedValue({ error: null });
+  storage.remove.mockReset().mockResolvedValue({ error: null });
 });
 
 describe.each([
@@ -49,7 +58,9 @@ describe.each([
     const target = await createTestUser();
     expect(await createUser(input)).toEqual({ ok: false, code });
     expect(await updateUser(target.id, { role: 'app_admin' })).toEqual({ ok: false, code });
+    expect(await updateUserAvatar(target.id, avatarForm())).toEqual({ ok: false, code });
     expect(createAccount).not.toHaveBeenCalled();
+    expect(storage.upload).not.toHaveBeenCalled();
     expect(await find(target.id)).toEqual(target);
   });
 
@@ -137,6 +148,7 @@ describe('as an administrator', () => {
     ['email', 'other@example.test'],
     ['createdAt', '2020-01-01'],
     ['emailVerified', true],
+    ['avatar', 'https://example.com/a.png'],
   ])('does not accept a change to %s', async (field, value) => {
     const target = await createTestUser();
     expect(await updateUser(target.id, { [field]: value })).toMatchObject({ code: 'invalid' });
@@ -164,6 +176,39 @@ describe('as an administrator', () => {
       ok: false,
       code: 'not_found',
     });
+  });
+
+  it('stores an avatar before removing the previous one', async () => {
+    const target = await createTestUser();
+    expect(await updateUserAvatar(target.id, avatarForm())).toMatchObject({ ok: true });
+    expect(storage.remove).not.toHaveBeenCalled();
+    const first = (await find(target.id))?.avatar;
+    expect(first).toContain(`/avatars/${target.id}/`);
+
+    await updateUserAvatar(target.id, avatarForm());
+    expect(storage.remove).toHaveBeenCalledWith([first?.split('/avatars/')[1]]);
+    expect((await find(target.id))?.avatar).not.toBe(first);
+  });
+
+  it('keeps the current avatar when the new one fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const target = await createTestUser({ avatar: 'https://example.com/current.png' });
+
+    expect(await updateUserAvatar(target.id, avatarForm('<svg></svg>'))).toMatchObject({
+      fieldErrors: { image: 'image_type' },
+    });
+    expect(
+      await updateUserAvatar(target.id, avatarForm(new Uint8Array(2 * 1024 * 1024 + 1))),
+    ).toMatchObject({ fieldErrors: { image: 'image_too_large' } });
+    expect(await updateUserAvatar(target.id, new FormData())).toMatchObject({
+      fieldErrors: { image: 'required' },
+    });
+    storage.upload.mockResolvedValueOnce({ error: new Error('unavailable') });
+    expect(await updateUserAvatar(target.id, avatarForm())).toMatchObject({ code: 'unexpected' });
+
+    expect(storage.remove).not.toHaveBeenCalled();
+    expect(await find(target.id)).toEqual(target);
+    log.mockRestore();
   });
 
   it('filters, limits and counts across every page', async () => {

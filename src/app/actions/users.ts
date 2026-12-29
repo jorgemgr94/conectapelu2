@@ -10,6 +10,7 @@ import { createUserSchema, updateUserSchema } from '@/lib/schemas/user';
 import { requireAppAdmin } from '@/server/access';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
 import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
+import { parseImage, replaceImage } from '@/server/images';
 
 export async function createUser(input: unknown): Promise<ActionResult<{ id: string }>> {
   return runAction(async () => {
@@ -78,6 +79,32 @@ export async function updateUser(id: unknown, input: unknown): Promise<ActionRes
       if (updated.length === 0) throw new ActionError('not_found');
     });
 
+    revalidatePath('/admin/users');
+    return undefined;
+  });
+}
+
+export async function updateUserAvatar(id: unknown, form: unknown): Promise<ActionResult> {
+  return runAction(async () => {
+    await requireAppAdmin();
+    const userId = parseInput(idSchema, id);
+    const image = await parseImage(form);
+
+    const user = await db.query.usersTable.findFirst({ where: eq(usersTable.id, userId) });
+    if (!user) throw new ActionError('not_found');
+
+    await replaceImage({
+      bucket: 'avatars',
+      ownerId: user.id,
+      image,
+      previousUrl: user.avatar,
+      save: async (avatar) => {
+        await db
+          .update(usersTable)
+          .set({ avatar, updatedAt: new Date().toISOString() })
+          .where(eq(usersTable.id, user.id));
+      },
+    });
     revalidatePath('/admin/users');
     return undefined;
   });

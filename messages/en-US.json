@@ -39,7 +39,6 @@
     "unknownError": "Something went wrong",
     "imageTooLarge": "The image cannot exceed 2 MB",
     "imageUploadError": "Error uploading the image",
-    "imageUploadErrorWithReason": "Error uploading the image: {reason}",
     "items": "items",
     "status": {
       "active": "Active",
@@ -314,7 +313,7 @@
   },
   "UserForm": {
     "avatar": "Profile picture",
-    "avatarHelp": "JPG, PNG, or GIF. Maximum 2 MB.",
+    "avatarHelp": "JPG, PNG, WebP, or GIF. 2 MB maximum.",
     "firstName": "First name",
     "firstNamePlaceholder": "John",
     "lastName": "Last name",
@@ -494,6 +493,8 @@
     "invalid_slug": "Use lowercase letters, numbers, and hyphens between words.",
     "invalid_url": "Enter an address that starts with https://.",
     "taken": "This value is already in use.",
-    "invalid_date": "Enter a valid date that is not in the future."
+    "invalid_date": "Enter a valid date that is not in the future.",
+    "image_too_large": "The image cannot exceed 2 MB.",
+    "image_type": "Use a JPG, PNG, WebP, or GIF image."
   }
 }

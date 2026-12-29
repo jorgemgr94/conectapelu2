@@ -39,7 +39,6 @@
     "unknownError": "Algo salió mal",
     "imageTooLarge": "La imagen no puede superar 2 MB",
     "imageUploadError": "Error al subir la imagen",
-    "imageUploadErrorWithReason": "Error al subir la imagen: {reason}",
     "items": "elementos",
     "status": {
       "active": "Activo",
@@ -314,7 +313,7 @@
   },
   "UserForm": {
     "avatar": "Foto de perfil",
-    "avatarHelp": "JPG, PNG o GIF. Máximo 2 MB.",
+    "avatarHelp": "JPG, PNG, WebP o GIF. Máximo 2 MB.",
     "firstName": "Nombre",
     "firstNamePlaceholder": "Juan",
     "lastName": "Apellido",
@@ -494,6 +493,8 @@
     "invalid_slug": "Usa minúsculas, números y guiones entre palabras.",
     "invalid_url": "Escribe una dirección que empiece con https://.",
     "taken": "Este valor ya está en uso.",
-    "invalid_date": "Escribe una fecha válida que no sea futura."
+    "invalid_date": "Escribe una fecha válida que no sea futura.",
+    "image_too_large": "La imagen no puede superar 2 MB.",
+    "image_type": "Usa una imagen JPG, PNG, WebP o GIF."
   }
 }
