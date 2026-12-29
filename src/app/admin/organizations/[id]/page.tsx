@@ -2,6 +2,7 @@ import { ArrowLeft, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { OrganizationStatusActions } from '@/components/organizations/status-actions';
 import { OrganizationStatusBadge } from '@/components/organizations/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -67,6 +68,13 @@ export default async function OrganizationDetailPage({
             <Button asChild variant="outline">
               <Link href={`/org/${organization.slug}/dashboard`}>{t('portal')}</Link>
             </Button>
+            <OrganizationStatusActions
+              organization={{
+                id: organization.id,
+                name: organization.name,
+                status: organization.status,
+              }}
+            />
           </div>
         </CardContent>
       </Card>

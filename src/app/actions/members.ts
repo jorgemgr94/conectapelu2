@@ -8,9 +8,8 @@ import type { ActionResult } from '@/lib/action-result';
 import { idSchema } from '@/lib/schemas/fields';
 import { addMemberSchema, memberRoleSchema } from '@/lib/schemas/member';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
+import type { Transaction } from '@/server/audit';
 import { requireOrganizationRole } from '@/server/organization-access';
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export async function addMember(slug: unknown, input: unknown): Promise<ActionResult> {
   return runAction(async () => {

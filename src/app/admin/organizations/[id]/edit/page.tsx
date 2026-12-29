@@ -27,7 +27,7 @@ export default async function EditOrganizationPage({
       {/* Page Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/admin/organizations">
+          <Link href={`/admin/organizations/${organization.id}`} aria-label={t('backToDetail')}>
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>

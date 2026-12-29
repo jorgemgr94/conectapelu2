@@ -17,3 +17,6 @@ export const optionalHttpsUrl = optionalText(2048).refine(
   (value) => value === null || isHttpsUrl(value),
   'invalid_url',
 );
+
+/** The version of a record a person started editing. */
+export const versionSchema = z.int().min(1);

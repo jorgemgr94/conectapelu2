@@ -281,7 +281,6 @@
     "logoUrl": "URL del logotipo",
     "logoUrlPlaceholder": "https://ejemplo.com/logo.png",
     "saving": "Guardando...",
-    "saveError": "No se pudo guardar la organización",
     "sort": "Ordenar por",
     "sortNewest": "Más recientes",
     "sortOldest": "Más antiguas",
@@ -295,7 +294,14 @@
     "noDescription": "Sin descripción",
     "portal": "Abrir portal",
     "openPortal": "Abrir el portal de {name}",
-    "editName": "Editar {name}"
+    "editName": "Editar {name}",
+    "approve": "Aprobar",
+    "reactivate": "Reactivar",
+    "suspend": "Suspender",
+    "suspendName": "¿Suspender {name}?",
+    "suspendHelp": "Su equipo perderá el acceso y sus peludos dejarán de verse en público. No se borra nada y puedes reactivarla después.",
+    "statusChanged": "Estado actualizado",
+    "backToDetail": "Volver a la organización"
   },
   "Users": {
     "title": "Usuarios",
@@ -510,5 +516,13 @@
     "invalid_date": "Escribe una fecha válida que no sea futura.",
     "image_too_large": "La imagen no puede superar 2 MB.",
     "image_type": "Usa una imagen JPG, PNG, WebP o GIF."
+  },
+  "ActionErrors": {
+    "unauthenticated": "Tu sesión terminó. Vuelve a iniciar sesión.",
+    "forbidden": "No tienes permiso para hacer este cambio.",
+    "invalid": "Revisa los datos marcados.",
+    "not_found": "Este registro ya no está disponible.",
+    "conflict": "Alguien más cambió este registro. Recarga la página para ver la versión actual.",
+    "unexpected": "No se pudo guardar. Inténtalo de nuevo."
   }
 }

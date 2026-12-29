@@ -25,5 +25,3 @@ export const petSchema = z.strictObject({
   cityId: optionalText(100),
   image: optionalHttpsUrl,
 });
-
-export const versionSchema = z.int().min(1);
