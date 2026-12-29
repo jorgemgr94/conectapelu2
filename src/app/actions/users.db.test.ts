@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
-import { usersTable } from '@/db/schema';
+import { auditEventsTable, usersTable } from '@/db/schema';
 import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
 import { countUsers, getUser, listUsers } from '@/server/queries/users';
 import { createUser as createTestUser } from '@/test/factories';
@@ -57,7 +57,7 @@ describe.each([
   it('refuses every mutation without side effects', async () => {
     const target = await createTestUser();
     expect(await createUser(input)).toEqual({ ok: false, code });
-    expect(await updateUser(target.id, { role: 'app_admin' })).toEqual({ ok: false, code });
+    expect(await updateUser(target.id, 1, { role: 'app_admin' })).toEqual({ ok: false, code });
     expect(await updateUserAvatar(target.id, avatarForm())).toEqual({ ok: false, code });
     expect(createAccount).not.toHaveBeenCalled();
     expect(storage.upload).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe('as an administrator', () => {
 
   describe('when the profile cannot be saved', () => {
     const failInsert = () =>
-      vi.spyOn(db, 'insert').mockImplementationOnce(() => {
+      vi.spyOn(db, 'transaction').mockImplementationOnce(() => {
         throw new Error('connection lost');
       });
     let log: ReturnType<typeof vi.spyOn>;
@@ -151,28 +151,58 @@ describe('as an administrator', () => {
     ['avatar', 'https://example.com/a.png'],
   ])('does not accept a change to %s', async (field, value) => {
     const target = await createTestUser();
-    expect(await updateUser(target.id, { [field]: value })).toMatchObject({ code: 'invalid' });
+    expect(await updateUser(target.id, 1, { [field]: value })).toMatchObject({ code: 'invalid' });
     expect(await find(target.id)).toEqual(target);
   });
 
   it('updates only the fields received', async () => {
     const target = await createTestUser({ phone: '555' });
-    expect(await updateUser(target.id, { firstName: 'Changed' })).toMatchObject({ ok: true });
+    expect(await updateUser(target.id, 1, { firstName: 'Changed' })).toMatchObject({ ok: true });
     expect(await find(target.id)).toMatchObject({ firstName: 'Changed', phone: '555' });
   });
 
   it('cannot deactivate itself or give up its role', async () => {
-    expect(await updateUser(admin.id, { status: 'inactive' })).toMatchObject({
+    expect(await updateUser(admin.id, 1, { status: 'inactive' })).toMatchObject({
       fieldErrors: { status: 'own_account' },
     });
-    expect(await updateUser(admin.id, { role: 'user' })).toMatchObject({
+    expect(await updateUser(admin.id, 1, { role: 'user' })).toMatchObject({
       fieldErrors: { role: 'own_account' },
     });
     expect(await find(admin.id)).toMatchObject({ status: 'active', role: 'app_admin' });
   });
 
+  it('reports an edit over an old version', async () => {
+    const target = await createTestUser();
+    await updateUser(target.id, 1, { firstName: 'First' });
+    expect(await updateUser(target.id, 1, { firstName: 'Second' })).toEqual({
+      ok: false,
+      code: 'conflict',
+    });
+    expect(await find(target.id)).toMatchObject({ firstName: 'First', version: 2 });
+  });
+
+  it('records role and status changes without personal data', async () => {
+    const target = await createTestUser();
+    await updateUser(target.id, 1, { firstName: 'Private', role: 'app_admin' });
+    await updateUser(target.id, 2, { role: 'app_admin', status: 'inactive' });
+
+    const events = await db.query.auditEventsTable.findMany({
+      where: eq(auditEventsTable.entityId, target.id),
+      orderBy: auditEventsTable.createdAt,
+    });
+    expect(events.map(({ actorId, action, change }) => ({ actorId, action, change }))).toEqual([
+      { actorId: admin.id, action: 'user.role_changed', change: { from: 'user', to: 'app_admin' } },
+      {
+        actorId: admin.id,
+        action: 'user.status_changed',
+        change: { from: 'active', to: 'inactive' },
+      },
+    ]);
+    expect(JSON.stringify(events)).not.toContain('Private');
+  });
+
   it('reports a person that does not exist', async () => {
-    expect(await updateUser('missing', { firstName: 'A' })).toEqual({
+    expect(await updateUser('missing', 1, { firstName: 'A' })).toEqual({
       ok: false,
       code: 'not_found',
     });
