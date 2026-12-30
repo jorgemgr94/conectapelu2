@@ -108,6 +108,9 @@ jobs:
       # The same command as on a computer. It writes .env for this Supabase, so this job sets no
       # variables: they would win over that file.
       - name: Start local Supabase with synthetic data
+        env:
+          # The default registry limits downloads from shared runners.
+          SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
         run: pnpm setup:local
 
       - name: Build
