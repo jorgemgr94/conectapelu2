@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from './button';
 
@@ -54,5 +55,15 @@ export function FilterBar({
         {t('applyFilters')}
       </Button>
     </form>
+  );
+}
+
+/** The way out when the filters leave nothing. */
+export function ClearFilters({ href }: { href: string }) {
+  const t = useTranslations('Common');
+  return (
+    <Button asChild variant="outline">
+      <Link href={href}>{t('clearFilters')}</Link>
+    </Button>
   );
 }

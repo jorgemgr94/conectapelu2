@@ -4,7 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { RequestStatusBadge } from '@/components/adoptions/request-status-badge';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { EmptyState } from '@/components/ui/empty-state';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { ClearFilters, FilterBar } from '@/components/ui/filter-bar';
 import { Pagination } from '@/components/ui/pagination';
 import { adoptionRequestStatuses } from '@/lib/adoption-requests';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';
@@ -67,10 +67,13 @@ export default async function OrgRequestsPage({
       />
 
       {requests.length === 0 ? (
-        <EmptyState
-          icon={<ClipboardList />}
-          title={t(search || status ? 'emptyFilter' : 'empty')}
-        />
+        <EmptyState icon={<ClipboardList />} title={t(search || status ? 'emptyFilter' : 'empty')}>
+          {search || status ? (
+            <ClearFilters href={`/org/${slug}/requests`} />
+          ) : (
+            <p className="max-w-md text-sm text-neutral-600">{t('emptyHelp')}</p>
+          )}
+        </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {requests.map((request) => (

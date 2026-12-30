@@ -44,7 +44,9 @@ export default async function OrgSponsorshipsPage({
       <NoChargeNotice>{t('orgNoCharge')}</NoChargeNotice>
 
       {sponsorships.length === 0 ? (
-        <EmptyState icon={<HandHeart />} title={t('orgEmpty')} />
+        <EmptyState icon={<HandHeart />} title={t('orgEmpty')}>
+          <p className="max-w-md text-sm text-neutral-600">{t('orgEmptyHelp')}</p>
+        </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {sponsorships.map((item) => (

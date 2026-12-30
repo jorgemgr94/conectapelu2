@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/ui/notice';
 import { StatCard } from '@/components/ui/stat-card';
 import { hasRole } from '@/lib/organization-roles';
 import { petLabels } from '@/lib/pet-labels';
@@ -33,6 +34,8 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         <h1 className="text-2xl font-bold text-neutral-900">{organization.name}</h1>
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
+
+      {organization.status === 'pending' && <Notice>{t('pending')}</Notice>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         <StatCard label={t('totalPets')} value={pets.all} icon={<PawPrint />} href={petsUrl} />
@@ -72,7 +75,9 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
           </Button>
         </div>
         {recent.data.length === 0 ? (
-          <p className="p-8 text-center text-sm text-neutral-600">{t('noPets')}</p>
+          <p className="p-8 text-center text-sm text-neutral-600">
+            {t(pets.archived > 0 ? 'allArchived' : 'noPets')}
+          </p>
         ) : (
           <ul className="divide-y divide-neutral-100">
             {recent.data.map((pet) => (

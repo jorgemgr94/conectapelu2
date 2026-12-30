@@ -40,7 +40,9 @@ export default async function NotificationsPage({
       </div>
 
       {notifications.length === 0 ? (
-        <EmptyState icon={<Bell />} title={t('empty')} />
+        <EmptyState icon={<Bell />} title={t('empty')}>
+          <p className="max-w-md text-sm text-neutral-600">{t('emptyHelp')}</p>
+        </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {notifications.map((item) => (
