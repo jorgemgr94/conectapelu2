@@ -49,7 +49,8 @@
       "unknownCity": "Location to be confirmed"
     },
     "pagination": "Pages",
-    "applyFilters": "Apply"
+    "applyFilters": "Apply",
+    "clearFilters": "Clear filters"
   },
   "Navigation": {
     "navigation": "Navigation",
@@ -303,7 +304,9 @@
     "hoursAgo": "{count, plural, one {# hour} other {# hours}} ago",
     "reserved": "Reserved",
     "noPets": "No pets registered yet.",
-    "newRequests": "New requests"
+    "newRequests": "New requests",
+    "pending": "Your organization is waiting for approval. Until then, the public cannot see its pets.",
+    "allArchived": "Every registered pet is archived."
   },
   "OrgMembers": {
     "title": "Members",
@@ -352,7 +355,11 @@
     "status": "Status",
     "createdAt": "Date created",
     "items": "pets",
-    "archived": "Archived"
+    "archived": "Archived",
+    "noneHelp": "When someone on the team registers one, it will appear here.",
+    "allArchived": "Every pet is archived",
+    "allArchivedHelp": "Their records are kept and an administrator can restore them.",
+    "viewArchived": "View archived pets"
   },
   "UserDashboard": {
     "greeting": "Hi, {name}! 👋",
@@ -578,7 +585,8 @@
       "rejected": "You will not be able to reopen it. If the pet was reserved for this person, it goes back up for adoption.",
       "completed": "The pet will be marked as adopted and the other requests will be closed."
     },
-    "searchLabel": "Search by person or pet"
+    "searchLabel": "Search by person or pet",
+    "emptyHelp": "They will arrive here when someone wants to adopt a pet that is up for adoption."
   },
   "SponsorshipStatus": {
     "active": "Active",
@@ -609,7 +617,8 @@
     "orgTitle": "Sponsorships",
     "orgSummary": "{count, plural, one {# active pledge} other {# active pledges}} for {amount} per month.",
     "orgNoCharge": "These are pledges, not payments. ConectaPelu2 does not charge or transfer money: arrange the contribution with each person.",
-    "orgEmpty": "There are no sponsorships yet"
+    "orgEmpty": "There are no sponsorships yet",
+    "orgEmptyHelp": "They will appear here when someone pledges to support one of your pets."
   },
   "Notifications": {
     "title": "Notices",
@@ -626,6 +635,12 @@
       "rejected": "Your request for {pet} did not continue",
       "withdrawn": "A request for {pet} was withdrawn",
       "completed": "You adopted {pet}!"
-    }
+    },
+    "emptyHelp": "You will see changes to adoption requests here."
+  },
+  "PetUnavailable": {
+    "title": "This pet is not available",
+    "description": "It may be reserved, already have a home, or no longer be listed, or the link may have changed.",
+    "explore": "Explore pets"
   }
 }

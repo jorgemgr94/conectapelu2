@@ -49,7 +49,8 @@
       "unknownCity": "Ubicación por confirmar"
     },
     "pagination": "Páginas",
-    "applyFilters": "Aplicar"
+    "applyFilters": "Aplicar",
+    "clearFilters": "Quitar filtros"
   },
   "Navigation": {
     "navigation": "Navegación",
@@ -303,7 +304,9 @@
     "hoursAgo": "hace {count, plural, one {# hora} other {# horas}}",
     "reserved": "Reservados",
     "noPets": "Aún no hay peludos registrados.",
-    "newRequests": "Solicitudes nuevas"
+    "newRequests": "Solicitudes nuevas",
+    "pending": "Tu organización está pendiente de aprobación. Mientras tanto, sus peludos no se ven en público.",
+    "allArchived": "Todos los peludos registrados están archivados."
   },
   "OrgMembers": {
     "title": "Miembros",
@@ -352,7 +355,11 @@
     "status": "Estado",
     "createdAt": "Fecha de registro",
     "items": "peludos",
-    "archived": "Archivados"
+    "archived": "Archivados",
+    "noneHelp": "Cuando alguien del equipo registre uno, aparecerá aquí.",
+    "allArchived": "Todos los peludos están archivados",
+    "allArchivedHelp": "Siguen guardados y un administrador puede restaurarlos.",
+    "viewArchived": "Ver archivados"
   },
   "UserDashboard": {
     "greeting": "¡Hola, {name}! 👋",
@@ -578,7 +585,8 @@
       "rejected": "No podrás reabrirla. Si el peludo estaba reservado para esta persona, volverá a estar en adopción.",
       "completed": "El peludo quedará como adoptado y se cerrarán las demás solicitudes."
     },
-    "searchLabel": "Buscar por persona o peludo"
+    "searchLabel": "Buscar por persona o peludo",
+    "emptyHelp": "Llegarán aquí cuando alguien quiera adoptar a un peludo que esté en adopción."
   },
   "SponsorshipStatus": {
     "active": "Activo",
@@ -609,7 +617,8 @@
     "orgTitle": "Apadrinamientos",
     "orgSummary": "{count, plural, one {# compromiso activo} other {# compromisos activos}} por {amount} al mes.",
     "orgNoCharge": "Son compromisos, no pagos. ConectaPelu2 no cobra ni transfiere dinero: acuerda el aporte con cada persona.",
-    "orgEmpty": "Aún no hay apadrinamientos"
+    "orgEmpty": "Aún no hay apadrinamientos",
+    "orgEmptyHelp": "Aparecerán aquí cuando alguien se comprometa a apoyar a uno de tus peludos."
   },
   "Notifications": {
     "title": "Avisos",
@@ -626,6 +635,12 @@
       "rejected": "Tu solicitud para {pet} no continuó",
       "withdrawn": "Retiraron una solicitud para {pet}",
       "completed": "¡Adoptaste a {pet}!"
-    }
+    },
+    "emptyHelp": "Aquí verás los cambios en las solicitudes de adopción."
+  },
+  "PetUnavailable": {
+    "title": "Este peludo no está disponible",
+    "description": "Puede que esté reservado, que ya tenga hogar, que ya no esté publicado o que el enlace haya cambiado.",
+    "explore": "Explorar peludos"
   }
 }
