@@ -46,7 +46,7 @@ function deadControls(file: string, code: string): string[] {
       const type = attribute(node, 'type');
       const deadButton =
         ['button', 'Button'].includes(name) &&
-        (!type || text(node, 'type') === 'button') &&
+        (!type || ['button', 'submit'].includes(text(node, 'type') ?? '')) &&
         !getsBehaviorFromParent(node);
       if (deadButton || (['a', 'Link'].includes(name) && text(node, 'href') === '#')) {
         const { line } = source.getLineAndCharacterOfPosition(node.getStart());
@@ -63,6 +63,7 @@ it.each([
   '<Button>Filter</Button>',
   '<Button type="button">Save</Button>',
   '<form><Button type="button">Add</Button></form>',
+  '<Button type="submit">Save</Button>',
   '<Card><button className="absolute"><Heart /></button></Card>',
   '<Link href="#">More</Link>',
   '<a href={`#`}>More</a>',
@@ -72,6 +73,8 @@ it.each([
 
 it.each([
   '<form><Button>Send</Button></form>',
+  '<form><Button type="submit">Send</Button></form>',
+  '<Button type="submit" form="pet">Send</Button>',
   '<Button type={type}>Send</Button>',
   '<Button onClick={open}>Open</Button>',
   '<Button disabled>Soon</Button>',
