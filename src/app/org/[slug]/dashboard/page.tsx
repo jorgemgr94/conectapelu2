@@ -74,9 +74,9 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         {recent.data.length === 0 ? (
           <p className="p-8 text-center text-sm text-neutral-600">{t('noPets')}</p>
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="grid gap-3 p-3 sm:grid-cols-2 sm:gap-4 sm:p-4 2xl:grid-cols-3">
             {recent.data.map((pet) => (
-              <li key={pet.id} className="flex items-center gap-4 p-4">
+              <li key={pet.id} className="flex min-w-0 items-center gap-3 rounded-xl border p-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
                   <PetPhoto src={pet.image} alt="" />
                 </div>
@@ -87,7 +87,7 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
                   >
                     {pet.name}
                   </Link>
-                  <p className="truncate text-sm text-neutral-600">
+                  <p className="line-clamp-2 text-sm text-neutral-600">
                     {labels.species(pet.species)} · {labels.breed(pet.breed)}
                   </p>
                 </div>

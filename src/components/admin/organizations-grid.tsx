@@ -25,12 +25,12 @@ export function OrganizationsGrid({
 
   return (
     <div className="space-y-6">
-      <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {organizations.map((org) => (
-          <li key={org.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
-            <div className="min-w-0 flex-1 basis-64">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="min-w-0 truncate font-semibold text-neutral-900">
+          <li key={org.id} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-white p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="truncate font-semibold text-neutral-900">
                   <Link
                     href={`/admin/organizations/${org.id}`}
                     className="hover:text-primary hover:underline"
@@ -38,42 +38,46 @@ export function OrganizationsGrid({
                     {org.name}
                   </Link>
                 </h2>
-                <OrganizationStatusBadge status={org.status} />
+                <p className="line-clamp-2 text-sm text-neutral-600">
+                  {org.description ?? org.slug}
+                </p>
+                <p className="text-sm text-neutral-600">
+                  {t('createdOn', {
+                    date: format.dateTime(new Date(org.createdAt), { dateStyle: 'medium' }),
+                  })}
+                </p>
               </div>
-              <p className="truncate text-sm text-neutral-600">{org.description ?? org.slug}</p>
-              <p className="text-sm text-neutral-600">
-                {t('createdOn', {
-                  date: format.dateTime(new Date(org.createdAt), { dateStyle: 'medium' }),
-                })}
-              </p>
+              <OrganizationStatusBadge status={org.status} />
             </div>
-            <dl className="flex gap-6 text-sm">
-              <div>
-                <dt className="text-neutral-600">{t('members')}</dt>
-                <dd className="font-semibold tabular-nums text-neutral-900">{org.members}</dd>
+            <div className="mt-auto flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
+              <dl className="flex gap-6 text-sm">
+                <div>
+                  <dt className="text-neutral-600">{t('members')}</dt>
+                  <dd className="font-semibold tabular-nums text-neutral-900">{org.members}</dd>
+                </div>
+                <div>
+                  <dt className="text-neutral-600">{t('pets')}</dt>
+                  <dd className="font-semibold tabular-nums text-neutral-900">{org.pets}</dd>
+                </div>
+              </dl>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="icon" asChild>
+                  <Link
+                    href={`/org/${org.slug}/dashboard`}
+                    aria-label={t('openPortal', { name: org.name })}
+                  >
+                    <ExternalLink />
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="icon" asChild>
+                  <Link
+                    href={`/admin/organizations/${org.id}/edit`}
+                    aria-label={t('editName', { name: org.name })}
+                  >
+                    <Pencil />
+                  </Link>
+                </Button>
               </div>
-              <div>
-                <dt className="text-neutral-600">{t('pets')}</dt>
-                <dd className="font-semibold tabular-nums text-neutral-900">{org.pets}</dd>
-              </div>
-            </dl>
-            <div className="flex gap-1">
-              <Button variant="ghost" size="icon" asChild>
-                <Link
-                  href={`/org/${org.slug}/dashboard`}
-                  aria-label={t('openPortal', { name: org.name })}
-                >
-                  <ExternalLink />
-                </Link>
-              </Button>
-              <Button variant="ghost" size="icon" asChild>
-                <Link
-                  href={`/admin/organizations/${org.id}/edit`}
-                  aria-label={t('editName', { name: org.name })}
-                >
-                  <Pencil />
-                </Link>
-              </Button>
             </div>
           </li>
         ))}
