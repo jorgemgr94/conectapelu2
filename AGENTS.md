@@ -73,9 +73,11 @@ Run `pnpm db:migrate` against a disposable database when a migration changes. Ne
 - When changing an existing screen, keep the layout people already know: how it presents its records
   (cards, rows, columns), the facts shown for each one and its actions. This also applies to changes of
   style, data or code.
-- Remove only what is false or does nothing, and say so. Another presentation, including a denser one,
-  is a design decision: leave the screen as it is and propose the alternative with images in the pull
-  request.
+- Remove only what is false or does nothing, and say so. Another presentation is a design decision, and a
+  general direction such as "higher information density" does not settle it. Unless the task asks for
+  that presentation, leave the screen as it is and propose the alternative with images in the pull request.
+- Before writing, list the presentation, facts and actions of each screen. Compare the result with that
+  list and include every difference in the pull request.
 
 ## Pull requests
 

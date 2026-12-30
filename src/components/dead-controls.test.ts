@@ -8,32 +8,47 @@ const isTag = (node: ts.Node): node is Tag =>
   ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node);
 
 const attribute = (tag: Tag, name: string) =>
-  tag.attributes.properties.find((item) => item.name?.getText() === name)?.getText();
+  tag.attributes.properties.find(
+    (item): item is ts.JsxAttribute => ts.isJsxAttribute(item) && item.name.getText() === name,
+  );
 
-/** `<Trigger asChild><Button /></Trigger>` gives the button its behavior. */
-function getsBehaviorFromParent(tag: Tag) {
-  const element = ts.isJsxOpeningElement(tag) ? tag.parent : tag;
-  let parent = element.parent;
-  while (ts.isJsxExpression(parent) || ts.isParenthesizedExpression(parent)) parent = parent.parent;
-  return ts.isJsxElement(parent) && attribute(parent.openingElement, 'asChild') !== undefined;
+/** The text of `name="text"`, `name={"text"}` or `` name={`text`} ``. */
+function text(tag: Tag, name: string) {
+  const value = attribute(tag, name)?.initializer;
+  const literal = value && ts.isJsxExpression(value) ? value.expression : value;
+  return literal && ts.isStringLiteralLike(literal) ? literal.text : undefined;
 }
 
-/** Buttons and links that a person can press and that do nothing. */
+/** A form, a trigger with `asChild`, or a component that receives the button may give it behavior. */
+function getsBehaviorFromParent(tag: Tag) {
+  for (let node: ts.Node = tag.parent; node; node = node.parent) {
+    if (ts.isJsxAttribute(node)) return true;
+    if (!ts.isJsxElement(node) || node.openingElement === tag) continue;
+    const { openingElement } = node;
+    if (attribute(openingElement, 'asChild')) return true;
+    if (openingElement.tagName.getText() === 'form' && text(tag, 'type') !== 'button') return true;
+  }
+  return false;
+}
+
+const isHandler = (item: ts.JsxAttributeLike) =>
+  // Spread props may bring a handler.
+  ts.isJsxSpreadAttribute(item) ||
+  /^(on[A-Z]|asChild$|disabled$|form|popoverTarget|command)/.test(item.name.getText());
+
+/** Buttons and links that a person can press and that do nothing. When in doubt, it accepts them. */
 function deadControls(file: string, code: string): string[] {
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const found: string[] = [];
   const visit = (node: ts.Node) => {
-    if (isTag(node)) {
+    if (isTag(node) && !node.attributes.properties.some(isHandler)) {
       const name = node.tagName.getText();
-      const spread = node.attributes.properties.some(ts.isJsxSpreadAttribute);
+      const type = attribute(node, 'type');
       const deadButton =
         ['button', 'Button'].includes(name) &&
-        !spread &&
-        !['onClick', 'formAction', 'asChild'].some((key) => attribute(node, key)) &&
-        attribute(node, 'type') !== 'type="submit"' &&
+        (!type || text(node, 'type') === 'button') &&
         !getsBehaviorFromParent(node);
-      const deadLink = ['a', 'Link'].includes(name) && attribute(node, 'href') === 'href="#"';
-      if (deadButton || deadLink) {
+      if (deadButton || (['a', 'Link'].includes(name) && text(node, 'href') === '#')) {
         const { line } = source.getLineAndCharacterOfPosition(node.getStart());
         found.push(`${file}:${line + 1} <${name}>`);
       }
@@ -44,18 +59,29 @@ function deadControls(file: string, code: string): string[] {
   return found;
 }
 
-it('recognizes a control that does nothing', () => {
-  const check = (jsx: string) => deadControls('example.tsx', `const view = ${jsx};`);
-  expect(check('<div><Button>Filter</Button><Link href="#">More</Link></div>')).toHaveLength(2);
-  expect(check('<Button type="button">Save</Button>')).toHaveLength(1);
-  expect(
-    check(`<form>
-      <Button type="submit">Send</Button>
-      <Button onClick={open}>Open</Button>
-      <Button asChild><Link href="/pets">Pets</Link></Button>
-      <DialogTrigger asChild><Button>Remove</Button></DialogTrigger>
-    </form>`),
-  ).toEqual([]);
+it.each([
+  '<Button>Filter</Button>',
+  '<Button type="button">Save</Button>',
+  '<form><Button type="button">Add</Button></form>',
+  '<Card><button className="absolute"><Heart /></button></Card>',
+  '<Link href="#">More</Link>',
+  '<a href={`#`}>More</a>',
+])('reports %s', (jsx) => {
+  expect(deadControls('example.tsx', `const view = ${jsx};`)).toHaveLength(1);
+});
+
+it.each([
+  '<form><Button>Send</Button></form>',
+  '<Button type={type}>Send</Button>',
+  '<Button onClick={open}>Open</Button>',
+  '<Button disabled>Soon</Button>',
+  '<Button {...props} />',
+  '<Button asChild><Link href="/pets">Pets</Link></Button>',
+  '<DialogTrigger asChild>{editing ? <Button>Edit</Button> : <Button>Add</Button>}</DialogTrigger>',
+  '<Dialog trigger={<Button>Open</Button>} />',
+  '<a href="#pets">Pets</a>',
+])('accepts %s', (jsx) => {
+  expect(deadControls('example.tsx', `const view = ${jsx};`)).toEqual([]);
 });
 
 it('every button and link does something', () => {
