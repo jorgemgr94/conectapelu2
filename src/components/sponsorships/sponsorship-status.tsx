@@ -1,5 +1,5 @@
-import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Notice } from '@/components/ui/notice';
 import type { sponsorshipStatusEnum } from '@/db/schema';
 
 type SponsorshipStatus = (typeof sponsorshipStatusEnum.enumValues)[number];
@@ -23,10 +23,5 @@ export function SponsorshipStatusBadge({ status }: { status: SponsorshipStatus }
 
 /** Must appear wherever an amount does: nobody should think they paid or received money. */
 export function NoChargeNotice({ children }: { children: string }) {
-  return (
-    <p className="flex gap-3 rounded-2xl bg-info-light p-4 text-sm text-neutral-800">
-      <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
-      {children}
-    </p>
-  );
+  return <Notice>{children}</Notice>;
 }

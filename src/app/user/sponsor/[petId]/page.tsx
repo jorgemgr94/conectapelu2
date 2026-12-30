@@ -1,6 +1,6 @@
 import { HandHeart } from 'lucide-react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { SponsorshipForm } from '@/components/sponsorships/sponsorship-form';
 import { NoChargeNotice } from '@/components/sponsorships/sponsorship-status';
@@ -19,7 +19,10 @@ export default async function SponsorPage({ params }: { params: Promise<{ petId:
     getPublicPet(petId),
     isSponsoring(petId),
   ]);
-  if (!pet) notFound();
+  if (!pet) {
+    if (sponsoring) redirect('/user/sponsorships');
+    notFound();
+  }
 
   return (
     <div className="max-w-2xl space-y-6">

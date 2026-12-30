@@ -2,9 +2,10 @@ import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { RequestStatusBadge } from '@/components/adoptions/request-status-badge';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { EmptyState } from '@/components/ui/empty-state';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { ClearFilters, FilterBar } from '@/components/ui/filter-bar';
 import { Pagination } from '@/components/ui/pagination';
 import { adoptionRequestStatuses } from '@/lib/adoption-requests';
 import { oneOf, pageParam, textParam } from '@/lib/search-params';
@@ -22,7 +23,7 @@ export default async function OrgRequestsPage({
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
   const { slug } = await params;
-  await requireOrganizationPage(slug, 'reviewer');
+  const { organization } = await requireOrganizationPage(slug, 'reviewer');
   const query = await searchParams;
   const search = textParam(query.search);
   const status = oneOf(query.status, [...adoptionRequestStatuses]);
@@ -46,6 +47,8 @@ export default async function OrgRequestsPage({
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
 
+      <PendingNotice status={organization.status} />
+
       <FilterBar
         search={search}
         searchLabel={t('searchLabel')}
@@ -67,10 +70,13 @@ export default async function OrgRequestsPage({
       />
 
       {requests.length === 0 ? (
-        <EmptyState
-          icon={<ClipboardList />}
-          title={t(search || status ? 'emptyFilter' : 'empty')}
-        />
+        <EmptyState icon={<ClipboardList />} title={t(search || status ? 'emptyFilter' : 'empty')}>
+          {search || status ? (
+            <ClearFilters href={`/org/${slug}/requests`} />
+          ) : (
+            <p className="max-w-md text-sm text-neutral-600">{t('emptyHelp')}</p>
+          )}
+        </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {requests.map((request) => (

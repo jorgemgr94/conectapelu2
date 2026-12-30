@@ -1,6 +1,6 @@
 import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { AdoptionRequestForm } from '@/components/adoptions/adoption-request-form';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,11 @@ export default async function AdoptPage({ params }: { params: Promise<{ petId: s
     getPublicPet(petId),
     hasOpenRequest(petId),
   ]);
-  if (!pet) notFound();
+  if (!pet) {
+    // An approved request reserves the pet, so its own applicant could not open this page.
+    if (alreadyRequested) redirect('/user/requests');
+    notFound();
+  }
 
   return (
     <div className="max-w-2xl space-y-6">

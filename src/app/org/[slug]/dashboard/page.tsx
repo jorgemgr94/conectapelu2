@@ -1,6 +1,7 @@
 import { CalendarCheck, ClipboardList, Heart, PawPrint, Users } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,8 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         <h1 className="text-2xl font-bold text-neutral-900">{organization.name}</h1>
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
+
+      <PendingNotice status={organization.status} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         <StatCard label={t('totalPets')} value={pets.all} icon={<PawPrint />} href={petsUrl} />
@@ -72,22 +75,24 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
           </Button>
         </div>
         {recent.data.length === 0 ? (
-          <p className="p-8 text-center text-sm text-neutral-600">{t('noPets')}</p>
+          <p className="p-8 text-center text-sm text-neutral-600">
+            {t(pets.archived > 0 ? 'allArchived' : 'noPets')}
+          </p>
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="grid gap-3 p-3 sm:gap-4 sm:p-4 md:grid-cols-2 2xl:grid-cols-3">
             {recent.data.map((pet) => (
-              <li key={pet.id} className="flex items-center gap-4 p-4">
+              <li key={pet.id} className="flex min-w-0 items-center gap-3 rounded-xl border p-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
                   <PetPhoto src={pet.image} alt="" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`${petsUrl}/${pet.id}`}
-                    className="block truncate font-semibold text-neutral-900 hover:underline"
+                    className="line-clamp-2 break-words font-semibold text-neutral-900 hover:underline"
                   >
                     {pet.name}
                   </Link>
-                  <p className="truncate text-sm text-neutral-600">
+                  <p className="line-clamp-2 text-sm text-neutral-600">
                     {labels.species(pet.species)} · {labels.breed(pet.breed)}
                   </p>
                 </div>
