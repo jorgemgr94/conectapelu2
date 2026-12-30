@@ -15,6 +15,7 @@ import {
   createPet,
   createUser,
 } from '@/test/factories';
+import { waitForBlockedQuery } from '@/test/locks';
 import { signInAs } from '@/test/session';
 import { reviewAdoptionRequest, submitAdoptionRequest } from './adoption-requests';
 import { changePetStatus, setPetArchived } from './pets';
@@ -137,6 +138,22 @@ describe('review', () => {
     expect(results.find((result) => !result.ok)).toMatchObject({ code: 'conflict' });
     expect((await statuses(first, second)).sort()).toEqual(['approved', 'submitted']);
     expect(await petStatus()).toBe('reserved');
+  });
+
+  it('refuses an approval that was waiting while the person withdrew', async () => {
+    const item = await request();
+    let approval: ReturnType<typeof review> | undefined;
+    await db.transaction(async (tx) => {
+      await tx.select().from(petsTable).where(eq(petsTable.id, pet.id)).for('update');
+      approval = review(item, 'approved');
+      await waitForBlockedQuery();
+      await tx
+        .update(adoptionRequestsTable)
+        .set({ status: 'withdrawn' })
+        .where(eq(adoptionRequestsTable.id, item.id));
+    });
+    expect(await approval).toMatchObject({ code: 'conflict' });
+    expect([await petStatus(), ...(await statuses(item))]).toEqual(['active', 'withdrawn']);
   });
 
   it('puts the pet back up for adoption when an approval is reversed', async () => {

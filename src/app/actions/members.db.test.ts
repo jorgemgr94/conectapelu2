@@ -47,6 +47,19 @@ describe('access', () => {
   });
 });
 
+it('lists only the people of the organization', async () => {
+  await createTestMember(await createOrganization(), 'member');
+  const { user } = await createTestMember(organization, 'member');
+  signInAs(user);
+
+  const { members, counts } = await listMembers(organization.slug);
+  expect(members.map(({ userId }) => userId)).toEqual([user.id]);
+  expect(counts).toMatchObject({ all: 1, member: 1 });
+  // The search has several alternatives, and none may reach another organization.
+  const found = await listMembers(organization.slug, { search: '@example.test' });
+  expect(found.members.map(({ userId }) => userId)).toEqual([user.id]);
+});
+
 describe('as an organization administrator', () => {
   let admin: Awaited<ReturnType<typeof createTestMember>>;
   beforeEach(async () => {

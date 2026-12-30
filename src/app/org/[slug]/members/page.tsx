@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { AddMemberForm, MemberControls } from '@/components/org/member-controls';
 import { Avatar } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { ClearFilters, FilterBar } from '@/components/ui/filter-bar';
 import { hasRole, organizationRoles } from '@/lib/organization-roles';
 import { oneOf, textParam } from '@/lib/search-params';
 import { getUserDisplayName } from '@/lib/utils';
@@ -61,30 +61,42 @@ export default async function MembersPage({
       />
 
       {members.length === 0 ? (
-        <EmptyState icon={<Users />} title={t(search || role ? 'empty' : 'none')} />
+        <EmptyState icon={<Users />} title={t(search || role ? 'empty' : 'none')}>
+          {(search || role) && <ClearFilters href={`/org/${slug}/members`} />}
+        </EmptyState>
       ) : (
-        <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {members.map((member) => {
             const name = getUserDisplayName(member.user);
             return (
-              <li key={member.id} className="flex flex-wrap items-center gap-4 p-4">
-                <Avatar user={member.user} />
-                <div className="min-w-0 flex-1 basis-48">
-                  <h2 className="truncate font-semibold text-neutral-900">{name}</h2>
-                  <p className="truncate text-sm text-neutral-600">{member.user.email}</p>
-                  <p className="text-sm text-neutral-600">
-                    {t('joinedOn', {
-                      date: format.dateTime(new Date(member.createdAt), { dateStyle: 'medium' }),
-                    })}
-                  </p>
+              <li
+                key={member.id}
+                className="flex min-w-0 flex-col gap-3 rounded-xl border bg-white p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <Avatar user={member.user} />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-semibold text-neutral-900">{name}</h2>
+                    <p className="truncate text-sm text-neutral-600">{member.user.email}</p>
+                    <p className="text-sm text-neutral-600">
+                      {t('joinedOn', {
+                        date: format.dateTime(new Date(member.createdAt), { dateStyle: 'medium' }),
+                      })}
+                    </p>
+                  </div>
                 </div>
-                {canManage ? (
-                  <MemberControls slug={slug} member={{ id: member.id, name, role: member.role }} />
-                ) : (
-                  <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800">
-                    {t(roleLabels[member.role])}
-                  </span>
-                )}
+                <div className="mt-auto border-t border-neutral-100 pt-3">
+                  {canManage ? (
+                    <MemberControls
+                      slug={slug}
+                      member={{ id: member.id, name, role: member.role }}
+                    />
+                  ) : (
+                    <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800">
+                      {t(roleLabels[member.role])}
+                    </span>
+                  )}
+                </div>
               </li>
             );
           })}

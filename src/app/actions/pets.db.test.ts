@@ -167,7 +167,10 @@ describe('as a reviewer', () => {
   });
 
   it('filters and counts only its own pets', async () => {
-    await createTestPet(await createOrganization());
+    const other = await createOrganization();
+    await createTestPet(other, { name: 'Ajeno' });
+    await createTestPet(other, { name: 'Ajeno', status: 'reserved' });
+    await createTestPet(other, { name: 'Ajeno', archivedAt: new Date().toISOString() });
     await createTestPet(organization, { name: 'Uno' });
     await createTestPet(organization, { name: 'Dos', status: 'reserved' });
     await createTestPet(organization, { archivedAt: new Date().toISOString() });
@@ -177,6 +180,12 @@ describe('as a reviewer', () => {
       archived: 1,
       byStatus: { active: 1, reserved: 1 },
     });
+    const names = async (search?: string) =>
+      (await listOrganizationPets(organization.slug, { filters: { search } })).data.map(
+        (pet) => pet.name,
+      );
+    expect((await names()).sort()).toEqual(['Dos', 'Uno']);
+    expect(await names('Ajeno')).toEqual([]);
     const reserved = await listOrganizationPets(organization.slug, {
       filters: { status: 'reserved' },
     });

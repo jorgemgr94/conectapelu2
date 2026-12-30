@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusActions } from '@/components/pets/pet-status-actions';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
@@ -19,7 +20,7 @@ export default async function OrgPetPage({
   params: Promise<{ slug: string; id: string }>;
 }) {
   const { slug, id } = await params;
-  const { actor, role } = await requireOrganizationPage(slug);
+  const { actor, organization, role } = await requireOrganizationPage(slug);
   const [common, t, format, pet] = await Promise.all([
     getTranslations('Common'),
     getTranslations('PetForm'),
@@ -54,6 +55,8 @@ export default async function OrgPetPage({
           </Button>
         )}
       </PageHeader>
+
+      <PendingNotice status={organization.status} />
 
       {hasRole(role, 'reviewer') && (
         <PetStatusActions
