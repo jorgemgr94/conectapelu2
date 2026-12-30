@@ -63,7 +63,7 @@ export default async function MembersPage({
       {members.length === 0 ? (
         <EmptyState icon={<Users />} title={t(search || role ? 'empty' : 'none')} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {members.map((member) => {
             const name = getUserDisplayName(member.user);
             return (
@@ -82,20 +82,19 @@ export default async function MembersPage({
                       })}
                     </p>
                   </div>
-                  {!canManage && (
+                </div>
+                <div className="mt-auto border-t border-neutral-100 pt-3">
+                  {canManage ? (
+                    <MemberControls
+                      slug={slug}
+                      member={{ id: member.id, name, role: member.role }}
+                    />
+                  ) : (
                     <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800">
                       {t(roleLabels[member.role])}
                     </span>
                   )}
                 </div>
-                {canManage && (
-                  <div className="mt-auto border-t border-neutral-100 pt-3">
-                    <MemberControls
-                      slug={slug}
-                      member={{ id: member.id, name, role: member.role }}
-                    />
-                  </div>
-                )}
               </li>
             );
           })}

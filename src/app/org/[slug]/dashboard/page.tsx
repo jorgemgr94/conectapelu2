@@ -74,7 +74,7 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         {recent.data.length === 0 ? (
           <p className="p-8 text-center text-sm text-neutral-600">{t('noPets')}</p>
         ) : (
-          <ul className="grid gap-3 p-3 sm:grid-cols-2 sm:gap-4 sm:p-4 2xl:grid-cols-3">
+          <ul className="grid gap-3 p-3 sm:gap-4 sm:p-4 md:grid-cols-2 2xl:grid-cols-3">
             {recent.data.map((pet) => (
               <li key={pet.id} className="flex min-w-0 items-center gap-3 rounded-xl border p-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">

@@ -25,12 +25,12 @@ export function OrganizationsGrid({
 
   return (
     <div className="space-y-6">
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {organizations.map((org) => (
           <li key={org.id} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-white p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="truncate font-semibold text-neutral-900">
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="min-w-0 truncate font-semibold text-neutral-900">
                   <Link
                     href={`/admin/organizations/${org.id}`}
                     className="hover:text-primary hover:underline"
@@ -38,16 +38,14 @@ export function OrganizationsGrid({
                     {org.name}
                   </Link>
                 </h2>
-                <p className="line-clamp-2 text-sm text-neutral-600">
-                  {org.description ?? org.slug}
-                </p>
-                <p className="text-sm text-neutral-600">
-                  {t('createdOn', {
-                    date: format.dateTime(new Date(org.createdAt), { dateStyle: 'medium' }),
-                  })}
-                </p>
+                <OrganizationStatusBadge status={org.status} />
               </div>
-              <OrganizationStatusBadge status={org.status} />
+              <p className="line-clamp-2 text-sm text-neutral-600">{org.description ?? org.slug}</p>
+              <p className="text-sm text-neutral-600">
+                {t('createdOn', {
+                  date: format.dateTime(new Date(org.createdAt), { dateStyle: 'medium' }),
+                })}
+              </p>
             </div>
             <div className="mt-auto flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
               <dl className="flex gap-6 text-sm">
