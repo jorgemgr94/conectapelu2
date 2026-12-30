@@ -4,10 +4,16 @@ import { and, eq, type SQL } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { db } from '@/db';
-import { type Organization, organizationMembersTable, organizationsTable } from '@/db/schema';
+import {
+  type Organization,
+  organizationMembersTable,
+  organizationsTable,
+  usersTable,
+} from '@/db/schema';
 import { hasRole, type OrganizationRole } from '@/lib/organization-roles';
 import { type Actor, requireActor } from './access';
 import { ActionError } from './action';
+import type { Transaction } from './audit';
 import { requirePageActor } from './page-access';
 
 export interface OrganizationAccess {
@@ -59,6 +65,43 @@ export async function requireOrganizationRoleById(id: string, minimum: Organizat
     await findAccess(await requireActor(), eq(organizationsTable.id, id)),
     minimum,
   );
+}
+
+/**
+ * Repeats the access check inside a transaction and holds the answer until the end, because someone
+ * can lose access after `requireOrganizationRole` and before the change. Call it before locking a pet
+ * or a request, so every change takes its locks in the same order.
+ */
+export async function holdOrganizationRole(
+  tx: Transaction,
+  { actor, organization }: Pick<OrganizationAccess, 'actor' | 'organization'>,
+  minimum: OrganizationRole,
+) {
+  const [current] = await tx
+    .select({ status: organizationsTable.status })
+    .from(organizationsTable)
+    .where(eq(organizationsTable.id, organization.id))
+    .for('share');
+  const [user] = await tx
+    .select({ role: usersTable.role, status: usersTable.status })
+    .from(usersTable)
+    .where(eq(usersTable.id, actor.id))
+    .for('share');
+  // The change goes on with the `actor` read at the start, so its platform role must still be true.
+  if (user?.status !== 'active' || user.role !== actor.role) throw new ActionError('forbidden');
+  if (user.role === 'app_admin') return;
+  if (current?.status === 'suspended') throw new ActionError('forbidden');
+  const [member] = await tx
+    .select({ role: organizationMembersTable.role })
+    .from(organizationMembersTable)
+    .where(
+      and(
+        eq(organizationMembersTable.organizationId, organization.id),
+        eq(organizationMembersTable.userId, actor.id),
+      ),
+    )
+    .for('share');
+  if (!member || !hasRole(member.role, minimum)) throw new ActionError('forbidden');
 }
 
 /** Page guard: call it on the first line of every page under `/org/[slug]`. */

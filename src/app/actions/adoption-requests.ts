@@ -19,7 +19,7 @@ import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/
 import { lockRequest, moveRequest } from '@/server/adoption-requests';
 import { recordAudit } from '@/server/audit';
 import { notifyRequestChange } from '@/server/notifications';
-import { requireOrganizationRole } from '@/server/organization-access';
+import { holdOrganizationRole, requireOrganizationRole } from '@/server/organization-access';
 import { movePet } from '@/server/pet-status';
 import { isPublic } from '@/server/queries/public-pets';
 
@@ -116,6 +116,7 @@ export async function reviewAdoptionRequest(
     const to = parseInput(z.enum(adoptionRequestStatuses), status);
 
     await db.transaction(async (tx) => {
+      await holdOrganizationRole(tx, { actor, organization }, 'reviewer');
       const { pet, request } = await lockRequest(
         tx,
         and(
