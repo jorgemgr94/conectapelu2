@@ -484,10 +484,17 @@
     "save": "Guardar en favoritos",
     "remove": "Quitar de favoritos",
     "title": "Tus favoritos",
-    "subtitle": "Peludos que guardaste y siguen en adopción.",
+    "subtitle": "Peludos que guardaste y cómo va su adopción.",
     "empty": "Aún no tienes favoritos",
+    "emptyHelp": "Toca «Guardar en favoritos» en la página de un peludo y lo encontrarás aquí.",
     "explore": "Explorar peludos",
     "items": "favoritos"
+  },
+  "FavoriteStatus": {
+    "available": "En adopción",
+    "in_process": "En proceso de adopción",
+    "adopted": "Ya tiene hogar",
+    "unavailable": "No disponible"
   },
   "RequestStatus": {
     "submitted": "Enviada",
