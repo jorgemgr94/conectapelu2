@@ -305,7 +305,7 @@
     "reserved": "Reservados",
     "noPets": "Aún no hay peludos registrados.",
     "newRequests": "Solicitudes nuevas",
-    "pending": "Tu organización está pendiente de aprobación. Puedes registrar peludos, pero todavía no se ven en público.",
+    "pending": "Tu organización está pendiente de aprobación. Mientras tanto, sus peludos no se ven en público.",
     "allArchived": "Todos los peludos registrados están archivados."
   },
   "OrgMembers": {
@@ -358,7 +358,7 @@
     "archived": "Archivados",
     "noneHelp": "Cuando alguien del equipo registre uno, aparecerá aquí.",
     "allArchived": "Todos los peludos están archivados",
-    "allArchivedHelp": "Siguen guardados y se pueden restaurar.",
+    "allArchivedHelp": "Siguen guardados y un administrador puede restaurarlos.",
     "viewArchived": "Ver archivados"
   },
   "UserDashboard": {
@@ -633,7 +633,7 @@
   },
   "PetUnavailable": {
     "title": "Este peludo no está disponible",
-    "description": "Puede que esté reservado, que ya tenga hogar o que el enlace haya cambiado.",
+    "description": "Puede que esté reservado, que ya tenga hogar, que ya no esté publicado o que el enlace haya cambiado.",
     "explore": "Explorar peludos"
   }
 }

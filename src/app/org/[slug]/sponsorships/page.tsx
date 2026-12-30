@@ -1,5 +1,6 @@
 import { HandHeart } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import {
   NoChargeNotice,
@@ -20,7 +21,7 @@ export default async function OrgSponsorshipsPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { slug } = await params;
-  await requireOrganizationPage(slug, 'reviewer');
+  const { organization } = await requireOrganizationPage(slug, 'reviewer');
   const { page } = await searchParams;
   const [t, format, { data: sponsorships, pagination }, summary] = await Promise.all([
     getTranslations('Sponsorship'),
@@ -40,6 +41,8 @@ export default async function OrgSponsorshipsPage({
           })}
         </p>
       </div>
+
+      <PendingNotice status={organization.status} />
 
       <NoChargeNotice>{t('orgNoCharge')}</NoChargeNotice>
 

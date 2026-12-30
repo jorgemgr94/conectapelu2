@@ -2,6 +2,7 @@ import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { RequestStatusBadge } from '@/components/adoptions/request-status-badge';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ClearFilters, FilterBar } from '@/components/ui/filter-bar';
@@ -22,7 +23,7 @@ export default async function OrgRequestsPage({
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
   const { slug } = await params;
-  await requireOrganizationPage(slug, 'reviewer');
+  const { organization } = await requireOrganizationPage(slug, 'reviewer');
   const query = await searchParams;
   const search = textParam(query.search);
   const status = oneOf(query.status, [...adoptionRequestStatuses]);
@@ -45,6 +46,8 @@ export default async function OrgRequestsPage({
         <h1 className="text-2xl font-bold text-neutral-900">{t('title')}</h1>
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
+
+      <PendingNotice status={organization.status} />
 
       <FilterBar
         search={search}

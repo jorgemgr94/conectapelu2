@@ -1,10 +1,10 @@
 import { CalendarCheck, ClipboardList, Heart, PawPrint, Users } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/components/ui/notice';
 import { StatCard } from '@/components/ui/stat-card';
 import { hasRole } from '@/lib/organization-roles';
 import { petLabels } from '@/lib/pet-labels';
@@ -35,7 +35,7 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
 
-      {organization.status === 'pending' && <Notice>{t('pending')}</Notice>}
+      <PendingNotice status={organization.status} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         <StatCard label={t('totalPets')} value={pets.all} icon={<PawPrint />} href={petsUrl} />

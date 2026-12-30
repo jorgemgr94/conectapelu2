@@ -305,7 +305,7 @@
     "reserved": "Reserved",
     "noPets": "No pets registered yet.",
     "newRequests": "New requests",
-    "pending": "Your organization is waiting for approval. You can register pets, but the public cannot see them yet.",
+    "pending": "Your organization is waiting for approval. Until then, the public cannot see its pets.",
     "allArchived": "Every registered pet is archived."
   },
   "OrgMembers": {
@@ -358,7 +358,7 @@
     "archived": "Archived",
     "noneHelp": "When someone on the team registers one, it will appear here.",
     "allArchived": "Every pet is archived",
-    "allArchivedHelp": "Their records are kept and can be restored.",
+    "allArchivedHelp": "Their records are kept and an administrator can restore them.",
     "viewArchived": "View archived pets"
   },
   "UserDashboard": {
@@ -633,7 +633,7 @@
   },
   "PetUnavailable": {
     "title": "This pet is not available",
-    "description": "It may be reserved, it may already have a home, or the link may have changed.",
+    "description": "It may be reserved, already have a home, or no longer be listed, or the link may have changed.",
     "explore": "Explore pets"
   }
 }
