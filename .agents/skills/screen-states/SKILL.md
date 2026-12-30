@@ -37,4 +37,6 @@ message next to them. Follow the next action to its end. Keep a test for each st
 tells apart.
 
 In the pull request, include the table with the state, how to reach it, the message and the action.
+Under it, add one image per changed state: before on the left, after on the right, with the name of the
+state as the heading and the same data on both sides.
 State which ones you did not open.
