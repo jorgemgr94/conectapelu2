@@ -1,6 +1,7 @@
 import { PawPrint, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,7 @@ export default async function OrgPetsPage({
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
   const { slug } = await params;
-  const { role } = await requireOrganizationPage(slug);
+  const { organization, role } = await requireOrganizationPage(slug);
   const query = await searchParams;
   const search = textParam(query.search);
   const status = oneOf(query.status, [...petStatuses, 'archived']);
@@ -65,6 +66,8 @@ export default async function OrgPetsPage({
           </Button>
         )}
       </div>
+
+      <PendingNotice status={organization.status} />
 
       <FilterBar
         search={search}
