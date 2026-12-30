@@ -87,7 +87,8 @@ export async function holdOrganizationRole(
     .from(usersTable)
     .where(eq(usersTable.id, actor.id))
     .for('share');
-  if (user?.status !== 'active') throw new ActionError('forbidden');
+  // The change goes on with the `actor` read at the start, so its platform role must still be true.
+  if (user?.status !== 'active' || user.role !== actor.role) throw new ActionError('forbidden');
   if (user.role === 'app_admin') return;
   if (current?.status === 'suspended') throw new ActionError('forbidden');
   const [member] = await tx

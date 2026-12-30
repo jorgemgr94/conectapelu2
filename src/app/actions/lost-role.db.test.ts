@@ -113,6 +113,22 @@ it('stops when the account was deactivated while it waited', async () => {
   expect(await result).toEqual({ ok: false, code: 'forbidden' });
 });
 
+it('stops when a platform administrator lost that role while it waited, even as a reviewer', async () => {
+  const s = await setup();
+  const admin = await createUser({ role: 'app_admin' });
+  await createMember(s.organization, 'reviewer', admin);
+  const pet = await createTestPet(s.organization, { status: 'deceased' });
+  signInAs(admin);
+  let result: Promise<unknown> | undefined;
+  await db.transaction(async (tx) => {
+    await tx.update(usersTable).set({ role: 'user' }).where(eq(usersTable.id, admin.id));
+    // Only a platform administrator can correct a death.
+    result = changePetStatus(s.slug, pet.id, 'in_review');
+    await waitForBlockedQuery();
+  });
+  expect(await result).toEqual({ ok: false, code: 'forbidden' });
+});
+
 it('stops when the organization was suspended while it waited', async () => {
   const s = await setup();
   let result: Promise<unknown> | undefined;
