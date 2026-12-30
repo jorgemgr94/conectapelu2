@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { AddMemberForm, MemberControls } from '@/components/org/member-controls';
 import { Avatar } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { ClearFilters, FilterBar } from '@/components/ui/filter-bar';
 import { hasRole, organizationRoles } from '@/lib/organization-roles';
 import { oneOf, textParam } from '@/lib/search-params';
 import { getUserDisplayName } from '@/lib/utils';
@@ -61,7 +61,9 @@ export default async function MembersPage({
       />
 
       {members.length === 0 ? (
-        <EmptyState icon={<Users />} title={t(search || role ? 'empty' : 'none')} />
+        <EmptyState icon={<Users />} title={t(search || role ? 'empty' : 'none')}>
+          {(search || role) && <ClearFilters href={`/org/${slug}/members`} />}
+        </EmptyState>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {members.map((member) => {

@@ -1,5 +1,6 @@
 import { HandHeart } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import {
   NoChargeNotice,
@@ -20,7 +21,7 @@ export default async function OrgSponsorshipsPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { slug } = await params;
-  await requireOrganizationPage(slug, 'reviewer');
+  const { organization } = await requireOrganizationPage(slug, 'reviewer');
   const { page } = await searchParams;
   const [t, format, { data: sponsorships, pagination }, summary] = await Promise.all([
     getTranslations('Sponsorship'),
@@ -41,10 +42,14 @@ export default async function OrgSponsorshipsPage({
         </p>
       </div>
 
+      <PendingNotice status={organization.status} />
+
       <NoChargeNotice>{t('orgNoCharge')}</NoChargeNotice>
 
       {sponsorships.length === 0 ? (
-        <EmptyState icon={<HandHeart />} title={t('orgEmpty')} />
+        <EmptyState icon={<HandHeart />} title={t('orgEmpty')}>
+          <p className="max-w-md text-sm text-neutral-600">{t('orgEmptyHelp')}</p>
+        </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-100 rounded-xl border bg-white">
           {sponsorships.map((item) => (

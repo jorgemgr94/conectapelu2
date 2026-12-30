@@ -1,10 +1,12 @@
 import { PawPrint, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { PendingNotice } from '@/components/organizations/pending-notice';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { PetStatusBadge } from '@/components/pets/pet-status-badge';
 import { Button } from '@/components/ui/button';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ClearFilters, FilterBar } from '@/components/ui/filter-bar';
 import { Pagination } from '@/components/ui/pagination';
 import { hasRole } from '@/lib/organization-roles';
 import { petLabels } from '@/lib/pet-labels';
@@ -14,6 +16,11 @@ import { requireOrganizationPage } from '@/server/organization-access';
 import { countOrganizationPets, listOrganizationPets } from '@/server/queries/organization-pets';
 
 const ITEMS_PER_PAGE = 12;
+const emptyHelp = {
+  empty: 'adjustFilters',
+  allArchived: 'allArchivedHelp',
+  none: 'noneHelp',
+} as const;
 
 export default async function OrgPetsPage({
   params,
@@ -23,7 +30,7 @@ export default async function OrgPetsPage({
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
   const { slug } = await params;
-  const { role } = await requireOrganizationPage(slug);
+  const { organization, role } = await requireOrganizationPage(slug);
   const query = await searchParams;
   const search = textParam(query.search);
   const status = oneOf(query.status, [...petStatuses, 'archived']);
@@ -41,6 +48,8 @@ export default async function OrgPetsPage({
     countOrganizationPets(slug),
   ]);
   const labels = petLabels(common);
+  // An archived pet was registered, so "none yet" would be false.
+  const empty = search || status ? 'empty' : counts.archived > 0 ? 'allArchived' : 'none';
 
   return (
     <div className="space-y-6">
@@ -57,6 +66,8 @@ export default async function OrgPetsPage({
           </Button>
         )}
       </div>
+
+      <PendingNotice status={organization.status} />
 
       <FilterBar
         search={search}
@@ -80,13 +91,15 @@ export default async function OrgPetsPage({
       />
 
       {pets.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border-2 border-dashed py-16 text-center">
-          <PawPrint className="h-10 w-10 text-neutral-400" />
-          <h2 className="mt-4 text-lg font-semibold text-neutral-900">{t('empty')}</h2>
-          <p className="mt-1 text-sm text-neutral-600">
-            {search || status ? t('adjustFilters') : t('none')}
-          </p>
-        </div>
+        <EmptyState icon={<PawPrint />} title={t(empty)}>
+          <p className="max-w-md text-sm text-neutral-600">{t(emptyHelp[empty])}</p>
+          {empty === 'empty' && <ClearFilters href={`/org/${slug}/pets`} />}
+          {empty === 'allArchived' && (
+            <Button asChild variant="outline">
+              <Link href={`/org/${slug}/pets?status=archived`}>{t('viewArchived')}</Link>
+            </Button>
+          )}
+        </EmptyState>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {pets.map((pet) => (

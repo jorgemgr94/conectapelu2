@@ -128,5 +128,5 @@ is read-only and lists, by id:
 ## Pull requests
 
 Pull request titles follow Conventional Commits and are squash-merged. CI validates lint,
-TypeScript, tests, migrations, and the production build. See [CONTRIBUTING.md](CONTRIBUTING.md)
+TypeScript, tests, migrations, the production build, and the browser tests with local Supabase. See [CONTRIBUTING.md](CONTRIBUTING.md)
 before submitting changes.
