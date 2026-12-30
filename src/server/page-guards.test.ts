@@ -12,5 +12,24 @@ it('finds the private pages', () => {
 });
 
 it.each(pages)('%s checks access itself instead of relying on its layout', (file, guard) => {
-  expect(readFileSync(file, 'utf8')).toContain(guard);
+  const lines = readFileSync(file, 'utf8').split('\n');
+  // The start of the line leaves out a guard that is commented out.
+  expect(lines.some((line) => /^ {2}(const .+ = )?await /.test(line) && line.includes(guard))).toBe(
+    true,
+  );
+});
+
+it('keeps the pages that only reviewers may open', () => {
+  const pagesForReviewers = globSync('src/app/org/**/page.tsx').filter((file) =>
+    /^ {2}(const .+ = )?await requireOrganizationPage\(slug, 'reviewer'\)/m.test(
+      readFileSync(file, 'utf8'),
+    ),
+  );
+  expect(pagesForReviewers.map((file) => file.replace('src/app/org/[slug]/', '')).sort()).toEqual([
+    'pets/[id]/edit/page.tsx',
+    'pets/new/page.tsx',
+    'requests/[requestId]/page.tsx',
+    'requests/page.tsx',
+    'sponsorships/page.tsx',
+  ]);
 });

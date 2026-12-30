@@ -77,6 +77,17 @@ describe('organization roles', () => {
 });
 
 describe('requireOrganizationPage', () => {
+  it('hides a page from a role below its minimum', async () => {
+    const organization = await createOrganization();
+    signInAs((await addMember(organization, 'member')).user);
+    await expect(requireOrganizationPage(organization.slug)).resolves.toMatchObject({
+      role: 'member',
+    });
+    await expect(requireOrganizationPage(organization.slug, 'reviewer')).rejects.toMatchObject({
+      digest: expect.stringContaining('404'),
+    });
+  });
+
   it('sends visitors to the login and hides the page from everyone else', async () => {
     const organization = await createOrganization();
     await expect(requireOrganizationPage(organization.slug)).rejects.toMatchObject({
