@@ -5,6 +5,7 @@ import { auditEventsTable, usersTable } from '@/db/schema';
 import { deleteAuthAccount, provisionAuthAccount } from '@/server/auth-admin';
 import { countUsers, getUser, listUsers } from '@/server/queries/users';
 import { createUser as createTestUser } from '@/test/factories';
+import { waitForBlockedQuery } from '@/test/locks';
 import { signInAs } from '@/test/session';
 import { createUser, updateUser, updateUserAvatar } from './users';
 
@@ -179,6 +180,18 @@ describe('as an administrator', () => {
       code: 'conflict',
     });
     expect(await find(target.id)).toMatchObject({ firstName: 'First', version: 2 });
+  });
+
+  it('refuses a change that was waiting when the administrator lost the role', async () => {
+    const target = await createTestUser();
+    let change: ReturnType<typeof updateUser> | undefined;
+    await db.transaction(async (tx) => {
+      await tx.update(usersTable).set({ role: 'user' }).where(eq(usersTable.id, admin.id));
+      change = updateUser(target.id, 1, { role: 'app_admin' });
+      await waitForBlockedQuery();
+    });
+    expect(await change).toEqual({ ok: false, code: 'forbidden' });
+    expect(await find(target.id)).toEqual(target);
   });
 
   it('records role and status changes without personal data', async () => {
