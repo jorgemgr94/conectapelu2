@@ -485,7 +485,14 @@
     "remove": "Quitar de favoritos",
     "title": "Tus favoritos",
     "subtitle": "Peludos que guardaste y siguen en adopción.",
-    "empty": "Aún no tienes favoritos",
+    "first": {
+      "title": "Aún no tienes favoritos",
+      "description": "Toca «Guardar en favoritos» en la página de un peludo y lo encontrarás aquí."
+    },
+    "unavailable": {
+      "title": "Ninguno de tus favoritos está disponible ahora",
+      "description": "Los peludos que guardaste no aparecen en adopción por el momento. Si alguno vuelve, lo verás aquí."
+    },
     "explore": "Explorar peludos",
     "items": "favoritos"
   },

@@ -9,7 +9,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { petLabels } from '@/lib/pet-labels';
 import { pageParam } from '@/lib/search-params';
 import { requirePageActor } from '@/server/page-access';
-import { listFavorites } from '@/server/queries/favorites';
+import { hasFavorites, listFavorites } from '@/server/queries/favorites';
 
 export default async function FavoritesPage({
   searchParams,
@@ -24,6 +24,8 @@ export default async function FavoritesPage({
     listFavorites({ page: pageParam(page), limit: 12 }),
   ]);
   const labels = petLabels(common);
+  // An empty list is a first visit, or every saved pet left the catalog for now.
+  const empty = pets.length === 0 && ((await hasFavorites()) ? 'unavailable' : 'first');
 
   return (
     <div className="space-y-6">
@@ -32,8 +34,9 @@ export default async function FavoritesPage({
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
 
-      {pets.length === 0 ? (
-        <EmptyState icon={<Heart />} title={t('empty')}>
+      {empty ? (
+        <EmptyState icon={<Heart />} title={t(`${empty}.title`)}>
+          <p className="max-w-md text-sm text-neutral-600">{t(`${empty}.description`)}</p>
           <Button asChild>
             <Link href="/pets">{t('explore')}</Link>
           </Button>

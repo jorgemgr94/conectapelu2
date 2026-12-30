@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { expect, it } from 'vitest';
 import { db } from '@/db';
 import { petsTable } from '@/db/schema';
-import { isFavorite, listFavorites } from '@/server/queries/favorites';
+import { hasFavorites, isFavorite, listFavorites } from '@/server/queries/favorites';
 import { createOrganization, createPet, createUser } from '@/test/factories';
 import { signInAs, signOut } from '@/test/session';
 import { setFavorite } from './favorites';
@@ -57,6 +57,25 @@ it('neither saves nor shows a pet the public cannot see', async () => {
   await setFavorite(pet.id, true);
   await db.update(petsTable).set({ status: 'adopted' }).where(eq(petsTable.id, pet.id));
   expect(await listFavorites()).toMatchObject({ data: [], pagination: { total: 0 } });
+});
+
+it('tells an empty list from one whose pets are not public now', async () => {
+  await expect(hasFavorites()).rejects.toMatchObject({ code: 'unauthenticated' });
+  const pet = await createPet(await createOrganization());
+  const person = await createUser();
+  signInAs(person);
+  expect(await hasFavorites()).toBe(false);
+
+  await setFavorite(pet.id, true);
+  await db.update(petsTable).set({ status: 'reserved' }).where(eq(petsTable.id, pet.id));
+  expect(await names()).toEqual([]);
+  expect(await hasFavorites()).toBe(true);
+
+  signInAs(await createUser());
+  expect(await hasFavorites()).toBe(false);
+  signInAs(person);
+  await db.update(petsTable).set({ status: 'active' }).where(eq(petsTable.id, pet.id));
+  expect(await names()).toEqual(['Luna']);
 });
 
 it.each([

@@ -34,6 +34,12 @@ export async function listFavorites(options?: PaginationOptions) {
   );
 }
 
+/** Also counts pets the public cannot see now. Says nothing about which ones or why. */
+export async function hasFavorites(): Promise<boolean> {
+  const actor = await requireActor();
+  return (await db.$count(favoritesTable, eq(favoritesTable.userId, actor.id))) > 0;
+}
+
 /** False for visitors, so public pages can call it. */
 export async function isFavorite(petId: string): Promise<boolean> {
   const session = await getSession();
