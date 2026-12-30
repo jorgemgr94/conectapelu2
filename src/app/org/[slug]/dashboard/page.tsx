@@ -83,7 +83,7 @@ export default async function OrgDashboardPage({ params }: { params: Promise<{ s
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`${petsUrl}/${pet.id}`}
-                    className="block truncate font-semibold text-neutral-900 hover:underline"
+                    className="line-clamp-2 break-words font-semibold text-neutral-900 hover:underline"
                   >
                     {pet.name}
                   </Link>
