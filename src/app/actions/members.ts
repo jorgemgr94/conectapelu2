@@ -9,7 +9,7 @@ import { idSchema } from '@/lib/schemas/fields';
 import { addMemberSchema, memberRoleSchema } from '@/lib/schemas/member';
 import { ActionError, isUniqueViolation, parseInput, runAction } from '@/server/action';
 import { recordAudit, type Transaction } from '@/server/audit';
-import { requireOrganizationRole } from '@/server/organization-access';
+import { holdOrganizationRole, requireOrganizationRole } from '@/server/organization-access';
 
 export async function addMember(slug: unknown, input: unknown): Promise<ActionResult> {
   return runAction(async () => {
@@ -27,6 +27,8 @@ export async function addMember(slug: unknown, input: unknown): Promise<ActionRe
 
     try {
       await db.transaction(async (tx) => {
+        await lockTeam(tx, organization.id);
+        await holdOrganizationRole(tx, { actor, organization }, 'org_admin');
         const id = crypto.randomUUID();
         await tx.insert(organizationMembersTable).values({
           id,
@@ -67,7 +69,9 @@ export async function changeMemberRole(
     const nextRole = parseInput(memberRoleSchema, role);
 
     await db.transaction(async (tx) => {
-      const member = await lockMember(tx, organization.id, id);
+      await lockTeam(tx, organization.id);
+      await holdOrganizationRole(tx, { actor, organization }, 'org_admin');
+      const member = await findMember(tx, organization.id, id);
       if (member.role === nextRole) return;
       await requireAnotherAdmin(tx, organization.id, member);
       await tx
@@ -93,7 +97,9 @@ export async function removeMember(slug: unknown, memberId: unknown): Promise<Ac
     const id = parseInput(idSchema, memberId);
 
     await db.transaction(async (tx) => {
-      const member = await lockMember(tx, organization.id, id);
+      await lockTeam(tx, organization.id);
+      await holdOrganizationRole(tx, { actor, organization }, 'org_admin');
+      const member = await findMember(tx, organization.id, id);
       await requireAnotherAdmin(tx, organization.id, member);
       await tx.delete(organizationMembersTable).where(inOrganization(organization.id, id));
       await recordMember(tx, actor.id, organization.id, id, 'removed', {
@@ -131,13 +137,15 @@ const inOrganization = (organizationId: string, memberId: string) =>
     eq(organizationMembersTable.organizationId, organizationId),
   );
 
-/** Locks the organization first, so changes to its team happen one at a time. */
-async function lockMember(tx: Transaction, organizationId: string, memberId: string) {
-  await tx
+/** Call it first, so changes to a team happen one at a time. */
+const lockTeam = (tx: Transaction, organizationId: string) =>
+  tx
     .select({ id: organizationsTable.id })
     .from(organizationsTable)
     .where(eq(organizationsTable.id, organizationId))
     .for('update');
+
+async function findMember(tx: Transaction, organizationId: string, memberId: string) {
   const member = await tx.query.organizationMembersTable.findFirst({
     where: inOrganization(organizationId, memberId),
   });

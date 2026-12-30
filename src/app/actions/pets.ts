@@ -12,7 +12,7 @@ import { ActionError, parseInput, runAction } from '@/server/action';
 import { settleRequests } from '@/server/adoption-requests';
 import { recordAudit } from '@/server/audit';
 import { parseImage, replaceImage } from '@/server/images';
-import { requireOrganizationRole } from '@/server/organization-access';
+import { holdOrganizationRole, requireOrganizationRole } from '@/server/organization-access';
 import { lockPet } from '@/server/pet-lock';
 import { movePet } from '@/server/pet-status';
 import { endSponsorships } from '@/server/sponsorships';
@@ -36,16 +36,19 @@ export async function createPet(
     const data = parseInput(petSchema, input);
     await requireCity(data.cityId);
 
-    const [pet] = await db
-      .insert(petsTable)
-      .values({
-        id: crypto.randomUUID(),
-        organizationId: organization.id,
-        ...data,
-        createdBy: actor.id,
-        updatedBy: actor.id,
-      })
-      .returning({ id: petsTable.id });
+    const [pet] = await db.transaction(async (tx) => {
+      await holdOrganizationRole(tx, { actor, organization }, 'reviewer');
+      return tx
+        .insert(petsTable)
+        .values({
+          id: crypto.randomUUID(),
+          organizationId: organization.id,
+          ...data,
+          createdBy: actor.id,
+          updatedBy: actor.id,
+        })
+        .returning({ id: petsTable.id });
+    });
 
     revalidatePath(`/org/${organization.slug}`, 'layout');
     return pet;
@@ -70,16 +73,19 @@ export async function updatePet(
     await requireCity(data.cityId);
 
     const inOrganization = and(eq(petsTable.id, id), eq(petsTable.organizationId, organization.id));
-    const updated = await db
-      .update(petsTable)
-      .set({
-        ...data,
-        version: sql`${petsTable.version} + 1`,
-        updatedBy: actor.id,
-        updatedAt: new Date().toISOString(),
-      })
-      .where(and(inOrganization, eq(petsTable.version, editedVersion)))
-      .returning({ id: petsTable.id });
+    const updated = await db.transaction(async (tx) => {
+      await holdOrganizationRole(tx, { actor, organization }, 'reviewer');
+      return tx
+        .update(petsTable)
+        .set({
+          ...data,
+          version: sql`${petsTable.version} + 1`,
+          updatedBy: actor.id,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(and(inOrganization, eq(petsTable.version, editedVersion)))
+        .returning({ id: petsTable.id });
+    });
     if (updated.length === 0) {
       const exists = (await db.$count(petsTable, inOrganization)) > 0;
       throw new ActionError(exists ? 'conflict' : 'not_found');
@@ -114,12 +120,14 @@ export async function updatePetImage(
       ownerId: pet.id,
       image,
       previousUrl: pet.image,
-      save: async (url) => {
-        await db
-          .update(petsTable)
-          .set({ image: url, updatedBy: actor.id, updatedAt: new Date().toISOString() })
-          .where(isTarget);
-      },
+      save: (url) =>
+        db.transaction(async (tx) => {
+          await holdOrganizationRole(tx, { actor, organization }, 'reviewer');
+          await tx
+            .update(petsTable)
+            .set({ image: url, updatedBy: actor.id, updatedAt: new Date().toISOString() })
+            .where(isTarget);
+        }),
     });
     revalidatePath('/', 'layout');
     return undefined;
@@ -140,6 +148,7 @@ export async function changePetStatus(
     const to = parseInput(petStatusSchema, status);
 
     await db.transaction(async (tx) => {
+      await holdOrganizationRole(tx, { actor, organization }, 'reviewer');
       const pet = await lockPet(tx, organization.id, id);
       await movePet(tx, { actor, pet, to });
     });
@@ -163,6 +172,7 @@ export async function setPetArchived(
     const archive = parseInput(z.boolean(), archived);
 
     await db.transaction(async (tx) => {
+      await holdOrganizationRole(tx, { actor, organization }, 'org_admin');
       const pet = await lockPet(tx, organization.id, id);
       if (archive === (pet.archivedAt !== null)) return;
       // A reserved pet has a person waiting for it.
