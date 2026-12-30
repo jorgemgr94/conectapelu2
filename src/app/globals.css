@@ -91,7 +91,7 @@
   --color-surface-raised: var(--surface-raised);
 }
 
-/* Warm Plum tokens. See docs/design-direction.md. */
+/* Warm Plum tokens. This file is their source of truth. */
 :root {
   --brand: #7c3aed;
   --brand-hover: #8b5cf6;
