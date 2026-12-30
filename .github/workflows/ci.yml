@@ -13,17 +13,17 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/conectapelu2_test
-  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
-  SUPABASE_SERVICE_ROLE_KEY: ci-service-role-key
-
 jobs:
   quality:
     name: Quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/conectapelu2_test
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: ci-service-role-key
 
     services:
       postgres:
@@ -82,3 +82,49 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack install
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The same command as on a computer. It writes .env for this Supabase, so this job sets no
+      # variables: they would win over that file.
+      - name: Start local Supabase with synthetic data
+        run: pnpm setup:local
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Test in a browser
+        run: pnpm test:e2e
+
+      - name: Keep the traces of a failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: node_modules/.cache/playwright
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore
