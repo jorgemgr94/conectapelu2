@@ -1,43 +1,70 @@
 import 'server-only';
 
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { favoritesTable, organizationsTable, petsTable } from '@/db/schema';
 import type { PaginationOptions } from '@/lib/types';
 import { getSession, requireActor } from '../access';
 import { paginate } from '../paginate';
-import { isPublic, selectPublicPets } from './public-pets';
+import { isPublic } from './public-pets';
+
+/** What a person may know about a pet they saved. `unavailable` never says why. */
+export type FavoriteStatus = 'available' | 'in_process' | 'adopted' | 'unavailable';
 
 export async function countFavorites(): Promise<number> {
   const actor = await requireActor();
-  const [row] = await db
-    .select({ count: count() })
+  return db.$count(favoritesTable, eq(favoritesTable.userId, actor.id));
+}
+
+function selectSavedPets() {
+  return db
+    .select({
+      id: petsTable.id,
+      name: petsTable.name,
+      breed: petsTable.breed,
+      birthDate: petsTable.birthDate,
+      image: petsTable.image,
+      petStatus: petsTable.status,
+      archivedAt: petsTable.archivedAt,
+      organizationStatus: organizationsTable.status,
+      isPublic: sql<boolean>`${isPublic}`,
+    })
     .from(favoritesTable)
     .innerJoin(petsTable, eq(favoritesTable.petId, petsTable.id))
-    .innerJoin(organizationsTable, eq(petsTable.organizationId, organizationsTable.id))
-    .where(and(eq(favoritesTable.userId, actor.id), isPublic));
-  return row.count;
+    .innerJoin(organizationsTable, eq(petsTable.organizationId, organizationsTable.id));
 }
 
-/** The person's saved pets that can still be adopted. A pet that comes back appears again. */
+/** Leaves out every internal field, so a page cannot show the reason by mistake. */
+function toFavorite({
+  id,
+  name,
+  petStatus,
+  archivedAt,
+  organizationStatus,
+  isPublic: available,
+  ...details
+}: Awaited<ReturnType<typeof selectSavedPets>>[number]) {
+  // Archiving promises that the pet is no longer shown, and a label is no way to learn of a death.
+  const withdrawn = archivedAt || organizationStatus !== 'active' || petStatus === 'deceased';
+  let status: FavoriteStatus = 'unavailable';
+  if (available) status = 'available';
+  else if (!withdrawn && petStatus === 'reserved') status = 'in_process';
+  else if (!withdrawn && petStatus === 'adopted') status = 'adopted';
+  return { id, name, status, details: withdrawn ? null : details };
+}
+
+/** Every pet the person saved, also after it leaves the catalog. */
 export async function listFavorites(options?: PaginationOptions) {
   const actor = await requireActor();
-  const where = and(eq(favoritesTable.userId, actor.id), isPublic);
 
-  return paginate(options, countFavorites, ({ limit, offset }) =>
-    selectPublicPets()
-      .innerJoin(favoritesTable, eq(favoritesTable.petId, petsTable.id))
-      .where(where)
+  return paginate(options, countFavorites, async ({ limit, offset }) => {
+    const pets = await selectSavedPets()
+      .where(eq(favoritesTable.userId, actor.id))
       .orderBy(desc(favoritesTable.createdAt), desc(petsTable.id))
       .limit(limit)
-      .offset(offset),
-  );
-}
-
-/** Also counts pets the public cannot see now. Says nothing about which ones or why. */
-export async function hasFavorites(): Promise<boolean> {
-  const actor = await requireActor();
-  return (await db.$count(favoritesTable, eq(favoritesTable.userId, actor.id))) > 0;
+      .offset(offset);
+    return pets.map(toFavorite);
+  });
 }
 
 /** False for visitors, so public pages can call it. */

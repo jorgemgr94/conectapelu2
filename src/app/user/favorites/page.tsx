@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { FavoriteButton } from '@/components/pets/favorite-button';
+import { FavoriteStatusBadge } from '@/components/pets/favorite-status-badge';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -9,7 +10,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { petLabels } from '@/lib/pet-labels';
 import { pageParam } from '@/lib/search-params';
 import { requirePageActor } from '@/server/page-access';
-import { hasFavorites, listFavorites } from '@/server/queries/favorites';
+import { listFavorites } from '@/server/queries/favorites';
 
 export default async function FavoritesPage({
   searchParams,
@@ -24,8 +25,6 @@ export default async function FavoritesPage({
     listFavorites({ page: pageParam(page), limit: 12 }),
   ]);
   const labels = petLabels(common);
-  // An empty list is a first visit, or every saved pet left the catalog for now.
-  const empty = pets.length === 0 && ((await hasFavorites()) ? 'unavailable' : 'first');
 
   return (
     <div className="space-y-6">
@@ -34,9 +33,9 @@ export default async function FavoritesPage({
         <p className="text-sm text-neutral-600">{t('subtitle')}</p>
       </div>
 
-      {empty ? (
-        <EmptyState icon={<Heart />} title={t(`${empty}.title`)}>
-          <p className="max-w-md text-sm text-neutral-600">{t(`${empty}.description`)}</p>
+      {pets.length === 0 ? (
+        <EmptyState icon={<Heart />} title={t('empty')}>
+          <p className="max-w-md text-sm text-neutral-600">{t('emptyHelp')}</p>
           <Button asChild>
             <Link href="/pets">{t('explore')}</Link>
           </Button>
@@ -44,22 +43,34 @@ export default async function FavoritesPage({
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {pets.map((pet) => (
-            <li key={pet.id} className="min-w-0 overflow-hidden rounded-xl border bg-white">
+            <li
+              key={pet.id}
+              className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white"
+            >
               <div className="relative aspect-[4/3]">
-                <PetPhoto src={pet.image} alt={pet.name} />
+                <PetPhoto src={pet.details?.image ?? null} alt={pet.details ? pet.name : ''} />
               </div>
-              <div className="space-y-3 p-4">
+              <div className="flex flex-1 flex-col gap-3 p-4">
                 <div>
                   <h2 className="truncate text-lg font-semibold text-neutral-900">
-                    <Link href={`/pets/${pet.id}`} className="hover:underline">
-                      {pet.name}
-                    </Link>
+                    {pet.status === 'available' ? (
+                      <Link href={`/pets/${pet.id}`} className="hover:underline">
+                        {pet.name}
+                      </Link>
+                    ) : (
+                      pet.name
+                    )}
                   </h2>
-                  <p className="text-sm text-neutral-600">
-                    {labels.breed(pet.breed)} · {labels.age(pet.birthDate)}
-                  </p>
+                  {pet.details && (
+                    <p className="text-sm text-neutral-600">
+                      {labels.breed(pet.details.breed)} · {labels.age(pet.details.birthDate)}
+                    </p>
+                  )}
                 </div>
-                <FavoriteButton petId={pet.id} saved signedIn className="w-full" />
+                <div>
+                  <FavoriteStatusBadge status={pet.status} />
+                </div>
+                <FavoriteButton petId={pet.id} saved signedIn className="mt-auto w-full" />
               </div>
             </li>
           ))}
