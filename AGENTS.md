@@ -66,6 +66,17 @@ Run `pnpm db:migrate` against a disposable database when a migration changes. Ne
 - Update implementation-specific documentation in the same PR as the behavior it describes.
 - Remove documentation that describes components or flows that no longer exist.
 
+## Screens
+
+- Before adding or changing a page, list, form or message a person sees, follow
+  [.agents/skills/screen-states/SKILL.md](.agents/skills/screen-states/SKILL.md).
+- When changing an existing screen, keep the layout people already know: how it presents its records
+  (cards, rows, columns), the facts shown for each one and its actions. This also applies to changes of
+  style, data or code.
+- Remove only what is false or does nothing, and say so. Another presentation, including a denser one,
+  is a design decision: leave the screen as it is and propose the alternative with images in the pull
+  request.
+
 ## Pull requests
 
 - Use Conventional Commits for commits and PR titles.
