@@ -135,6 +135,11 @@ template, including:
 Do not mix unrelated formatting, architecture, dependency, and product changes. Documentation and
 tests belong in the same PR as the behavior they describe.
 
+GitHub merges a PR into `main` only when Quality gate, Browser tests and Conventional title pass.
+
+Claude reviews each PR once, when it opens or leaves draft. After later changes, the owner can
+comment `@claude review` to ask again. Its findings do not block the merge.
+
 ## Database changes
 
 - Update Drizzle schema and commit generated migrations together.
